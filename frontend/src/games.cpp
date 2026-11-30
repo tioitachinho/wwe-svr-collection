@@ -250,12 +250,38 @@ static std::string discover_collection_media(const std::string &port, const Game
     return {};
 }
 
+// ETAPA 4.3: a pasta da colecao mudou de lugar (ou de letra de unidade). Um caminho cadastrado que nao existe mais e que
+// ficava dentro da colecao (a extracao do 2011 em ports/2011, uma ISO guardada numa subpasta) e procurado na pasta atual
+// pelas suas ultimas partes (pelo menos pasta e nome); o mais longo que existir vale. Vazio quando nao acha.
+static std::string relocate_in_collection(const std::string &path)
+{
+    std::vector<std::string> parts;
+    std::string cur;
+    for (char c : path) { if (c == '\\' || c == '/') { if (!cur.empty()) parts.push_back(cur); cur.clear(); } else cur += c; }
+    if (!cur.empty()) parts.push_back(cur);
+    const size_t n = parts.size();
+    for (size_t k = std::min<size_t>(5, n > 1 ? n - 1 : 0); k >= 2; k--) {
+        std::string candidate = exe_dir();
+        for (size_t i = n - k; i < n; i++) candidate = join(candidate, parts[i]);
+        if (file_exists(candidate) || dir_exists(candidate)) return candidate;
+    }
+    return {};
+}
+
 void game_refresh(int g, Ini &, GameState &st, bool)
 {
     const GameDef &d = game_def(g);
     Ini collection;
     collection.load(join(exe_dir(), "Collection.ini"));
     st = GameState{};
+    for (const char *key : { "Media", "PortFolder" }) {   // (Collection.exe le o mesmo arquivo: corrigido para os dois)
+        const std::string was = collection.get(d.key, key);
+        if (was.empty() || file_exists(was) || dir_exists(was)) continue;
+        const std::string now = relocate_in_collection(was);
+        if (now.empty()) continue;
+        collection.set(d.key, key, now);
+        collection.save();
+    }
     const auto media = collection.get(d.key, "Media");
     std::string port = collection.get(d.key, "PortFolder");
     if (port.empty() && g == G_GEARS1 && dir_exists(media) && file_exists(join(media, d.exeName)))

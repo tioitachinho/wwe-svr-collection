@@ -94,6 +94,21 @@ function Test-SeedPath([string]$Path) {
     return $Path -match '^ports/(2008|2009|2010|2011)/(svr\d{4}\.toml|pipelines\.bin)$'
 }
 
+# Ports que o jogador atualizou pelo botao "Atualizar port" (WWECollection.ini [Ports] <ano> = <versao>): os programas
+# deles ficam; o pacote da colecao traz a versao anterior e nao deve voltar o port para tras.
+function Get-UpdatedPorts {
+    $years = @{}
+    $ini = Join-Path $root 'WWECollection.ini'
+    if (-not (Test-Path -LiteralPath $ini -PathType Leaf)) { return $years }
+    $section = ''
+    foreach ($line in [IO.File]::ReadAllLines($ini)) {
+        $t = $line.Trim()
+        if ($t -match '^\[(.+)\]$') { $section = $Matches[1]; continue }
+        if ($section -eq 'Ports' -and $t -match '^(2008|2009|2010|2011)\s*=\s*\S') { $years[$Matches[1]] = $true }
+    }
+    return $years
+}
+
 function Assert-NotRunning {
     foreach ($name in 'WWECollection', 'Collection') {
         foreach ($process in @(Get-Process -Name $name -ErrorAction SilentlyContinue)) {
@@ -300,7 +315,9 @@ try {
     $backup = Join-Path $backupRoot ((Get-Date).ToString('yyyyMMdd-HHmmss') + '-' + [guid]::NewGuid().ToString('N').Substring(0, 8))
     New-Item -ItemType Directory -Path (Join-Path $backup 'files') -Force | Out-Null
     # Configuracao e cache que o port ja tem ficam como estao.
-    $preserved = @($inventory | Where-Object { (Test-SeedPath $_.Path) -and
+    $updatedPorts = Get-UpdatedPorts
+    $preserved = @($inventory | Where-Object { ((Test-SeedPath $_.Path) -or
+        ($_.Path -match '^ports/(\d{4})/[^/]+\.(exe|dll)$' -and $updatedPorts.ContainsKey($Matches[1]))) -and
         (Test-Path -LiteralPath (Join-Path $root $_.Path.Replace('/', '\')) -PathType Leaf) })
     $inventory = @($inventory | Where-Object { $preserved -notcontains $_ })
     $records = foreach ($item in $inventory) {

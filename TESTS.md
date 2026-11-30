@@ -560,3 +560,9 @@ O ZIP atualizado para incluir os limites de validação bilíngues foi revalidad
 | Conquistas e social | Não | Não | Não | Online nativo preservado | Sem contrato WWE equivalente aos serviços dos Gears. |
 | DLC, mods, TU | Encaminhamento existente (aba Conteúdo) | Importador STFS e mods do port | Importador STFS | Gerenciador nativo | Regras de conflito dos Gears não se aplicam. |
 | Report a problem (2011, F12) | — | — | — | Pendente | Desativação decidida pelo usuário, adiada (aguarda instrução). |
+
+## ETAPA 4.3 — instalação, atualização e recuperação (30/11/2026)
+
+- **Migração r7 → versão nova, com dados do jogador (sintéticos).** `out/next-0.2/test-migracao.ps1` sobre `out/next-0.2/migracao-test` (r7 extraído; Collection.ini com mídia, perfil, save em `profiles/teste-player/2008`, save em `ports/2008/userdata` e `ports/2011/Saves`, capa `covers/2008.png`, música `musicas/2008`, linha própria no `svr2008.toml`). 1) `Update-Collection.ps1` do r7 → next-r4: código 0, 0 arquivos divergentes do manifesto, nenhum dado alterado. 2) `-Rollback`: código 0, 0 divergentes do r7, nenhum dado alterado. 3) atualização de novo: idem. 4) port 2008 → 3.0 pelo `Install-PortRelease.ps1` (como o botão) e `[Ports] 2008 = 3.0`. 5) pacote reaplicado: o `svr2008.exe` 3.0 ficou (regra nova do `Update-Collection.ps1`), nenhum dado alterado.
+- **Procurar as ISOs numa pasta.** Cópia `out/next-0.2/scan-test` sem mídia; busca em `D:\Ports\WWE` (somente leitura) pelo gancho de teste `WWE_SHOT_SCAN`: 2008, 2009 e 2010 cadastrados no Collection.ini; o 2011 pediu confirmação para instalar. Captura `out/next-0.2/capturas/scan-conteudo.png`.
+- **Coleção movida de lugar.** `[2011] PortFolder` apontando para uma pasta antiga inexistente (`E:\ColecaoAntiga\WWE\ports1`): ao abrir, a interface achou `ports1` na pasta atual e regravou o caminho.
