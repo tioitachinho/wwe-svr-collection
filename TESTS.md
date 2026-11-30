@@ -537,3 +537,11 @@ A recompilação final path-neutral foi validada novamente após os ajustes de d
 A revisão certifica inicialização e retorno dos quatro ports em cópias isoladas, não gameplay completo. As capturas, arquivos de teste, fontes e ports usados na validação permanecem fora do ZIP.
 
 O ZIP atualizado para incluir os limites de validação bilíngues foi revalidado em 30/11/2026. Resultado final: 26 entradas, 25 arquivos de payload (7.114.843 bytes) mais `SHA256SUMS.csv`; manifestos coincidem e todos os hashes/tamanhos internos conferem. SHA-256 final: `D95920D8762E778558F902B7010A8CB73977490E5208CAB681172B71E6EE4EE5`. A extração limpa repetiu a abertura das telas, entradas e fullscreen com o mesmo `WWECollection.exe` (`1965DFCDA33C2C536BF0720977D32E097AD9C401EEB456151838D8A8EAD98B73`).
+
+## Configurações completas e capas (next-r1) — 30/11/2026
+
+- **Unitário (fixture sintética).** `frontend/tests/wwe_settings_test.cpp`, compilado por `out/next-0.2/test/build-test.cmd`: 27/27 casos. Cobre as 25 opções do 2011 (leitura e gravação das opções de várias chaves como o `settings_save` do launcher nativo, preservação do resto do arquivo e da seção `[mods]`), as dicas com o nome original e as 24 teclas do F4 do 2008 (gravadas como o `SaveConfig` do SDK, só as alteradas).
+- **Interface (integração do launcher, sem partida).** Capturas das cinco abas de configuração dos quatro títulos em `out/next-0.2/capturas`, a partir de `out/next-0.2/preview` com `svr2011.toml` sintético: os valores lidos conferem com o arquivo.
+- **Capas.** Pasta sem `covers` (`out/next-0.2/art-test`): a abertura baixou as 8 imagens (x360db e LaunchBox). Artes somente leitura não são sobrescritas.
+- **Procurar agora.** Clique roteirizado na aba Jogabilidade do 2008: a consulta ao GitHub respondeu e mostrou a versão 3.0 disponível.
+- **Não validado em jogo.** Nenhuma partida foi aberta com as opções novas.
