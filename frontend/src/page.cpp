@@ -2201,7 +2201,7 @@ static int wwe_option_tab(App &a, int g, int tab, const std::function<void(int)>
     const int year = wwe_year(g);
     const auto opts = wwe::options(year, tab);
     const auto &grp = wwe::groups(tab);
-    const bool enabled = a.st[g].ready != R_NO_PORT && !a.run.proc;
+    const bool enabled = a.st[g].ready != R_NO_PORT && (!a.run.proc || a.overlay);
     int shown = 0;
     ui_columns([&](int side) {
         for (size_t k = 0; k < grp.size(); k++) {
@@ -2407,6 +2407,7 @@ void page_draw(App &a, ImVec2 size)
     ImDrawList *dl = ImGui::GetWindowDrawList();
     // 0.6.5 (Shagg): the bigger window - the panel reaches to about 40 px from each side (it used to stop at 980 wide)
     float pw = std::min(size.x - S(100), S(1540)), ph = std::min(size.y - S(40), S(940));
+    if (a.overlay) { pw = size.x; ph = size.y; }   // overlay durante o jogo: a janela e o proprio painel
     ImVec2 p0((size.x - pw) * 0.5f, (size.y - ph) * 0.5f), p1(p0.x + pw, p0.y + ph);
     // COGBox (Shagg 18:41) draws this plate at 0.45 over its own dark backdrop, so its page reads as a solid dark panel.
     // The Collection's backdrops are bright box art: the same plate, opaque, keeps that look (refino 0.1.0, B2).
@@ -2541,7 +2542,7 @@ void page_draw(App &a, ImVec2 size)
                 ui_tip(g == G_GEARS1 ? "Copia os mapas de controle do port para o perfil ativo da coleção."
                                      : "Copia as teclas definidas no port (F4 no jogo) para o perfil ativo da coleção.");
             }
-            if (a.tab == 2 && g != G_GEARS1) wwe_keys_section(a, g, idle && a.st[g].ready != R_NO_PORT);
+            if (a.tab == 2 && g != G_GEARS1) wwe_keys_section(a, g, (idle || a.overlay) && a.st[g].ready != R_NO_PORT);
             if (a.tab == 3 && g != G_GEARS1) port_check_section(g);
             if (a.tab == 3 && g == G_GEARS1) {
                 ui_section("LAUNCHER NATIVO");
@@ -2747,6 +2748,14 @@ void page_draw(App &a, ImVec2 size)
     ImGui::SetCursorScreenPos(ImVec2(p0.x + S(24), by + S(12)));
     bool barA = a.barSel >= 0 && padNav && ImGui::IsKeyPressed(ImGuiKey_GamepadFaceDown, false);
     ImGui::PushItemFlag(ImGuiItemFlags_NoNav, a.barSel >= 0);
+    if (a.overlay) {   // Collection: overlay durante o jogo - volta ao jogo (F1 tambem), sem passar pela biblioteca
+        if (th_button("VOLTAR AO JOGO", ImVec2(S(170), S(40)), true, F_HEAD, a.barSel == 0) || (barA && a.barSel == 0) ||
+            (ImGui::IsKeyPressed(ImGuiKey_Escape, false) && !ImGui::GetIO().WantTextInput && !ImGui::IsPopupOpen("", ImGuiPopupFlags_AnyPopupId) && !a.modal.open)) {
+            if (wwe::any_dirty()) wwe_save_all(a);
+            overlay_close(a, true);
+        }
+        ui_tip("Salva o que mudou e volta ao jogo. F1 também. As mudanças valem quando o jogo reiniciar.");
+    } else
     if (th_button("BIBLIOTECA", ImVec2(S(130), S(40)), true, F_HEAD, a.barSel == 0) || (barA && a.barSel == 0) ||
         (ImGui::IsKeyPressed(ImGuiKey_Escape, false) && !ImGui::GetIO().WantTextInput && !ImGui::IsPopupOpen("", ImGuiPopupFlags_AnyPopupId) && !a.modal.open)) {
         // (r48: an Esc that cancelled a key or controller-button wait was taken for this frame - SetKeyOwner)
@@ -2762,11 +2771,20 @@ void page_draw(App &a, ImVec2 size)
         if (ss.x < midR - midL) dl->AddText(F_SMALL, FS(F_SMALL), ImVec2(midL + (midR - midL - ss.x) * 0.5f, by + S(24)), U(col::dim), sm.c_str());
     }
     const bool anyDirty = wwe::any_dirty();
-    ImGui::SetCursorScreenPos(ImVec2(p1.x - S(24) - S(280), by + S(12)));
-    if (th_button(anyDirty ? "SALVAR *" : "SALVAR", ImVec2(S(130), S(40)), idle, F_HEAD, a.barSel == 1) || (barA && a.barSel == 1 && idle)) {
+    ImGui::SetCursorScreenPos(ImVec2(p1.x - S(24) - (a.overlay ? S(370) : S(280)), by + S(12)));
+    const bool canSave = idle || a.overlay;
+    if (th_button(anyDirty ? "SALVAR *" : "SALVAR", ImVec2(S(130), S(40)), canSave, F_HEAD, a.barSel == 1) || (barA && a.barSel == 1 && canSave)) {
         if (wwe_save_all(a)) set_message(a, anyDirty ? "Configurações salvas." : "Nada a salvar.", false);
     }
     ImGui::SameLine(0, S(20));
+    if (a.overlay) {   // Collection: o port le o TOML ao abrir - REINICIAR O JOGO salva, fecha e abre de novo
+        if (th_button_red("REINICIAR O JOGO", ImVec2(S(220), S(40)), true, F_HEAD, a.barSel == 2) || (barA && a.barSel == 2)) {
+            if (!wwe::any_dirty() || wwe_save_all(a)) overlay_restart(a);
+        }
+        ui_tip("Salva as mudanças, fecha o jogo e abre de novo para aplicá-las. O que não foi salvo dentro do jogo se perde.");
+        ImGui::PopItemFlag();
+        return;
+    }
     bool ready = a.st[g].ready == R_READY && !a.run.proc && a.job.state.load() != 1;
     if (th_button_red("JOGAR", ImVec2(S(130), S(40)), ready, F_HEAD, a.barSel == 2) || (ready && ((barA && a.barSel == 2) || (!pad_capturing(a) && ImGui::IsKeyPressed(ImGuiKey_GamepadStart, false))))) {
         if (!wwe::any_dirty() || wwe_save_all(a)) play_start(a, g);

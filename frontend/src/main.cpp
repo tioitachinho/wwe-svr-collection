@@ -548,9 +548,11 @@ static void draw_ui(App &a, ImVec2 size)
     float f = lib.empty() ? 0.0f : a.carPos - floorf(a.carPos);
     int tg = a.screen == SCR_PAGE ? a.page : -1;
     ImVec4 tint = tg >= 0 ? tints[tg] : ImVec4(tints[g0].x * (1 - f) + tints[g1].x * f, tints[g0].y * (1 - f) + tints[g1].y * f, tints[g0].z * (1 - f) + tints[g1].z * f, 1);
-    th_background(bg, size, now, tint);
+    if (a.overlay) bg->AddRectFilled(ImVec2(0, 0), size, IM_COL32(8, 8, 10, 255));   // overlay: so o painel
+    else th_background(bg, size, now, tint);
     // the game's own background art (when downloaded), crossfading with the box in front, darker on a page
-    if (tg >= 0) backdrop_draw(a, bg, size, tg, 0.78f);   // the settings page too shows the game's art (Shagg 18:41)
+    if (a.overlay) {}
+    else if (tg >= 0) backdrop_draw(a, bg, size, tg, 0.78f);   // the settings page too shows the game's art (Shagg 18:41)
     else if (!lib.empty()) { backdrop_draw(a, bg, size, g0, 0.85f * (1 - f)); backdrop_draw(a, bg, size, g1, 0.85f * f); }
     if (tg < 0) bg->AddRectFilledMultiColor(ImVec2(0, size.y * 0.45f), size, IM_COL32(0, 0, 0, 0), IM_COL32(0, 0, 0, 0), IM_COL32(0, 0, 0, 142), IM_COL32(0, 0, 0, 142));
 
@@ -1009,6 +1011,7 @@ int WINAPI WinMain(HINSTANCE, HINSTANCE, LPSTR, int)
                 }
             }
         }
+        overlay_poll(a);   // Collection: F1 durante o jogo
         if (a.run.proc && (SDL_GetWindowFlags(win) & SDL_WINDOW_MINIMIZED)) {
             // Wake on child exit while keeping the existing event pump interval.
             WaitForSingleObject(a.run.proc, 100);

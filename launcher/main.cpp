@@ -421,6 +421,14 @@ bool launch(Ini& settings, const Game& g, Session& session, std::wstring& error,
                 arguments.push_back(L"--" + widen(key) + L"=" + widen(value));
         }
     }
+    // Overlay da Collection (WWECollection.exe, F1 durante o jogo): o menu F1 do proprio port sai do teclado. O atalho e o
+    // cvar bind_svr_settings do SDK (svr<ano>_app.h, 2008-2010); "None" nao corresponde a tecla nenhuma (keybinds.cpp).
+    // So quando a interface avisa que o overlay esta ativo, para o Collection.exe usado sozinho manter o F1 do port.
+    if (g.year != 2011) {
+        wchar_t overlay[8] = {};
+        if (GetEnvironmentVariableW(L"WWE_COLLECTION_OVERLAY", overlay, 8) && overlay[0] == L'1')
+            arguments.push_back(L"--bind_svr_settings=None");
+    }
     arguments.push_back(L"--log_file=" + (session_directory / L"game.log").wstring());
     const bool started = session.start(executable, arguments, session_directory, error, user_data_2011, menu);
     if (started) {

@@ -110,6 +110,11 @@ struct App {
     Modal modal;
     InstallJob job;
     Running run;
+    // Overlay da Collection durante o jogo (F1, play.cpp overlay_poll): a pagina de configuracoes do jogo em execucao por
+    // cima dele; as mudancas valem quando o port reinicia.
+    bool overlay = false;
+    HWND overlayGame = nullptr;     // a janela do jogo que estava na frente quando o F1 foi apertado
+    bool restartAfter = false;      // REINICIAR O JOGO: abrir de novo quando o atual fechar
     std::vector<std::string> gpus;    // graphics cards (DXGI)
     std::vector<GpuCard> gpuCards;    // 0.6.2 (#304): the cards the Graphics card option offers (name + video memory)
     std::vector<std::string> audioDevices;   // GitHub #425: the sound output devices the Output device option offers
@@ -296,6 +301,9 @@ void collection_extract_media(App &a, int game, const std::string &source, const
 void collection_register_media(App &a, int game, const std::string &path);
 void collection_run_action(App &a, int game, const wchar_t *operation, const char *label, const std::string &argument = {}, const std::string &profile = {});
 // music.cpp (Shagg 1 Nov, the Athelas design): the chosen game's own menu music in the library, read from the player's copy
+void overlay_poll(App &a);                    // play.cpp: F1 durante o jogo
+void overlay_close(App &a, bool toGame);
+void overlay_restart(App &a);
 bool music_has_source(const App &a, int g);   // the game has a copy to read its music from
 bool music_any_source(const App &a);          // ... a game in the library has
 bool music_on(const App &a);                  // CogBox.ini [Launcher] Music

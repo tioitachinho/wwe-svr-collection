@@ -496,6 +496,7 @@ void play_start(App &a, int g, bool prepare)
         else if (g == G_GEARS2 && file_exists(join(port, "collection-menu-v1")))
             operation = L"--launch-experimental-menu ";
     }
+    SetEnvironmentVariableW(L"WWE_COLLECTION_OVERLAY", L"1");   // o Collection.exe tira o F1 do port (overlay_poll)
     if (!collection_start(a, g, operation + widen(game_def(g).key))) return;
     a.playWasMax = (SDL_GetWindowFlags(a.win) & SDL_WINDOW_MAXIMIZED) != 0;
     SDL_MinimizeWindow(a.win);
@@ -527,6 +528,89 @@ static bool launcher_to_front(App &a)
     SetFocus(h);
     if (fg && fg != me) AttachThreadInput(me, fg, FALSE);
     return GetForegroundWindow() == h;
+}
+
+// ---- Overlay da Collection durante o jogo ----------------------------------------------------------------------------
+// Como o menu em jogo do COGBox (ingame_menu.cpp), mas por fora do port: o F1 (o Collection.exe desliga o F1 do proprio
+// port com --bind_svr_settings=None) traz esta janela, ja na pagina de configuracoes do jogo, por cima dele. Os ports
+// leem o TOML ao abrir, entao as mudancas valem ao reiniciar o jogo (botao REINICIAR O JOGO). F1 ou Esc volta ao jogo.
+// 2008-2010 por enquanto; o 2011 tem outro caminho (o F12 dele e "Report a problem").
+static WINDOWPLACEMENT g_overlayPlacement{};   // a janela do launcher antes do overlay
+
+static HWND launcher_hwnd(App &a)
+{
+    return (HWND)SDL_GetPointerProperty(SDL_GetWindowProperties(a.win), SDL_PROP_WINDOW_WIN32_HWND_POINTER, nullptr);
+}
+
+void overlay_close(App &a, bool toGame)
+{
+    if (!a.overlay) return;
+    a.overlay = false;
+    if (HWND h = launcher_hwnd(a)) {   // a janela volta a ser a do launcher: borda, lugar e tamanho de antes
+        SetWindowRgn(h, nullptr, TRUE);
+        SetWindowPos(h, HWND_NOTOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
+        SDL_SetWindowBordered(a.win, true);
+        if (g_overlayPlacement.length) SetWindowPlacement(h, &g_overlayPlacement);
+    }
+    if (!toGame) return;
+    SDL_MinimizeWindow(a.win);
+    if (a.overlayGame && IsWindow(a.overlayGame)) SetForegroundWindow(a.overlayGame);
+}
+
+static void overlay_open(App &a, HWND game)
+{
+    a.overlay = true;
+    a.overlayGame = game;
+    a.page = a.run.game;
+    a.screen = SCR_PAGE;
+    a.zoomTo = SCR_PAGE;
+    if (a.tab > 4) a.tab = 0;
+    SDL_RestoreWindow(a.win);
+    HWND h = launcher_hwnd(a);
+    if (!h) return;
+    g_overlayPlacement = WINDOWPLACEMENT{ sizeof(WINDOWPLACEMENT) };
+    if (!GetWindowPlacement(h, &g_overlayPlacement)) g_overlayPlacement.length = 0;
+    // so o painel de configuracoes, sem borda, no meio da janela do jogo, com os cantos arredondados do painel
+    RECT gr{};
+    if (!GetWindowRect(game, &gr)) { HMONITOR m = MonitorFromWindow(game, MONITOR_DEFAULTTONEAREST); MONITORINFO mi{ sizeof mi }; GetMonitorInfoW(m, &mi); gr = mi.rcMonitor; }
+    const int gw = gr.right - gr.left, gh = gr.bottom - gr.top;
+    const int w = std::min(gw - gw / 10, std::max(960, gw * 3 / 4)), hgt = std::min(gh - gh / 10, std::max(640, gh * 3 / 4));
+    SDL_SetWindowBordered(a.win, false);
+    SetWindowPos(h, HWND_TOPMOST, gr.left + (gw - w) / 2, gr.top + (gh - hgt) / 2, w, hgt, SWP_SHOWWINDOW);
+    const int r = MulDiv(36, (int)GetDpiForWindow(h), 96);
+    SetWindowRgn(h, CreateRoundRectRgn(0, 0, w + 1, hgt + 1, r, r), TRUE);
+    launcher_to_front(a);
+    SetWindowPos(h, HWND_TOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_SHOWWINDOW);
+}
+
+void overlay_restart(App &a)
+{
+    if (!a.overlay || !a.overlayGame || !IsWindow(a.overlayGame)) return;
+    a.restartAfter = true;
+    overlay_close(a, false);
+    PostMessageW(a.overlayGame, WM_CLOSE, 0, 0);   // o port fecha como pelo X da janela
+}
+
+void overlay_poll(App &a)
+{
+    static bool f1Was = false;
+    const bool f1 = (GetAsyncKeyState(VK_F1) & 0x8000) != 0;
+    const bool pressed = f1 && !f1Was;
+    f1Was = f1;
+    if (a.restartAfter && !a.run.proc) {
+        a.restartAfter = false;
+        play_start(a, a.page);
+        return;
+    }
+    const bool supported = a.run.proc && a.run.collectionAction.empty() && a.run.game >= 0 && a.run.game != G_GEARS1;
+    if (!supported) { overlay_close(a, false); return; }
+    if (!pressed) return;
+    HWND fg = GetForegroundWindow();
+    DWORD pid = 0;
+    if (fg) GetWindowThreadProcessId(fg, &pid);
+    const bool ours = pid == GetCurrentProcessId();
+    if (!a.overlay && !ours && fg) overlay_open(a, fg);
+    else if (a.overlay && ours) overlay_close(a, true);
 }
 
 void play_poll(App &a)
