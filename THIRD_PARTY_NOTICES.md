@@ -1,6 +1,6 @@
 # Third-party notices for the files in this package
 
-The following components are linked into `WWECollection.exe` or `Collection.exe`, or embedded in the UI. Their full notices are in `licenses/`.
+The following components are linked into `WWECollection.exe` or `Collection.exe`, or embedded in the UI. Their full notices are in `licenses/`. The bundled game ports are listed separately below.
 
 | Component | Version/origin evidence | License / package treatment |
 |---|---|---|
@@ -19,4 +19,24 @@ The following components are linked into `WWECollection.exe` or `Collection.exe`
 
 The isolated SDL3 build copy has filename-only `#line` directives in six GPU/render/window source files to prevent machine-specific paths appearing in diagnostic strings. This only changes source-location labels in diagnostics; the upstream SDL tree was not modified. The applicable upstream license remains unchanged.
 
-FFmpeg was disabled in the UI build (`COGBOX_NO_FFMPEG`). This package does not contain FFmpeg, Tracy, libmspack, DXC/DXIL binaries, NVIDIA DLSS/Streamline/Reflex binaries, ports, or game assets. The optional UI action for selecting a user's own DLSS file does not include that file. Windows system libraries are supplied by Windows.
+FFmpeg was disabled in the UI build (`COGBOX_NO_FFMPEG`); the UI binaries contain no FFmpeg, Tracy, libmspack, DXC/DXIL or NVIDIA code. The optional UI action for selecting a user's own DLSS file does not include that file. Windows system libraries are supplied by Windows. The `lang/` translation files come from COGBox (MIT); `lang/pt-BR.txt` has Collection corrections at its end.
+
+## Bundled game ports (`ports/`)
+
+The `ports/2008` … `ports/2011` folders are the official Windows releases of four independent projects, copied byte for byte from their release ZIPs (the ZIP SHA-256 values are recorded in each `ports/<year>/SOURCE.txt` and in `BUILD.md`). The Collection does not modify, recompile or link them: it starts them as separate programs. Each folder keeps the license texts and notices shipped by its release; they are the authoritative notices for those files.
+
+| Folder | Release | License of the port's own code | Corresponding source |
+| --- | --- | --- | --- |
+| `ports/2008` | SVR2008-NATIVE v2.2.1 (nefariousjosiah) | GPL-3.0, `ports/2008/licenses/this project (GPL-3.0).txt` | https://github.com/nefariousjosiah/WWE-SVR2008-RECOMP, commit `92e93446954e5cbe15ffeb7f46f11f85dbc92dc2` |
+| `ports/2009` | SVR2009-NATIVE v3.0 (nefariousjosiah) | GPL-3.0, `ports/2009/licenses/this project (GPL-3.0).txt` | https://github.com/nefariousjosiah/WWE-SVR2009-RECOMP, commit `cafdb13638ddaa293cfb75cdfea8919ff89f0b51` (tag v3.0) |
+| `ports/2010` | SVR2010-NATIVE v2.2.1 (nefariousjosiah) | GPL-3.0, `ports/2010/licenses/this project (GPL-3.0).txt` | https://github.com/nefariousjosiah/WWE-SVR2010-RECOMP, commit `ad9af9c30dfc560076f8d4398729337a4ac5af0c` |
+| `ports/2011` | SvR2011-PC v2.2.6 (KaikoClanworth1 and contributors) | MIT, `ports/2011/LICENSE-SvR2011-port.txt` (copied from the repository at the release commit) | https://github.com/KaikoClanworth1/wwe-svr2011-pc, commit `bc033bc4cff8a5c7bee385f954c78a279d4d2fb6` |
+
+**GPL-3.0 source offer (2008–2010).** The complete corresponding source of each GPL port is published at the repository and exact commit above. The Collection redistributes those binaries unmodified; if a listed source location stops being available, the Collection will provide a copy of the same source, for no more than the cost of physically performing the transfer, to anyone who received this package, for three years from the publication of this version. See `ports/<year>/SOURCE.txt`.
+
+**Components inside the ports**, as listed by their own notices:
+
+- 2008–2010 (`ports/<year>/licenses/`): ReXGlue SDK and portions of Xenia (BSD-3-Clause), re:Blue renderer (BSD-3-Clause), plume and XenosRecomp (MIT), FFmpeg fork (libavcodec/libavutil, LGPL-2.1+) and libmspack (LGPL-2.1) built into `rexruntime.dll`, SDL3 (zlib), Dear ImGui, fmt, spdlog, toml++, nlohmann/json, SIMDe, o1heap, aes_128, disruptorplus, Vulkan Memory Allocator and RenderDoc API header (MIT), xxHash (BSD-2-Clause), zstd (BSD), utf8-cpp (BSL-1.0), glslang, SPIR-V and Vulkan headers, stb (MIT/public domain), miniz (public domain), Press Start 2P (OFL-1.1) and Roboto (Apache-2.0) fonts, the Microsoft DirectX Shader Compiler (`dxcompiler.dll`, University of Illinois/NCSA; `dxil.dll`, Microsoft's terms) and the Microsoft Visual C++ runtime DLLs.
+- 2011 (`ports/2011/Third-party notices.txt`): `rexffmpeg.dll` (FFmpeg fork, LGPL-2.1+, source https://github.com/wmarti/FFmpeg commit `0604b464c7cb4ebc94940cf1f324a3b26b87717c`) and `rexmspack.dll` (libmspack, LGPL-2.1, source https://github.com/kyz/libmspack commit `305907723a4e7ab2018e58040059ffb5e77db837`), both replaceable DLLs as described in that file; Bink decoding code ported from FFmpeg (LGPL-2.1+); AMD FidelityFX FSR 1/2 (MIT); NVIDIA DLSS (`nvngx_dlss.dll`, under `ports/2011/NVIDIA DLSS licence.txt`); ReXGlue SDK and Xenia (BSD-3-Clause), SDL3, plume, Dear ImGui, zstd, SIMDe and the other libraries listed there.
+
+Not included from the 2011 release: the Android build (`Android/`) and the optional `Bundled Mods/` content. No game media, extracted game files, saves, DLC or mods are included for any year.

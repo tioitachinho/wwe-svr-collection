@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.1.0 Early Access, full-ui-r3 candidate — 2026-11-30
+
+- Bundles the four game ports in `ports/2008` … `ports/2011`, unmodified from their official Windows releases (2008 v2.2.1, 2009 v3.0, 2010 v2.2.1, 2011 v2.2.6), with their licenses, notices and a `SOURCE.txt` source offer each. The 2011 Android build and Bundled Mods are left out. The user only provides each game's ISO; 2011 is installed once from its ISO by the port's own installer.
+- First start finds the bundled ports without any "associate port" step and asks only for the ISO.
+- Settings pages rebuilt on COGBox's layout (two columns with groups, summary bar, SALVAR) with only the options each port reads, written to the port's `svr<year>.toml`.
+- Interface fully in Brazilian Portuguese; `lang/` now ships with the package. COGBox GitHub links replaced by local files.
+- Library shows SOLTE SUA CÓPIA AQUI when the ISO is missing, and the version and credits in the corner.
+- `Update-Collection.ps1` also updates the port programs in `ports/` and installs the new `SHA256SUMS.csv`, keeping ISO, the 2011 extraction, saves, port settings, covers and the launcher's INI files.
+
 ## 0.1.0 Early Access — 2026-11-30
 
 - First public-candidate build of the full `WWECollection.exe` graphical interface with the `Collection.exe` backend.

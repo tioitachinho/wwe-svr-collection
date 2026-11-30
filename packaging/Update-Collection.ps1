@@ -13,6 +13,8 @@ param(
 # - Extrai para uma pasta temporaria na propria instalacao, guarda copia dos arquivos substituidos
 #   em update-backups\<data> e troca cada arquivo com MoveFileEx.
 # - Nunca toca em arquivos fora do manifesto: configuracoes, perfis, saves, logs e covers ficam intactos.
+# - Atualiza tambem os programas dos ports em ports\<ano> listados no manifesto. A ISO, a extracao do 2011, saves,
+#   DLC, mods, musicas e o TOML/cache de cada port nunca sao substituidos (o TOML e o cache so sao criados se faltarem).
 # - -Rollback restaura o backup mais recente ainda nao restaurado.
 
 $ErrorActionPreference = 'Stop'
@@ -54,14 +56,38 @@ function Assert-SafeRelativePath([string]$Path) {
             throw "Caminho inseguro no pacote: $Path"
         }
     }
-    $first = ($Path -split '/')[0].ToLowerInvariant()
+    $parts = @($Path -split '/')
+    $first = $parts[0].ToLowerInvariant()
     $extension = [IO.Path]::GetExtension($Path).ToLowerInvariant()
+    # Midia do jogo nunca vem num pacote da colecao.
+    if ($extension -in '.iso', '.xiso', '.xex', '.xexp', '.img', '.xvd', '.stfs', '.con', '.live', '.pirs', '.pac',
+            '.arc', '.bik', '.gpd', '.sav') {
+        throw "Midia ou save no pacote: $Path"
+    }
+    if ($first -eq 'ports') {
+        # ports/<ano>/<programa do port>: so os quatro titulos e nunca as pastas de dados de cada port.
+        if ($parts.Count -lt 3 -or $parts[1] -notin '2008', '2009', '2010', '2011') { throw "Caminho de port invalido: $Path" }
+        $inner = $parts[2].ToLowerInvariant()
+        $marker = $parts.Count -eq 4 -and $parts[3] -like 'PUT YOUR * HERE.txt' -and $inner -in 'dlc', 'mods', 'music'
+        if (-not $marker -and ($inner -in 'userdata', 'userdata-mods', 'save_backups', 'saves', 'savebackups', 'dlc', 'mods',
+                'music', 'custom movies', 'logs', 'cache', 'assets', 'bundled mods', 'android', '$systemupdate', 'pac',
+                'sound', 'movies', 'nxeart', 'reports' -or $inner.StartsWith('.update-'))) {
+            throw "Caminho reservado a dados do port no pacote: $Path"
+        }
+        if ($extension -in '.ini', '.log', '.lock') { throw "Configuracao do port no pacote: $Path" }
+        return
+    }
     # Dados do usuario e do updater nunca sao substituidos por um pacote.
-    if ($first -in 'ports', 'covers', 'profiles', 'saves', 'save_backups', 'logs', 'reports', 'cache',
+    if ($first -in 'covers', 'profiles', 'saves', 'save_backups', 'logs', 'reports', 'cache',
             'userdata', 'update-backups', 'media', 'backgrounds' -or
-        $extension -in '.ini', '.cfg', '.sav', '.log', '.lock' -or $first.StartsWith('.update-')) {
+        $extension -in '.ini', '.cfg', '.log', '.lock' -or $first.StartsWith('.update-')) {
         throw "Caminho reservado a dados do usuario no pacote: $Path"
     }
+}
+
+# Arquivos que o port reescreve durante o uso (configuracao e cache de pipelines): instalados so quando faltam.
+function Test-SeedPath([string]$Path) {
+    return $Path -match '^ports/(2008|2009|2010|2011)/(svr\d{4}\.toml|pipelines\.bin)$'
 }
 
 function Assert-NotRunning {
@@ -255,6 +281,13 @@ try {
                     throw "SHA-256 incorreto no pacote: $($item.Path)"
                 }
             }
+            # O manifesto tambem e instalado, para a instalacao continuar verificavel apos a atualizacao.
+            $sumsEntry = @($zip.Entries | Where-Object FullName -ceq 'SHA256SUMS.csv')
+            if ($sumsEntry.Count -eq 1) {
+                $sumsPath = Join-Path $temporary 'SHA256SUMS.csv'
+                [IO.Compression.ZipFileExtensions]::ExtractToFile($sumsEntry[0], $sumsPath, $false)
+                $inventory += [pscustomobject]@{ Path = 'SHA256SUMS.csv'; Size = $sumsEntry[0].Length; Sha256 = (Get-Sha256 $sumsPath); Entry = $sumsEntry[0] }
+            }
         } finally { $zip.Dispose() }
     } finally { $file.Dispose() }
 
@@ -262,6 +295,10 @@ try {
     if (Test-Path -LiteralPath $backupRoot) { Assert-NoRedirection $backupRoot }
     $backup = Join-Path $backupRoot ((Get-Date).ToString('yyyyMMdd-HHmmss') + '-' + [guid]::NewGuid().ToString('N').Substring(0, 8))
     New-Item -ItemType Directory -Path (Join-Path $backup 'files') -Force | Out-Null
+    # Configuracao e cache que o port ja tem ficam como estao.
+    $preserved = @($inventory | Where-Object { (Test-SeedPath $_.Path) -and
+        (Test-Path -LiteralPath (Join-Path $root $_.Path.Replace('/', '\')) -PathType Leaf) })
+    $inventory = @($inventory | Where-Object { $preserved -notcontains $_ })
     $records = foreach ($item in $inventory) {
         $target = Join-Path $root $item.Path.Replace('/', '\')
         $existed = Test-Path -LiteralPath $target -PathType Leaf
@@ -296,7 +333,7 @@ try {
         try { Restore-Backup $backup } catch { Write-Warning "Restauracao automatica falhou: $($_.Exception.Message)" }
         throw $failure
     }
-    Write-Output "Atualizacao aplicada: $($inventory.Count) arquivos. Backup em $backup"
+    Write-Output "Atualizacao aplicada: $($inventory.Count) arquivos. Preservados: $($preserved.Count). Backup em $backup"
 } finally {
     if ($temporary -and (Test-Path -LiteralPath $temporary -PathType Container) -and
         (Split-Path -Parent $temporary) -eq $root) {

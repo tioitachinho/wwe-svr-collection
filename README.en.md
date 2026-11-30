@@ -1,39 +1,55 @@
 # WWE SmackDown vs. Raw Collection 0.1.0 Early Access
 
-The Collection provides a graphical interface to organize and launch the Windows ports of WWE SmackDown vs. Raw 2008, 2009, 2010, and 2011. The main application is `WWECollection.exe`; `Collection.exe` ships beside it as the configuration and launch backend.
+The Collection brings the PC ports of WWE SmackDown vs. Raw 2008, 2009, 2010 and 2011 together in one interface. The main application is `WWECollection.exe`; `Collection.exe` ships next to it as the configuration and launch backend.
 
-This package does not include ports, disc images, XEX/XEXP files, original game files, DLC, saves, or extracted game data. Obtain the ports and provide your own game media and files under the instructions and licenses of each source project.
+**You only provide each game's ISO.** The four ports are already in the `ports/` folder, copied unmodified from each project's official Windows release. The package contains no disc images, XEX/XEXP, game files, DLC, saves, mods or extracted data. The interface is in Brazilian Portuguese.
 
-## Install and first run
+## Installation and first start
 
-1. Extract the whole ZIP to a writable folder outside `Program Files` and cloud-synced folders.
-2. Start `WWECollection.exe`. Keep the companion `Collection.exe` beside it.
-3. Choose a year on the carousel and open **Settings**.
-4. Under **About**, associate the Windows x64 port folder obtained from its source project. For 2008–2010, also select your local compatible media. For 2011, use the folder prepared by the port project from your own files.
-5. Select **Play** when the title is reported as ready. Detection can vary with the port revision and the files you provide.
+1. Extract the whole ZIP to a writable folder outside `Program Files` and outside synced folders (OneDrive, Dropbox, etc.).
+2. Start `WWECollection.exe`. The Collection finds the ports in `ports/2008`, `ports/2009`, `ports/2010` and `ports/2011` by itself.
+3. Drag the game's ISO onto the window (or use **Configurações > Conteúdo > Selecionar ISO**).
+   - **2008, 2009 and 2010** read the ISO directly. The ISO stays where it is and is only read.
+   - **2011** needs a one-time extraction: after dropping the ISO, confirm **Instalar**. The port's own installer copies the disc (about 5.3 GB) into `ports/2011`. After that the ISO is no longer needed.
+4. Press **Jogar** (Play) when the title shows as ready.
 
-Do not run the application from inside the ZIP. Its folder must be writable for settings, logs, and profile data. Three Visual C++ runtime DLLs are included beside the executables under Microsoft's redistribution terms listed in `THIRD_PARTY_NOTICES.md`.
+The Collection identifies the game from the ISO and refuses titles or editions the ports don't accept (USA/Europe edition). Three Visual C++ runtime DLLs ship next to the executables, under the Microsoft redistribution terms listed in `THIRD_PARTY_NOTICES.md`.
 
-## Interface and features
+## Interface and settings
 
-The complete graphical interface provides a four-game carousel, mouse/keyboard/controller navigation, fullscreen mode, and pages for display, graphics, controls, gameplay, audio, profiles and saves, content, and port management/diagnostics. Commands are passed to the backend and to the ports you install.
+The interface follows COGBox's layout: a carousel of the four games, mouse, keyboard and controller, fullscreen (F11) and per-game settings pages. The **Display, Graphics, Controls, Gameplay and Audio** pages show only the options each port actually reads — the same as the in-game F1 menu (2008–2010) and the 2011 launcher's Settings tab. They are written to the port's `svr<year>.toml` when you press **SALVAR** (Save) or **Jogar**. Options a port doesn't offer are not shown.
 
-Available options depend on the game and port revision. For example, the 2008 port reports that it does not support DLC import; other titles may expose different functions. The Collection cannot provide a feature its associated port does not implement. An in-game menu is forwarded only when the port installation contains a compatible integration; the Collection UI does not inject its own overlay into the game.
+**Profiles and saves** backs up and restores saves; **Content** registers the ISO, imports DLC (2009–2011) and opens the 2011 native tools (Mod Maker, music, entrance movies); **About** shows versions, credits, licenses, each port's source code, port updates and session diagnostics. COGBox's Achievements, Social and Fabricator are not part of the Collection: they are services of the Gears of War games.
 
-No game covers or backgrounds are included in this ZIP. Without local images, the carousel draws typographic cards. When covers are missing, the launcher requests box art from the community x360db database (via GitHub) when it opens, and again when you press **GET BOX ART**. Backgrounds are not downloaded in this version; those images are not redistributed in this package, and their terms have not been reviewed by the Collection. You may also provide your own local images.
+No game covers or backgrounds are in the ZIP. When covers are missing, the launcher requests them from the community x360db database (via GitHub) at startup and when **BAIXAR CAPAS** is pressed. Backgrounds are not downloaded in this version. You can drop your own picture on the window to replace the selected game's cover.
 
-The **About** page includes session diagnostics, media/port management, and port-update actions that use a plan supplied by the user. Native 2011 tools are opened only when already present in the local installation. Those tools are not required to launch the game.
+## Updates
+
+- `Update-Collection.ps1 -Package <zip> -Sha256 <hash>` updates the Collection and the port programs listed in the new package's manifest. It keeps the ISO, the 2011 extraction, saves, DLC, mods, music, each port's settings (`svr<year>.toml`), `covers/`, `Collection.ini` and `WWECollection.ini`. It keeps a copy of everything it replaces in `update-backups/`; `Update-Collection.ps1 -Rollback` undoes the last update.
+- `Update-Ports.ps1` remains available for port updates from a JSON plan.
+- Close the Collection and the games before updating.
+
+## Included ports
+
+| Game | Port | License | Source code (exact commit) |
+| --- | --- | --- | --- |
+| 2008 | SVR2008-NATIVE v2.2.1, by nefariousjosiah | GPL-3.0 | github.com/nefariousjosiah/WWE-SVR2008-RECOMP @ `92e93446954e5cbe15ffeb7f46f11f85dbc92dc2` |
+| 2009 | SVR2009-NATIVE v3.0, by nefariousjosiah | GPL-3.0 | github.com/nefariousjosiah/WWE-SVR2009-RECOMP @ `cafdb13638ddaa293cfb75cdfea8919ff89f0b51` |
+| 2010 | SVR2010-NATIVE v2.2.1, by nefariousjosiah | GPL-3.0 | github.com/nefariousjosiah/WWE-SVR2010-RECOMP @ `ad9af9c30dfc560076f8d4398729337a4ac5af0c` |
+| 2011 | SvR2011-PC v2.2.6, by KaikoClanworth1 and contributors | MIT, with LGPL-2.1 and other third-party components | github.com/KaikoClanworth1/wwe-svr2011-pc @ `bc033bc4cff8a5c7bee385f954c78a279d4d2fb6` |
+
+Each `ports/<year>` folder carries its release's own licenses and notices and a `SOURCE.txt` with the source-code offer. The 2011 Android build and Bundled Mods are left out of the Windows package.
 
 ## Compatibility and validation
 
-This is a Windows x64 package built with the Windows SDK targeting Windows 10.0.19045. The creator reported an AMD Ryzen 7 2700 (8 cores/16 threads), NVIDIA GeForce GTX 1060 6 GB, and 8 GB RAM as the project's test computer. These describe the test system; they are not official minimum or recommended requirements.
+The package is Windows x64, built with the Windows SDK. The creator's test PC is an AMD Ryzen 7 2700, NVIDIA GeForce GTX 1060 6 GB and 8 GB of RAM; this is not an official requirement.
 
-This review validated the frontend and backend builds, four-year carousel, eight pages, profiles, mouse, keyboard, virtual-controller input, and fullscreen toggling. In isolated copies of all four ports, the interface started each game executable; after each game window was closed, the session returned to the launcher. No in-game interaction was performed, so this verifies startup and return, not gameplay. Game compatibility depends on the port revision and media supplied by the user. This review did not validate gameplay, save writing/import, DLC, mods, port updates, or auxiliary tools that modify files. Back up your data before using write operations exposed by the ports. The package SHA-256 manifest is `SHA256SUMS.csv`. See `CHANGELOG.md` and `LEGAL.md` for limitations and notices.
+This version's tests are summarised in `CHANGELOG.md`. They cover starting each game and returning to the launcher in isolated copies, not full gameplay. Back up your saves before using features that write data. The package's SHA-256 manifest is `SHA256SUMS.csv`.
 
 ## AI-assisted development
 
-The project was led by a person with no prior programming education or knowledge. ChatGPT helped with planning and drafting instructions; OpenAI Codex carried out code changes; Claude (Anthropic) helped review the project state, documentation, and release preparation. The creator set the goals, evaluated results, and approved incorporated changes. This does not claim that the creator personally wrote all code or reviewed every line individually.
+The project was led by a person with no prior programming training or knowledge. ChatGPT helped with planning and writing instructions; OpenAI Codex made code changes; Claude (Anthropic) reviewed the project state and documentation and made the code and packaging changes of the 0.1.0 refinement. The creator set the goals, evaluated the results and approved the changes. This does not claim that the creator personally wrote all the code or reviewed every line.
 
 ## Credits and licenses
 
-See `CREDITS.md`, `LICENSE`, `LEGAL.md`, and `THIRD_PARTY_NOTICES.md`. The interface adapts MIT-licensed COGBox code together with components under their own licenses. The Collection is not affiliated with, sponsored by, or endorsed by WWE, THQ, Yuke's, or Microsoft.
+See `CREDITS.md`, `LICENSE`, `LEGAL.md` and `THIRD_PARTY_NOTICES.md`. The interface adapts code from COGBox by Shagg under MIT. The Collection is not affiliated with, sponsored or endorsed by WWE, THQ, Yuke's or Microsoft.

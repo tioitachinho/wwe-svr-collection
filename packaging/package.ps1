@@ -4,18 +4,35 @@ param(
     [switch]$LauncherOnly,
 
     [Parameter(Mandatory, ParameterSetName = 'Local')]
+    [Parameter(ParameterSetName = 'FullUi')]
     [string]$Port2008,
     [Parameter(Mandatory, ParameterSetName = 'Local')]
+    [Parameter(ParameterSetName = 'FullUi')]
     [string]$Port2009,
     [Parameter(Mandatory, ParameterSetName = 'Local')]
+    [Parameter(ParameterSetName = 'FullUi')]
     [string]$Port2010,
     [Parameter(Mandatory, ParameterSetName = 'Local')]
+    [Parameter(ParameterSetName = 'FullUi')]
     [string]$Port2011,
 
     [Parameter(Mandatory, ParameterSetName = 'FullUi')]
     [switch]$FullUi,
     [Parameter(ParameterSetName = 'FullUi')]
     [string]$ReleaseStaging,
+    # Pacote com os ports embutidos (ports/2008..2011), como o COGBox faz em tools/package_cogbox.ps1.
+    [Parameter(ParameterSetName = 'FullUi')]
+    [switch]$WithPorts,
+    # SHA-256 esperados dos binarios do staging (padrao: os do r2).
+    [Parameter(ParameterSetName = 'FullUi')]
+    [ValidatePattern('^[a-fA-F0-9]{64}$')]
+    [string]$FrontendSha256 = '1965DFCDA33C2C536BF0720977D32E097AD9C401EEB456151838D8A8EAD98B73',
+    [Parameter(ParameterSetName = 'FullUi')]
+    [ValidatePattern('^[a-fA-F0-9]{64}$')]
+    [string]$BackendSha256 = '250F2AEBBA6F6D49A1390C62770C347C5AFF31AD407BBEC3BCEC0492EFBB864F',
+    # Traducoes do COGBox (lang/*.txt) a incluir; padrao: frontend/lang do repositorio.
+    [Parameter(ParameterSetName = 'FullUi')]
+    [string]$LangSource,
 
     [Parameter(ParameterSetName = 'Launcher')]
     [Parameter(ParameterSetName = 'Local')]
@@ -185,11 +202,60 @@ if ($outputItem.Attributes -band [IO.FileAttributes]::ReparsePoint) {
     throw "A pasta de saida out deve ficar na raiz do projeto e nao pode ser um link."
 }
 
+# Releases Windows oficiais dos ports (SHA-256 confirmados na API do GitHub; ver BUILD.md) e a fonte correspondente.
+$portReleases = [ordered]@{
+    '2008' = @{ Sha256 = '5081bf0a76bcb9b59b223cf5fb349ab29939a26eb17d8505babc56924cf5f19e'; Name = 'SVR2008-NATIVE'; Version = 'v2.2.1'
+                Repo = 'https://github.com/nefariousjosiah/WWE-SVR2008-RECOMP'; Commit = '92e93446954e5cbe15ffeb7f46f11f85dbc92dc2'
+                License = 'GNU General Public License v3.0 (licenses/this project (GPL-3.0).txt)'; Authors = 'nefariousjosiah'
+                Required = @('svr2008.exe', 'svr2008_vulkan.exe', 'rexruntime.dll', 'rexgpu-xenos.dll') }
+    '2009' = @{ Sha256 = '80d981b6dbf8d370f8dedf6e2ea1ee52c4733b1224121169e277d78e3935b471'; Name = 'SVR2009-NATIVE'; Version = 'v3.0'
+                Repo = 'https://github.com/nefariousjosiah/WWE-SVR2009-RECOMP'; Commit = 'cafdb13638ddaa293cfb75cdfea8919ff89f0b51'
+                License = 'GNU General Public License v3.0 (licenses/this project (GPL-3.0).txt)'; Authors = 'nefariousjosiah'
+                Required = @('svr2009.exe', 'svr2009_vulkan.exe', 'rexruntime.dll', 'rexgpu-xenos.dll') }
+    '2010' = @{ Sha256 = '3fd1890fe01560eedc7d7ff90abe521ac91fa0cf4deded8eb165723d27653052'; Name = 'SVR2010-NATIVE'; Version = 'v2.2.1'
+                Repo = 'https://github.com/nefariousjosiah/WWE-SVR2010-RECOMP'; Commit = 'ad9af9c30dfc560076f8d4398729337a4ac5af0c'
+                License = 'GNU General Public License v3.0 (licenses/this project (GPL-3.0).txt)'; Authors = 'nefariousjosiah'
+                Required = @('svr2010.exe', 'svr2010_vulkan.exe', 'rexruntime.dll', 'rexgpu-xenos.dll') }
+    '2011' = @{ Sha256 = 'a36dcff33812471fbb7068d459f86482ab79d781269eeb2480a09332fe8eeb6e'; Name = 'SvR2011-PC'; Version = 'v2.2.6'
+                Repo = 'https://github.com/KaikoClanworth1/wwe-svr2011-pc'; Commit = 'bc033bc4cff8a5c7bee385f954c78a279d4d2fb6'
+                License = 'MIT (LICENSE-SvR2011-port.txt); componentes LGPL-2.1 e de terceiros em Third-party notices.txt'
+                Authors = 'KaikoClanworth1 e contribuidores do SvR 2011 PC port'
+                Required = @('svr2011.exe', 'SvR2011 Launcher.exe', 'SvR2011 Updater.exe', 'rexruntime.dll', 'rexgpu-xenos.dll', 'rexffmpeg.dll', 'rexmspack.dll') }
+}
+
+function Write-SourceOffer([string]$Directory, [string]$Year) {
+    $r = $portReleases[$Year]
+    $text = @"
+WWE SmackDown vs. Raw $Year - port incluido na WWE SmackDown vs. Raw Collection
+================================================================================
+
+Programa: $($r.Name) $($r.Version), de $($r.Authors).
+Copiado sem alteracoes da release Windows oficial (ZIP SHA-256 $($r.Sha256)).
+Licenca: $($r.License).
+Avisos de terceiros: pasta licenses/ ou "Third-party notices.txt" nesta pasta.
+
+CODIGO-FONTE CORRESPONDENTE
+Repositorio: $($r.Repo)
+Commit exato desta release: $($r.Commit)
+Download do fonte desse commit: $($r.Repo)/archive/$($r.Commit).zip
+
+Oferta de codigo-fonte: a Collection redistribui este programa sem modifica-lo. O codigo-fonte
+completo correspondente esta publicado no endereco e no commit acima. Se esse endereco deixar de
+estar disponivel, o responsavel pela Collection (TioItachinho) fornece uma copia do mesmo fonte,
+pelo custo da transferencia, a quem tiver recebido este pacote, por tres anos a partir da
+publicacao desta versao, mediante pedido.
+
+Segundo o README da release, este download nao contem arquivos do disco do jogo: o port le os
+dados do jogo da sua propria copia (ISO).
+"@
+    [IO.File]::WriteAllText((Join-Path $Directory 'SOURCE.txt'), $text.Replace("`n", "`r`n").Replace("`r`r", "`r"), [Text.UTF8Encoding]::new($false))
+}
+
 if ($FullUi) {
     # Pacote completo: binarios ja validados + textos atuais. Nada e recompilado.
     $requiredBinaries = [ordered]@{
-        'WWECollection.exe'  = '1965DFCDA33C2C536BF0720977D32E097AD9C401EEB456151838D8A8EAD98B73'
-        'Collection.exe'     = '250F2AEBBA6F6D49A1390C62770C347C5AFF31AD407BBEC3BCEC0492EFBB864F'
+        'WWECollection.exe'  = $FrontendSha256
+        'Collection.exe'     = $BackendSha256
         'msvcp140.dll'       = $null
         'vcruntime140.dll'   = $null
         'vcruntime140_1.dll' = $null
@@ -241,13 +307,55 @@ if ($FullUi) {
         $files.Add([pscustomobject]@{ Path = 'licenses/' + $license.Name; Source = $license.FullName })
     }
     if (@($files | Where-Object Path -like 'licenses/*').Count -eq 0) { throw 'Pasta licenses vazia.' }
+    # Traducoes (o frontend carrega lang/pt-BR.txt; as demais acompanham o COGBox).
+    if (-not $LangSource) { $LangSource = Join-Path $root 'frontend\lang' }
+    $langItem = Get-Item -LiteralPath $LangSource
+    if (-not $langItem.PSIsContainer -or ($langItem.Attributes -band [IO.FileAttributes]::ReparsePoint)) { throw "Pasta lang invalida: $LangSource" }
+    foreach ($lang in Get-ChildItem -LiteralPath $langItem.FullName -Force) {
+        if ($lang.PSIsContainer -or $lang.Extension -ne '.txt') { throw "Entrada inesperada em lang: $($lang.FullName)" }
+        $files.Add([pscustomobject]@{ Path = 'lang/' + $lang.Name; Source = $lang.FullName })
+    }
+    if (-not ($files | Where-Object Path -eq 'lang/pt-BR.txt')) { throw 'lang/pt-BR.txt ausente.' }
+    $portInputs = [ordered]@{ '2008' = $Port2008; '2009' = $Port2009; '2010' = $Port2010; '2011' = $Port2011 }
+    if ($WithPorts) {
+        foreach ($year in $portInputs.Keys) {
+            if (-not $portInputs[$year]) { throw "-WithPorts exige -Port$year (ZIP oficial da release Windows)." }
+            $zipItem = Get-Item -LiteralPath $portInputs[$year]
+            if ($zipItem.Extension -ne '.zip') { throw "Use o ZIP oficial da release para ${year}: $($zipItem.FullName)" }
+            if ((Get-FileHash -LiteralPath $zipItem.FullName -Algorithm SHA256).Hash -ine $portReleases[$year].Sha256) {
+                throw "SHA-256 do ZIP do port $year difere da release $($portReleases[$year].Version)."
+            }
+        }
+    } elseif (@($portInputs.Values | Where-Object { $_ }).Count) {
+        throw 'Use -WithPorts para incluir os ports.'
+    }
 
     $stage = Join-Path $output ('.stage-' + [guid]::NewGuid().ToString('N'))
     $temporaryZip = $stage + '.zip'
     New-Item -ItemType Directory -Path $stage | Out-Null
     try {
+        if ($WithPorts) {
+            $portStage = Join-Path $stage '.ports'
+            New-Item -ItemType Directory -Path $portStage | Out-Null
+            foreach ($year in $portInputs.Keys) {
+                $target = Join-Path $portStage $year
+                # Copy-Port: Android e Bundled Mods ficam de fora; caminhos de midia e dados pessoais sao recusados.
+                Copy-Port $portInputs[$year] $target $portReleases[$year].Required
+                Write-SourceOffer $target $year
+                if ($year -eq '2011') {
+                    $mit = Join-Path $root 'upstream\wwe-svr2011-pc\LICENSE'
+                    if (-not (Test-Path -LiteralPath $mit -PathType Leaf)) { throw "Licenca MIT do port 2011 ausente: $mit" }
+                    [IO.File]::Copy($mit, (Join-Path $target 'LICENSE-SvR2011-port.txt'))
+                }
+                foreach ($f in Get-ChildItem -LiteralPath $target -File -Recurse) {
+                    $relative = $f.FullName.Substring($target.Length + 1).Replace('\', '/')
+                    $files.Add([pscustomobject]@{ Path = "ports/$year/$relative"; Source = $f.FullName })
+                }
+            }
+        }
         $rows = foreach ($file in $files) {
             Assert-DistributionPath $file.Path
+            if ($file.Path -like 'ports/*') { Assert-DistributionPath ($file.Path -replace '^ports/\d{4}/', '') }
             $destination = Join-Path $stage $file.Path
             [IO.Directory]::CreateDirectory((Split-Path -Parent $destination)) | Out-Null
             [IO.File]::Copy($file.Source, $destination)
@@ -267,6 +375,8 @@ if ($FullUi) {
         $utf8 = [Text.UTF8Encoding]::new($false)
         [IO.File]::WriteAllText((Join-Path $stage 'SHA256SUMS.csv'), $csv, $utf8)
 
+        $portStage = Join-Path $stage '.ports'
+        if (Test-Path -LiteralPath $portStage) { Remove-Item -LiteralPath $portStage -Recurse -Force }
         $entries = @($rows.Path) + 'SHA256SUMS.csv' | Sort-Object
         $archive = [IO.Compression.ZipFile]::Open($temporaryZip, [IO.Compression.ZipArchiveMode]::Create)
         try {
@@ -286,6 +396,7 @@ if ($FullUi) {
             Manifest = $fullManifest
             SHA256   = (Get-FileHash -LiteralPath $fullArchive -Algorithm SHA256).Hash
             Files    = $entries.Count
+            Bytes    = (Get-Item -LiteralPath $fullArchive).Length
         }
     } finally {
         if (Test-Path -LiteralPath $temporaryZip -PathType Leaf) { Remove-Item -LiteralPath $temporaryZip }
