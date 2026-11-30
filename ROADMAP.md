@@ -56,7 +56,7 @@ A versão 1.0 deve atingir a máxima equivalência funcional, visual e estrutura
 | Subetapa | Entrega e critério |
 | --- | --- |
 | **4.1 — Interface e organização visual** | **Concluída em 30/11/2026.** Interface aprovada pelo usuário e consolidada em `out/stage4.1/marco-estavel-etapa-4.1.zip`. Validações e restauração em TESTS.md e BUILD.md. |
-| **4.2 — Máxima paridade funcional** | **Em andamento (autorizada em 30/11/2026, 22:40; a 4.3 começa só depois da 4.2).** Implementar todos os fluxos equivalentes aplicáveis e tecnicamente viáveis. Registrar por recurso o suporte por título, a prova de aceite e os limites específicos de runtime, mídia e entrada. **Especificação do usuário (30/11/2026):** botão na tela de configuração para atualizar os ports quando o autor lança versão nova, com o launcher detectando a versão e avisando. **Feito:** aviso na abertura e botão "Atualizar port" na aba Jogabilidade (2008–2010 pelo `Install-PortRelease.ps1` + `Update-Ports.ps1`, transacional; 2011 pelo `SvR2011 Updater.exe --update`). **Pendência registrada (decisão do usuário, 30/11/2026):** desativar a tela "Report a problem" do 2011 (F12, cvar `bind_report_problem` em `port/src/report_page.cpp`; o relatório vai ao servidor do autor do port). Ainda não feito; aguarda nova instrução. |
+| **4.2 — Máxima paridade funcional** | **Concluída em 30/11/2026, exceto a pendência adiada pelo usuário (F12 do 2011). Paridade por título em TESTS.md.** Implementar todos os fluxos equivalentes aplicáveis e tecnicamente viáveis. Registrar por recurso o suporte por título, a prova de aceite e os limites específicos de runtime, mídia e entrada. **Especificação do usuário (30/11/2026):** botão na tela de configuração para atualizar os ports quando o autor lança versão nova, com o launcher detectando a versão e avisando. **Feito:** aviso na abertura e botão "Atualizar port" na aba Jogabilidade (2008–2010 pelo `Install-PortRelease.ps1` + `Update-Ports.ps1`, transacional; 2011 pelo `SvR2011 Updater.exe --update`). **Pendência registrada (decisão do usuário, 30/11/2026):** desativar a tela "Report a problem" do 2011 (F12, cvar `bind_report_problem` em `port/src/report_page.cpp`; o relatório vai ao servidor do autor do port). Ainda não feito; aguarda nova instrução. |
 | **4.3 — Instalação, atualização e recuperação** | **Não iniciada.** Automatizar identificação e instalação a partir de cópias locais. Verificar migração, recuperação e rollback com preservação de perfis, configurações e saves. |
 | **4.4 — Distribuição reproduzível** | **Não iniciada.** Produzir pacote Windows x64 inferior a 1 GB, excluindo jogos, DLCs e caches gerados. Fixar inventário, SHA-256, instruções, créditos e licenças. Distribuir somente componentes com direito de redistribuição estabelecido. |
 | **4.5 — Validação final** | **Não iniciada.** Validar o artefato em Windows x64 limpo e registrar por título a cobertura manual e automatizada de paridade, instalação, atualização, recuperação e regressões. |
@@ -71,7 +71,7 @@ A autorização para a 4.1 foi cumprida. As demais subetapas aguardam autorizaç
 - ETAPA 2 — CONCLUÍDA.
 - ETAPA 3 — CONCLUÍDA.
 - ETAPA 4.1 — CONCLUÍDA.
-- ETAPA 4.2 — EM ANDAMENTO.
+- ETAPA 4.2 — CONCLUÍDA (com uma pendência adiada pelo usuário).
 - ETAPA 4.3 — NÃO INICIADA.
 - ETAPA 4.4 — NÃO INICIADA.
 - ETAPA 4.5 — NÃO INICIADA.
