@@ -1,3 +1,7 @@
+## 0.1.0 Early Access — r5 aprovado visualmente — 30/11/2026
+
+Em 30/11/2026, às 15:51, o usuário aprovou a interface do candidato r5 pelas capturas comparativas (`out/refine-0.1.0/capturas/comparativos-r5`). O candidato da 0.1.0 é `out/Collection-Windows-x64-v0_1_0-full-ui-r5.zip` (SHA-256 `DB59B7401DA6177DFB7FC9C20BA69B6406F4EFE2B9C33F7CE9045DBD604CA505`). O r4 está superado. A publicação ainda depende das pendências listadas em HANDOFF.md.
+
 ## Refino 0.1.0 — candidato full-ui-r5 — 30/11/2026
 
 O r3 não foi aprovado. A segunda rodada deixou todos os textos em pt-BR no próprio código, refez Perfis e saves, Conteúdo e Sobre no estilo do COGBox e corrigiu o atualizador, que não achava a própria pasta quando rodado sem `-Installation`. Novo candidato `out/Collection-Windows-x64-v0_1_0-full-ui-r5.zip` (SHA-256 `DB59B7401DA6177DFB7FC9C20BA69B6406F4EFE2B9C33F7CE9045DBD604CA505`), testado com atualização real a partir do r3 e abertura dos quatro jogos. Aguardando aprovação visual.

@@ -1,3 +1,14 @@
+# HANDOFF — 0.1.0 Early Access: candidato r5 aprovado visualmente (30/11/2026, 15:51)
+
+- **Aprovação.** O usuário aprovou a interface do r5 em 30/11/2026, às 15:51, pelas capturas em `out/refine-0.1.0/capturas/comparativos-r5`. É uma aprovação visual por capturas, sem gameplay.
+- **Candidato da 0.1.0.** `out/Collection-Windows-x64-v0_1_0-full-ui-r5.zip`, SHA-256 `DB59B7401DA6177DFB7FC9C20BA69B6406F4EFE2B9C33F7CE9045DBD604CA505`, com o manifesto externo `out/Collection-Windows-x64-v0_1_0-full-ui-r5.manifest.csv`.
+- **Superados.** O r4 (`3885BABE…2669`) tem o atualizador com defeito e não deve ser publicado. O r3 fica só como histórico.
+- **Pendências antes de publicar.**
+  1. Canal de contato público para a oferta de código-fonte GPL dos ports 2008–2010 (`ports/<ano>/SOURCE.txt`).
+  2. Revisão dos termos de redistribuição do `nvngx_dlss.dll` do 2011 e do código recompilado do jogo dentro dos executáveis dos ports.
+  3. Conta GitHub do criador. O repositório remoto privado será criado depois; até lá não há remoto nem publicação.
+- Nada foi publicado. Esta atualização só altera a documentação.
+
 # HANDOFF — refino 0.1.0, candidato full-ui-r5 (30/11/2026)
 
 - **r3 não aprovado pelo usuário** ("alguns botões em inglês, interface não extremamente fiel ao COGBox"). Segunda rodada feita; o candidato agora é `out/Collection-Windows-x64-v0_1_0-full-ui-r5.zip`, 259.034.943 bytes, SHA-256 `DB59B7401DA6177DFB7FC9C20BA69B6406F4EFE2B9C33F7CE9045DBD604CA505`, 390 entradas. `WWECollection.exe` `83C4218C…4219`; `Collection.exe` e ports iguais ao r3. Parado de novo para aprovação visual.

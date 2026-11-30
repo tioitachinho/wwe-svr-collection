@@ -1,3 +1,7 @@
+## Aprovação visual do r5 — 30/11/2026, 15:51
+
+**Manual.** O usuário aprovou a interface do candidato `out/Collection-Windows-x64-v0_1_0-full-ui-r5.zip` (SHA-256 `DB59B7401DA6177DFB7FC9C20BA69B6406F4EFE2B9C33F7CE9045DBD604CA505`) a partir das capturas comparativas COGBox × Collection em `out/refine-0.1.0/capturas/comparativos-r5`. A aprovação foi feita pelas capturas, sem gameplay. A validação técnica continua a registrada na seção do r5 abaixo; o r4 está superado.
+
 ## Refino 0.1.0 — candidato full-ui-r5 — 30/11/2026
 
 **Automatizados**
