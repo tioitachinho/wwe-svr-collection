@@ -33,6 +33,11 @@ param(
     # Traducoes do COGBox (lang/*.txt) a incluir; padrao: frontend/lang do repositorio.
     [Parameter(ParameterSetName = 'FullUi')]
     [string]$LangSource,
+    # Contato publico da oferta de codigo-fonte GPL (ex.: pagina de Issues do repositorio). Substitui
+    # <<CONTATO-OFERTA-FONTE>> nos textos; obrigatorio quando algum texto do pacote contem o marcador.
+    [Parameter(ParameterSetName = 'FullUi')]
+    [ValidatePattern('^https://\S+$')]
+    [string]$SourceContact,
 
     [Parameter(ParameterSetName = 'Launcher')]
     [Parameter(ParameterSetName = 'Local')]
@@ -243,7 +248,7 @@ Oferta de codigo-fonte: a Collection redistribui este programa sem modifica-lo. 
 completo correspondente esta publicado no endereco e no commit acima. Se esse endereco deixar de
 estar disponivel, o responsavel pela Collection (TioItachinho) fornece uma copia do mesmo fonte,
 pelo custo da transferencia, a quem tiver recebido este pacote, por tres anos a partir da
-publicacao desta versao, mediante pedido.
+publicacao desta versao, mediante pedido em <<CONTATO-OFERTA-FONTE>>.
 
 Segundo o README da release, este download nao contem arquivos do disco do jogo: o port le os
 dados do jogo da sua propria copia (ISO).
@@ -389,6 +394,14 @@ if ($FullUi) {
             $destination = Join-Path $stage $file.Path
             [IO.Directory]::CreateDirectory((Split-Path -Parent $destination)) | Out-Null
             [IO.File]::Copy($file.Source, $destination)
+            # Oferta de codigo-fonte: o contato publico entra no lugar do marcador; sem ele, nada e empacotado.
+            if ([IO.Path]::GetExtension($destination) -in '.md', '.txt') {
+                $body = [IO.File]::ReadAllText($destination)
+                if ($body.Contains('<<CONTATO-OFERTA-FONTE>>')) {
+                    if (-not $SourceContact) { throw "Informe -SourceContact (contato publico da oferta de codigo-fonte): $($file.Path)" }
+                    [IO.File]::WriteAllText($destination, $body.Replace('<<CONTATO-OFERTA-FONTE>>', $SourceContact), [Text.UTF8Encoding]::new($false))
+                }
+            }
             $item = Get-Item -LiteralPath $destination
             [pscustomobject]@{
                 Path      = $file.Path

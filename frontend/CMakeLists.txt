@@ -15,7 +15,8 @@ set(SDL_EXAMPLES OFF CACHE BOOL "" FORCE)
 add_subdirectory("${SDL3_SOURCE}" "${CMAKE_CURRENT_BINARY_DIR}/sdl3" EXCLUDE_FROM_ALL)
 # Caminhos relativos a raiz do repositorio; ajuste via -D se os fontes estiverem em outro lugar.
 set(COLLECTION_MEDIA_SOURCE "${CMAKE_CURRENT_SOURCE_DIR}/../media" CACHE PATH "collection_media source (media/ na raiz)")
-set(COGBOX_UPSTREAM_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/../out/stage2-cogbox" CACHE PATH "Copia local de Gears2-Native/Gears3-Native do COGBox")
+# Os arquivos do COGBox (MIT, commit 43b3a4bb) que o frontend compila ficam no proprio repositorio.
+set(COGBOX_UPSTREAM_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/third_party/cogbox-upstream" CACHE PATH "Arquivos do COGBox usados pelo frontend")
 add_subdirectory("${COLLECTION_MEDIA_SOURCE}" "${CMAKE_CURRENT_BINARY_DIR}/collection-media")
 file(GLOB launcher_sources CONFIGURE_DEPENDS src/*.cpp)
 # collection_media uses the same COGBox reader with the 2011 disc fingerprint extension.

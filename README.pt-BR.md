@@ -8,7 +8,7 @@ A Collection reúne em uma única interface os ports de PC de WWE SmackDown vs. 
 
 1. Extraia o ZIP inteiro para uma pasta gravável fora de `Program Files` e de pastas sincronizadas (OneDrive, Dropbox etc.).
 2. Abra `WWECollection.exe`. A Collection encontra sozinha os ports em `ports/2008`, `ports/2009`, `ports/2010` e `ports/2011`.
-3. Arraste a ISO do jogo para a janela (ou use **Configurações > Conteúdo > Selecionar ISO**).
+3. Arraste a ISO do jogo para a janela (ou use **Configurações > Conteúdo > Escolher a ISO...**; no 2011, **Instalar a ISO...**).
    - **2008, 2009 e 2010** leem a ISO diretamente. A ISO fica onde está e é apenas lida.
    - **2011** precisa de uma extração única: ao soltar a ISO, confirme **Instalar**. O instalador original do port copia o disco (cerca de 5,3 GB) para `ports/2011`. Depois disso a ISO não é mais necessária.
 4. Use **Jogar** quando o título aparecer como pronto.
@@ -38,7 +38,7 @@ Não há capas nem fundos de jogo no ZIP. Quando faltam capas, o launcher as sol
 | 2010 | SVR2010-NATIVE v2.2.1, de nefariousjosiah | GPL-3.0 | github.com/nefariousjosiah/WWE-SVR2010-RECOMP @ `ad9af9c30dfc560076f8d4398729337a4ac5af0c` |
 | 2011 | SvR2011-PC v2.2.6, de KaikoClanworth1 e contribuidores | MIT, com componentes LGPL-2.1 e de terceiros | github.com/KaikoClanworth1/wwe-svr2011-pc @ `bc033bc4cff8a5c7bee385f954c78a279d4d2fb6` |
 
-Cada pasta `ports/<ano>` traz as licenças e avisos da própria release e um `SOURCE.txt` com a oferta de código-fonte. O Android, os Bundled Mods e os arquivos NVIDIA DLSS (`nvngx_dlss.dll` e sua licença) do 2011 ficam de fora do pacote; por isso o `release_files.txt` do 2011 vem sem as linhas desses arquivos, para o launcher nativo não tentar baixá-los. Se você tem uma placa NVIDIA compatível e quer DLSS no 2011, coloque o seu próprio `nvngx_dlss.dll` em `ports/2011`: o port só oferece DLSS quando o arquivo está lá.
+Cada pasta `ports/<ano>` traz as licenças e avisos da própria release e um `SOURCE.txt` com a oferta de código-fonte. Pedidos de código-fonte: <<CONTATO-OFERTA-FONTE>>. O Android, os Bundled Mods e os arquivos NVIDIA DLSS (`nvngx_dlss.dll` e sua licença) do 2011 ficam de fora do pacote; por isso o `release_files.txt` do 2011 vem sem as linhas desses arquivos, para o launcher nativo não tentar baixá-los. Se você tem uma placa NVIDIA compatível e quer DLSS no 2011, coloque o seu próprio `nvngx_dlss.dll` em `ports/2011`: o port só oferece DLSS quando o arquivo está lá.
 
 ## Compatibilidade e validação
 

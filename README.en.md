@@ -8,7 +8,7 @@ The Collection brings the PC ports of WWE SmackDown vs. Raw 2008, 2009, 2010 and
 
 1. Extract the whole ZIP to a writable folder outside `Program Files` and outside synced folders (OneDrive, Dropbox, etc.).
 2. Start `WWECollection.exe`. The Collection finds the ports in `ports/2008`, `ports/2009`, `ports/2010` and `ports/2011` by itself.
-3. Drag the game's ISO onto the window (or use **Configurações > Conteúdo > Selecionar ISO**).
+3. Drag the game's ISO onto the window (or use **Configurações > Conteúdo > Escolher a ISO...**; for 2011, **Instalar a ISO...**).
    - **2008, 2009 and 2010** read the ISO directly. The ISO stays where it is and is only read.
    - **2011** needs a one-time extraction: after dropping the ISO, confirm **Instalar**. The port's own installer copies the disc (about 5.3 GB) into `ports/2011`. After that the ISO is no longer needed.
 4. Press **Jogar** (Play) when the title shows as ready.
@@ -38,7 +38,7 @@ No game covers or backgrounds are in the ZIP. When covers are missing, the launc
 | 2010 | SVR2010-NATIVE v2.2.1, by nefariousjosiah | GPL-3.0 | github.com/nefariousjosiah/WWE-SVR2010-RECOMP @ `ad9af9c30dfc560076f8d4398729337a4ac5af0c` |
 | 2011 | SvR2011-PC v2.2.6, by KaikoClanworth1 and contributors | MIT, with LGPL-2.1 and other third-party components | github.com/KaikoClanworth1/wwe-svr2011-pc @ `bc033bc4cff8a5c7bee385f954c78a279d4d2fb6` |
 
-Each `ports/<year>` folder carries its release's own licenses and notices and a `SOURCE.txt` with the source-code offer. The 2011 Android build, Bundled Mods and NVIDIA DLSS files (`nvngx_dlss.dll` and its licence) are left out of the package, so the 2011 `release_files.txt` comes without their lines and the native launcher doesn't try to download them. If you have a compatible NVIDIA card and want DLSS in 2011, put your own `nvngx_dlss.dll` in `ports/2011`: the port only offers DLSS when the file is there.
+Each `ports/<year>` folder carries its release's own licenses and notices and a `SOURCE.txt` with the source-code offer. Source-code requests: <<CONTATO-OFERTA-FONTE>>. The 2011 Android build, Bundled Mods and NVIDIA DLSS files (`nvngx_dlss.dll` and its licence) are left out of the package, so the 2011 `release_files.txt` comes without their lines and the native launcher doesn't try to download them. If you have a compatible NVIDIA card and want DLSS in 2011, put your own `nvngx_dlss.dll` in `ports/2011`: the port only offers DLSS when the file is there.
 
 ## Compatibility and validation
 

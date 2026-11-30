@@ -1,3 +1,10 @@
+# HANDOFF — preparação da publicação (30/11/2026)
+
+- **Feito localmente, sem gerar ZIP.** Os READMEs PT/EN citam os botões reais da aba Conteúdo ("Escolher a ISO...", e "Instalar a ISO..." no 2011); os demais nomes citados (Jogar, SALVAR, BAIXAR CAPAS, Instalar, Perfis e saves, Conteúdo, Sobre) conferem com a interface do r6.
+- **Frontend independente de `out/`.** Os 12 arquivos do COGBox que o frontend compila (5 fontes e 7 cabeçalhos) estão em `frontend/third_party/cogbox-upstream/`, copiados do commit `43b3a4bb`, com a `LICENSE` MIT do COGBox e um `README.txt`. O conteúdo é idêntico ao de `out/stage2-cogbox`, exceto pelo fim de linha. O `CMakeLists.txt` usa essa pasta por padrão. Um build limpo em `out/refine-0.1.0/build-repo`, sem `COGBOX_UPSTREAM_ROOT`, compilou sem erros. O SDL3 continua sendo uma fonte externa (`-DSDL3_SOURCE`).
+- **Oferta de código-fonte pronta para o contato.** O marcador `<<CONTATO-OFERTA-FONTE>>` está em `THIRD_PARTY_NOTICES.md`, nos READMEs PT/EN e no `SOURCE.txt` gerado pelo `package.ps1`. O `package.ps1 -FullUi` agora aceita `-SourceContact <https://...>` (página de Issues do repositório GitHub do TioItachinho ou o canal do YouTube, conforme o usuário informar) e recusa empacotar se algum texto ainda tiver o marcador. Isso foi testado: a recusa não deixou nenhum arquivo em `out/`.
+- **Próximo passo.** Quando o endereço existir: gerar o r7 com o comando do r6 mais `-SourceContact`, conferir o ZIP e o manifesto, e só então tratar do repositório remoto e da release, com autorização do usuário. O r6 continua sendo o candidato até lá.
+
 # HANDOFF — 0.1.0 Early Access: candidato r6, sem DLSS (30/11/2026)
 
 - **Decisão do usuário (30/11/2026).** Tirar do pacote os binários NVIDIA DLSS (o PC dele não usa DLSS). Manter o código recompilado dos ports, que os próprios projetos já distribuem nas releases.

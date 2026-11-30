@@ -370,6 +370,11 @@ O build final em `cmake-build-path-neutral` compila o SDL3 a partir de uma cópi
 
 Artefato gerado e validado: `out/Collection-Windows-x64-v0_1_0-full-ui.zip`. O manifesto interno está no ZIP como `SHA256SUMS.csv`; sua cópia externa é `out/Collection-Windows-x64-v0_1_0-full-ui.manifest.csv`. Ambos listam os 25 arquivos de payload, sem auto-hash do manifesto.
 
+## Preparação da publicação — 30/11/2026
+
+- O frontend não depende mais de `out/stage2-cogbox`: `COGBOX_UPSTREAM_ROOT` aponta por padrão para `frontend/third_party/cogbox-upstream`. Bastam `-DSDL3_SOURCE=<SDL3 3.5.0>` e `-DCOLLECTION_MEDIA_SOURCE=<raiz do projeto>\media`.
+- O pacote final exige o contato da oferta de código-fonte: acrescente `-SourceContact https://...` ao comando do r6. Sem ele, o `package.ps1` recusa empacotar enquanto houver `<<CONTATO-OFERTA-FONTE>>` nos textos.
+
 ## Pacote r6 (sem DLSS) — 30/11/2026
 
 Mesmo comando do r5 com `-Name Collection-Windows-x64-v0_1_0-full-ui-r6`. O `package.ps1` agora tira `nvngx_dlss.dll` e `NVIDIA DLSS licence.txt` do `ports/2011`, recusa qualquer binário NVIDIA restante, reescreve o `release_files.txt` do 2011 sem as linhas do que não vai no pacote (DLSS, Bundled Mods, Android) e anota isso no `SOURCE.txt`. Saída: 227.880.543 bytes, SHA-256 `5371B6F8073DED510B3E1A3BD941733BFC653B7001A6564BAE80B4EEAAEA8F45`.

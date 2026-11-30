@@ -32,7 +32,7 @@ The `ports/2008` … `ports/2011` folders are the official Windows releases of f
 | `ports/2010` | SVR2010-NATIVE v2.2.1 (nefariousjosiah) | GPL-3.0, `ports/2010/licenses/this project (GPL-3.0).txt` | https://github.com/nefariousjosiah/WWE-SVR2010-RECOMP, commit `ad9af9c30dfc560076f8d4398729337a4ac5af0c` |
 | `ports/2011` | SvR2011-PC v2.2.6 (KaikoClanworth1 and contributors) | MIT, `ports/2011/LICENSE-SvR2011-port.txt` (copied from the repository at the release commit) | https://github.com/KaikoClanworth1/wwe-svr2011-pc, commit `bc033bc4cff8a5c7bee385f954c78a279d4d2fb6` |
 
-**GPL-3.0 source offer (2008–2010).** The complete corresponding source of each GPL port is published at the repository and exact commit above. The Collection redistributes those binaries unmodified; if a listed source location stops being available, the Collection will provide a copy of the same source, for no more than the cost of physically performing the transfer, to anyone who received this package, for three years from the publication of this version. See `ports/<year>/SOURCE.txt`.
+**GPL-3.0 source offer (2008–2010).** The complete corresponding source of each GPL port is published at the repository and exact commit above. The Collection redistributes those binaries unmodified; if a listed source location stops being available, the Collection will provide a copy of the same source, for no more than the cost of physically performing the transfer, to anyone who received this package, for three years from the publication of this version, on request at <<CONTATO-OFERTA-FONTE>>. See `ports/<year>/SOURCE.txt`.
 
 **Components inside the ports**, as listed by their own notices:
 
