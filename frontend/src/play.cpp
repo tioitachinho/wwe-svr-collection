@@ -594,8 +594,9 @@ void overlay_restart(App &a)
 void overlay_poll(App &a)
 {
     static bool f1Was = false;
-    const bool f1 = (GetAsyncKeyState(VK_F1) & 0x8000) != 0;
-    const bool pressed = f1 && !f1Was;
+    const SHORT st = GetAsyncKeyState(VK_F1);   // (o bit 0: apertada desde a ultima consulta - um toque curto nao se perde)
+    const bool f1 = (st & 0x8000) != 0;
+    const bool pressed = (f1 && !f1Was) || (st & 1);
     f1Was = f1;
     if (a.restartAfter && !a.run.proc) {
         a.restartAfter = false;
