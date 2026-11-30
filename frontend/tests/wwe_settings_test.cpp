@@ -53,7 +53,7 @@ int main(int argc, char **argv)
                      "online_xuid = \"0\"\n\n[mods]\nfullscreen = false\n");
     int count = 0;
     for (int t = 0; t < 5; t++) count += (int)wwe::options(2011, t).size();
-    check(count == 25, "2011: 25 opcoes nas cinco abas");
+    check(count == 42, "2011: 42 opcoes nas cinco abas (launcher nativo e paginas do jogo)");
     for (int t = 0; t < 5; t++) for (const auto &o : wwe::options(2011, t)) {
         bool ok = !o.en.empty() && o.choices.size() == o.values.size() && !o.tip.empty();
         if (!ok) std::printf("      opcao incompleta: %s\n", o.key.c_str());

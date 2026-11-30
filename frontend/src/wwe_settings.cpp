@@ -255,6 +255,51 @@ std::vector<Option> svr2011()
     v.push_back(row2011("process_priority", "High CPU priority (helps on busy or weak PCs)", "Alta prioridade de CPU", 3, 1,
                         { "Ligado", "Desligado" }, { "1", "0" }, "0",
                         "Ajuda em PCs ocupados ou fracos: dá preferência ao jogo quando outros programas disputam o processador.", 0));
+    // As opcoes que so existiam nas paginas GRAPHICS / ADV. GRAPHICS / CPU do proprio jogo (port/src/graphics_page.cpp,
+    // SaveSetting: o mesmo svr2011.toml). Padroes: os REXCVAR_DEFINE do port.
+    v.push_back(row2011("full_speed", "Full speed", "Velocidade total", 0, 1, { "Ligada", "Desligada (como no Xbox 360)" },
+                        { "true", "false" }, "true",
+                        "Ligada: o jogo mantém a velocidade normal quando os quadros caem. Desligada: um passo por quadro, como no Xbox 360."));
+    v.push_back(row2011("unlock_30fps", "Entrance frame rate", "Taxa de quadros das entradas", 0, 1, { "60 FPS", "30 FPS (original)" },
+                        { "true", "false" }, "true", "Entradas e cenas a 60 fps, ou a 30 como no Xbox 360 (metade do trabalho)."));
+    v.push_back(row2011("native_shadows", "Shadow quality", "Qualidade das sombras", 1, 0, { "Desligadas", "Baixa", "Média", "Alta" },
+                        { "false|1.0", "true|0.25", "true|0.5", "true|1.0" }, "true|1.0",
+                        "As sombras em tempo real nos lutadores e em volta deles. Baixa e média: mais suaves e mais leves.", -1,
+                        { "native_shadow_size" }));
+    v.push_back(row2011("arena_crowd", "Crowd density", "Densidade da plateia", 1, 0,
+                        { "Automática", "Baixa (sem plateia)", "Média", "Alta" }, { "\"auto\"", "\"off\"", "\"medium\"", "\"on\"" },
+                        "\"auto\"", "Quanto público aparece nas arenas. Vale na próxima vez que o jogo abrir."));
+    v.push_back(row2011("native_scale_effects", "Effect detail", "Detalhe dos efeitos", 1, 0, { "Alto", "Normal (como no Xbox 360)" },
+                        { "true", "false" }, "true",
+                        "Alto: sombras, reflexos e brilho na resolução de renderização. Normal: no tamanho do Xbox 360, mais leve."));
+    v.push_back(row2011("native_mat_fix", "Ring mat", "Lona do ringue", 1, 0, { "Lisa", "Original" }, { "true", "false" }, "true",
+                        "Lisa: a lona sem as fileiras de manchas de luz da arte original. Original: como no Xbox 360."));
+    v.push_back(row2011("native_widescreen", "Wide screens", "Telas largas", 1, 0, { "Largura total", "16:9" }, { "true", "false" }, "true",
+                        "Em telas mais largas que 16:9, as lutas ocupam a largura toda (os menus ficam em 16:9)."));
+    v.push_back(row2011("depth_of_field", "Depth of field", "Profundidade de campo", 1, 1, { "Ligada", "Desligada" },
+                        { "true", "false" }, "true", "Planos abertos desfocam o que está fora de foco. Desligada: o ringue todo fica nítido.", 0));
+    v.push_back(row2011("motion_blur", "Motion blur", "Desfoque de movimento", 1, 1, { "Ligado", "Desligado" },
+                        { "true", "false" }, "true", "Desfoque e rastros em golpes rápidos e replays.", 0));
+    v.push_back(row2011("soft_filter", "Soft filter", "Filtro suave", 1, 1, { "Ligado (Xbox 360)", "Desligado" },
+                        { "true", "false" }, "false", "O filtro de suavização do jogo para 720p: desfoca planos abertos em resoluções maiores.", 0));
+    v.push_back(row2011("replays", "Replays", "Replays", 3, 0, { "Ligados", "Desligados" }, { "true", "false" }, "true",
+                        "Replays instantâneos depois dos finalizadores e os melhores momentos no fim da luta.", 0));
+    v.push_back(row2011("caw_no_limits", "CAW limits", "Limites do CAW", 3, 0, { "Sem limites", "Originais" }, { "true", "false" }, "true",
+                        "Sem limites: o editor de lutadores (CAW) aceita mais peças e camadas que o original."));
+    {
+        const std::vector<std::string> lv = { "Automática", "Fácil", "Normal", "Difícil", "Lendária" }, vv = { "-1", "0", "1", "2", "3" };
+        v.push_back(row2011("cpu_damage_level", "Damage", "Dano da CPU", 3, 2, lv, vv, "-1",
+                            "O dano como naquela dificuldade. Automática: a dificuldade da luta. Online valem as opções do anfitrião."));
+        v.push_back(row2011("cpu_pin_level", "Pin kick-out", "Saída do pin da CPU", 3, 2, lv, vv, "-1",
+                            "A saída da contagem como naquela dificuldade (Lendária: a janela mais curta). Automática: a dificuldade da luta."));
+        v.push_back(row2011("cpu_momentum_level", "Momentum", "Momentum da CPU", 3, 2, lv, vv, "-1",
+                            "As taxas de momentum e fôlego como naquela dificuldade. Automática: a dificuldade da luta."));
+    }
+    v.push_back(row2011("show_ping", "Ping", "Mostrar o ping", 3, 3, { "Ligado", "Desligado" }, { "true", "false" }, "true",
+                        "Lutas online: o atraso até os outros jogadores, no canto superior direito.", 0));
+    v.push_back(row2011("p2p_port_mapping", "Router port", "Abrir a porta no roteador", 3, 3, { "Ligado", "Desligado" },
+                        { "true", "false" }, "true",
+                        "Online: o roteador abre a porta do jogo enquanto você joga (UPnP), para jogadores distantes conectarem direto.", 0));
     // AUDIO - SAIDA
     v.push_back(row2011("audio_backend", "Audio output", "Saída de áudio", 4, 0, { "XAudio2 (recomendado)", "SDL" },
                         { "\"xaudio2\"", "\"sdl\"" }, "\"xaudio2\"",
@@ -298,7 +343,7 @@ const std::vector<Group> &groups(int tab)
         { { "TELA", 0 }, { "TAXA DE QUADROS", 1 } },
         { { "QUALIDADE", 0 }, { "DETALHES", 1 } },
         { { "CONTROLE", 0 }, { "TECLADO", 1 } },
-        { { "JOGO", 0 }, { "SISTEMA", 1 } },
+        { { "JOGO", 0 }, { "SISTEMA", 1 }, { "CPU", 1 }, { "ONLINE", 1 } },
         { { "SAÍDA", 0 } },
     };
     static const std::vector<Group> none;
@@ -382,6 +427,11 @@ int index(int year, const Option &o)
             else if (mi == maxScale && ri >= 0.99 && hi == 0) best = (int)i;
         }
         return best;
+    }
+    if (o.key == "native_shadows") {   // como o graphics_page.cpp le: desligadas, ou o tamanho do mapa
+        if (part(v, 0) == "false") return 0;
+        const double size = atof(part(v, 1).c_str());
+        return size < 0.375 ? 1 : size < 0.75 ? 2 : 3;
     }
     if (o.key == "window_width") {   // um tamanho fora da lista: o de altura mais proxima
         const int h = atoi(part(v, 1).c_str());
