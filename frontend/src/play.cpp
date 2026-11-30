@@ -598,8 +598,10 @@ static void overlay_open(App &a, HWND game)
     g_overlayPlacement = WINDOWPLACEMENT{ sizeof(WINDOWPLACEMENT) };
     if (!GetWindowPlacement(h, &g_overlayPlacement)) g_overlayPlacement.length = 0;
     // so o painel de configuracoes, sem borda, no meio da janela do jogo, com os cantos arredondados do painel
-    RECT gr{};
-    if (!GetWindowRect(game, &gr)) { HMONITOR m = MonitorFromWindow(game, MONITOR_DEFAULTTONEAREST); MONITORINFO mi{ sizeof mi }; GetMonitorInfoW(m, &mi); gr = mi.rcMonitor; }
+    // o monitor do jogo inteiro (a janela da frente pode ser um aviso do port, menor que o jogo)
+    MONITORINFO mi{ sizeof mi };
+    GetMonitorInfoW(MonitorFromWindow(game, MONITOR_DEFAULTTONEAREST), &mi);
+    RECT gr = mi.rcMonitor;
     const int gw = gr.right - gr.left, gh = gr.bottom - gr.top;
     // A janela cobre a do jogo inteira (uma janela menor na frente faz o Windows mostrar a barra de tarefas por cima do
     // jogo); atras do painel fica a imagem do jogo naquele instante, escurecida (main.cpp draw_ui).
