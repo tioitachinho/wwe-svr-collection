@@ -2302,45 +2302,77 @@ static void wwe_keys_section(App &a, int g, bool enabled)
 // GitHub do port (sem rascunhos nem pre-releases) comparada com a versao que a colecao traz. A instalacao fica com o
 // atualizador da colecao, que confere os arquivos dos ports por hash; o atualizador do proprio port trocaria esses
 // arquivos por fora dele.
-static const char *const kPortRepo[G_COUNT] = { "/repos/nefariousjosiah/WWE-SVR2008-RECOMP/releases/latest",
-    "/repos/nefariousjosiah/WWE-SVR2009-RECOMP/releases/latest", "/repos/nefariousjosiah/WWE-SVR2010-RECOMP/releases/latest", "" };
-static const char *const kPortVersion[G_COUNT] = { "2.2.1", "3.0", "2.2.1", "2.2.6" };   // kPortCredit
-static std::atomic<int> g_portCheck[G_COUNT];   // 0 parado, 1 consultando, 2 pronto
-static std::mutex g_portCheckMutex;
-static std::string g_portCheckText[G_COUNT], g_portCheckUrl[G_COUNT];
+struct PortRelease { const char *api, *asset, *defaultVersion; };
+static const PortRelease kPortRelease[G_COUNT] = {   // (as versoes padrao: as que o pacote traz, kPortCredit)
+    { "/repos/nefariousjosiah/WWE-SVR2008-RECOMP/releases/latest", "SVR2008-NATIVE.zip", "2.2.1" },
+    { "/repos/nefariousjosiah/WWE-SVR2009-RECOMP/releases/latest", "SVR2009-NATIVE.zip", "3.0" },
+    { "/repos/nefariousjosiah/WWE-SVR2010-RECOMP/releases/latest", "SVR2010-NATIVE.zip", "2.2.1" },
+    { "/repos/KaikoClanworth1/wwe-svr2011-pc/releases/latest", "SvR2011-PC-v", "2.2.6" },
+};
+struct PortCheck {
+    std::atomic<int> state{0};     // 0 parado, 1 consultando, 2 respondeu, 3 falhou
+    std::string latest, page, zipUrl, sha256;
+    std::atomic<int> install{0};   // 0 parado, 1 baixando, 2 instalando, 3 pronto, 4 falhou
+    std::atomic<int> percent{0};
+    std::string installError;
+};
+static PortCheck g_port[G_COUNT];
+static std::mutex g_portMutex;
 
-static bool github_get(const std::wstring &path, std::string &out)
+// A versao instalada: a que a colecao trouxe ou a ultima que o botao instalou (WWECollection.ini [Ports]).
+static std::string port_installed(App &a, int g)
 {
-    out.clear();
+    const std::string v = a.ini.get("Ports", game_def(g).key);
+    return v.empty() ? kPortRelease[g].defaultVersion : v;
+}
+
+static bool https_get(const std::wstring &url, std::string *out, const std::string &file, std::atomic<int> *percent,
+                      const wchar_t *accept = nullptr)
+{
+    URL_COMPONENTS uc{};
+    uc.dwStructSize = sizeof uc;
+    wchar_t host[256] = {}, path[2048] = {};
+    uc.lpszHostName = host; uc.dwHostNameLength = 256; uc.lpszUrlPath = path; uc.dwUrlPathLength = 2048;
+    if (!WinHttpCrackUrl(url.c_str(), 0, 0, &uc) || uc.nScheme != INTERNET_SCHEME_HTTPS) return false;
     bool ok = false;
     HINTERNET s = WinHttpOpen(L"WWE-Collection", WINHTTP_ACCESS_TYPE_AUTOMATIC_PROXY, WINHTTP_NO_PROXY_NAME, WINHTTP_NO_PROXY_BYPASS, 0);
     if (!s) return false;
-    WinHttpSetTimeouts(s, 8000, 8000, 10000, 15000);
-    HINTERNET c = WinHttpConnect(s, L"api.github.com", INTERNET_DEFAULT_HTTPS_PORT, 0);
-    HINTERNET r = c ? WinHttpOpenRequest(c, L"GET", path.c_str(), NULL, WINHTTP_NO_REFERER, WINHTTP_DEFAULT_ACCEPT_TYPES, WINHTTP_FLAG_SECURE) : NULL;
-    if (r && WinHttpSendRequest(r, L"Accept: application/vnd.github+json\r\n", DWORD(-1), WINHTTP_NO_REQUEST_DATA, 0, 0, 0) &&
+    WinHttpSetTimeouts(s, 10000, 10000, 15000, 30000);
+    HINTERNET c = WinHttpConnect(s, host, uc.nPort, 0);
+    HINTERNET r = c ? WinHttpOpenRequest(c, L"GET", path, NULL, WINHTTP_NO_REFERER, WINHTTP_DEFAULT_ACCEPT_TYPES, WINHTTP_FLAG_SECURE) : NULL;
+    FILE *f = nullptr;
+    if (r && WinHttpSendRequest(r, accept ? accept : WINHTTP_NO_ADDITIONAL_HEADERS, accept ? DWORD(-1) : 0, WINHTTP_NO_REQUEST_DATA, 0, 0, 0) &&
         WinHttpReceiveResponse(r, NULL)) {
         DWORD status = 0, size = sizeof status;
         WinHttpQueryHeaders(r, WINHTTP_QUERY_STATUS_CODE | WINHTTP_QUERY_FLAG_NUMBER, WINHTTP_HEADER_NAME_BY_INDEX, &status, &size, WINHTTP_NO_HEADER_INDEX);
-        if (status == 200) {
+        wchar_t len[32] = {};
+        DWORD lenSize = sizeof len;
+        const uint64_t total = WinHttpQueryHeaders(r, WINHTTP_QUERY_CONTENT_LENGTH, WINHTTP_HEADER_NAME_BY_INDEX, len, &lenSize, WINHTTP_NO_HEADER_INDEX)
+                                   ? _wcstoui64(len, nullptr, 10) : 0;
+        if (status == 200 && (file.empty() || !_wfopen_s(&f, widen(file).c_str(), L"wb"))) {
             ok = true;
-            char buf[16384];
-            for (DWORD got = 0; WinHttpReadData(r, buf, sizeof buf, &got) && got; got = 0) {
-                out.append(buf, got);
-                if (out.size() > (4u << 20)) { ok = false; break; }
+            uint64_t got = 0;
+            std::vector<char> buf(1 << 16);
+            for (DWORD n = 0; WinHttpReadData(r, buf.data(), (DWORD)buf.size(), &n) && n; n = 0) {
+                if (f) { if (fwrite(buf.data(), 1, n, f) != n) { ok = false; break; } }
+                else { out->append(buf.data(), n); if (out->size() > (4u << 20)) { ok = false; break; } }
+                got += n;
+                if (percent && total) *percent = (int)(got * 100 / total);
             }
+            if (total && got != total) ok = false;
         }
     }
+    if (f) fclose(f);
     if (r) WinHttpCloseHandle(r);
     if (c) WinHttpCloseHandle(c);
     WinHttpCloseHandle(s);
     return ok;
 }
 
-static std::string json_string(const std::string &json, const char *field)   // o primeiro "field": "valor"
+static std::string json_string(const std::string &json, const char *field, size_t from = 0)   // o primeiro "field": "valor"
 {
     const std::string key = std::string("\"") + field + "\"";
-    size_t at = json.find(key);
+    size_t at = json.find(key, from);
     if (at == std::string::npos) return {};
     at = json.find('"', json.find(':', at + key.size()) + 1);
     if (at == std::string::npos) return {};
@@ -2348,43 +2380,164 @@ static std::string json_string(const std::string &json, const char *field)   // 
     return end == std::string::npos ? std::string() : json.substr(at + 1, end - at - 1);
 }
 
+// Updater::Check do port (sem rascunhos nem pre-releases: releases/latest): versao, pagina, ZIP e o SHA-256 que o GitHub
+// publica para o arquivo ("digest").
 static void port_check_start(int g)
 {
-    int idle = 0;
-    if (!kPortRepo[g][0] || !g_portCheck[g].compare_exchange_strong(idle, 1)) return;
+    if (g_port[g].state.load() == 1) return;
+    g_port[g].state = 1;
     std::thread([g] {
-        std::string body, text, url;
-        if (!github_get(widen(kPortRepo[g]), body)) text = "Não foi possível consultar o GitHub do port agora.";
-        else {
-            std::string tag = json_string(body, "tag_name");
-            url = json_string(body, "html_url");
-            const std::string ver = !tag.empty() && (tag[0] == 'v' || tag[0] == 'V') ? tag.substr(1) : tag;
-            if (ver.empty()) text = "O GitHub do port respondeu sem uma versão.";
-            else if (cogbox_update::version_newer(ver, kPortVersion[g]))
-                text = "Versão " + ver + " do port disponível (a coleção traz a " + kPortVersion[g] + "). Ela chega pela "
-                       "próxima atualização da coleção.";
-            else text = std::string("O port está na versão mais recente (") + kPortVersion[g] + ").";
+        std::string body;
+        const bool ok = https_get(L"https://api.github.com" + widen(kPortRelease[g].api), &body, {}, nullptr,
+                                  L"Accept: application/vnd.github+json\r\n");
+        const std::string tag = ok ? json_string(body, "tag_name") : std::string();
+        const std::string ver = !tag.empty() && (tag[0] == 'v' || tag[0] == 'V') ? tag.substr(1) : tag;
+        std::string zip, sha;
+        for (size_t at = body.find("\"assets\""); ok && at != std::string::npos; ) {
+            at = body.find("\"name\"", at + 1);
+            if (at == std::string::npos) break;
+            const std::string name = json_string(body, "name", at);
+            if (name.rfind(kPortRelease[g].asset, 0) == 0 && name.size() > 4 && name.compare(name.size() - 4, 4, ".zip") == 0) {
+                sha = json_string(body, "digest", at);
+                zip = json_string(body, "browser_download_url", at);
+                break;
+            }
         }
-        std::lock_guard lock(g_portCheckMutex);
-        g_portCheckText[g] = text;
-        g_portCheckUrl[g] = url.rfind("https://github.com/", 0) == 0 ? url : std::string();
-        g_portCheck[g] = 2;
+        if (sha.rfind("sha256:", 0) == 0) sha = sha.substr(7); else sha.clear();
+        const std::string page = json_string(body, "html_url");
+        std::lock_guard<std::mutex> lock(g_portMutex);
+        g_port[g].latest = ver;
+        g_port[g].page = page.rfind("https://github.com/", 0) == 0 ? page : std::string();
+        g_port[g].zipUrl = zip.rfind("https://github.com/", 0) == 0 ? zip : std::string();
+        g_port[g].sha256 = sha.size() == 64 ? sha : std::string();
+        g_port[g].state = ok && !ver.empty() ? 2 : 3;
     }).detach();
 }
 
-static void port_check_section(int g)
+static bool port_newer(App &a, int g)
+{
+    std::string latest;
+    { std::lock_guard<std::mutex> lock(g_portMutex); latest = g_port[g].latest; }
+    return g_port[g].state.load() == 2 && cogbox_update::version_newer(latest, port_installed(a, g));
+}
+
+static int run_wait(const std::wstring &exe, const std::wstring &args, const std::wstring &dir)
+{
+    std::wstring cmd = L"\"" + exe + L"\" " + args;
+    STARTUPINFOW si{};
+    si.cb = sizeof si;
+    PROCESS_INFORMATION pi{};
+    if (!CreateProcessW(exe.c_str(), cmd.data(), nullptr, nullptr, FALSE, CREATE_NO_WINDOW, nullptr, dir.c_str(), &si, &pi)) return -1;
+    WaitForSingleObject(pi.hProcess, INFINITE);
+    DWORD code = 1;
+    GetExitCodeProcess(pi.hProcess, &code);
+    CloseHandle(pi.hThread);
+    CloseHandle(pi.hProcess);
+    return (int)code;
+}
+
+// ATUALIZAR PORT: 2008-2010 baixam o ZIP oficial e o Install-PortRelease.ps1 troca os programas pelo Update-Ports.ps1
+// (transacional, com volta automatica; ISO, saves, TOML, DLC, mods e musicas ficam). O 2011 usa o atualizador do
+// proprio port (SvR2011 Updater.exe --update), que baixa e instala a release dele.
+static void port_install_start(int g)
+{
+    const int st = g_port[g].install.load();
+    if (st == 1 || st == 2) return;
+    g_port[g].install = 1;
+    g_port[g].percent = 0;
+    std::string url, sha;
+    { std::lock_guard<std::mutex> lock(g_portMutex); url = g_port[g].zipUrl; sha = g_port[g].sha256; }
+    const std::string root = exe_dir(), key = game_def(g).key, port = join(join(root, "ports"), key);
+    std::thread([g, url, sha, root, port, key] {
+        std::string error;
+        if (g == G_GEARS1) {
+            g_port[g].install = 2;
+            const int code = run_wait(widen(join(port, "SvR2011 Updater.exe")), L"--update \"" + widen(port) + L"\"", widen(port));
+            if (code != 0) error = "O atualizador do port 2011 terminou com o código " + std::to_string(code) + ".";
+        } else if (url.empty() || sha.empty()) {
+            error = "A versão nova não traz o arquivo do port ou o código de conferência.";
+        } else {
+            const std::string dir = join(join(root, ".port-update"), "downloads");
+            make_dirs(dir);
+            const std::string zip = join(dir, key + "-" + sha.substr(0, 12) + ".zip");
+            if (!https_get(widen(url), nullptr, zip, &g_port[g].percent)) error = "Não foi possível baixar a versão nova.";
+            else {
+                g_port[g].install = 2;
+                const std::wstring ps = L"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe";
+                const int code = run_wait(ps, L"-NoProfile -NonInteractive -ExecutionPolicy Bypass -File \"" +
+                                                  widen(join(root, "Install-PortRelease.ps1")) + L"\" -Title " + widen(key) +
+                                                  L" -Zip \"" + widen(zip) + L"\" -Sha256 " + widen(sha), widen(root));
+                if (code != 0) error = "A instalação foi desfeita (código " + std::to_string(code) + "). O port anterior continua.";
+            }
+            DeleteFileW(widen(zip).c_str());
+        }
+        std::lock_guard<std::mutex> lock(g_portMutex);
+        g_port[g].installError = error;
+        g_port[g].install = error.empty() ? 3 : 4;
+    }).detach();
+}
+
+// Uma vez por abertura: consulta os quatro ports e avisa na biblioteca se algum tem versao nova (main.cpp).
+void port_updates_poll(App &a)
+{
+    static bool started = false, told = false;
+    if (!started) { started = true; for (int g = 0; g < G_COUNT; g++) port_check_start(g); }
+    for (int g = 0; g < G_COUNT; g++) {
+        const int ins = g_port[g].install.load();
+        if (ins != 3 && ins != 4) continue;
+        std::string ver, e;
+        { std::lock_guard<std::mutex> lock(g_portMutex); ver = g_port[g].latest; e = g_port[g].installError; }
+        g_port[g].install = 0;
+        if (ins == 3) {   // instalado: grava a versao e avisa
+            a.ini.set("Ports", game_def(g).key, ver);
+            a.ini.save();
+            set_message(a, std::string(game_def(g).shortName) + ": port atualizado para a versão " + ver + ".", false);
+        } else set_message(a, std::string(game_def(g).shortName) + ": " + e, true);
+    }
+    if (told) return;
+    for (int g = 0; g < G_COUNT; g++) if (g_port[g].state.load() < 2) return;
+    told = true;
+    std::string list;
+    for (int g = 0; g < G_COUNT; g++)
+        if (port_newer(a, g)) {
+            std::lock_guard<std::mutex> lock(g_portMutex);
+            list += (list.empty() ? "" : ", ") + std::string(game_def(g).shortName) + " " + g_port[g].latest;
+        }
+    if (!list.empty())
+        set_message(a, "Atualização de port disponível: " + list + ". Abra as configurações do jogo, aba Jogabilidade.", false);
+}
+
+bool port_update_available(App &a, int g) { return g >= 0 && g < G_COUNT && port_newer(a, g); }
+
+static void port_check_section(App &a, int g)
 {
     ui_section("ATUALIZAÇÃO DO PORT");
-    const int st = g_portCheck[g].load();
-    if (st == 1) ImGui::BeginDisabled();
-    if (small_button(st == 1 ? "Procurando..." : "Procurar agora")) port_check_start(g);
-    if (st == 1) ImGui::EndDisabled();
-    ui_tip("Original: \"Check now\". Consulta a última versão publicada do port no GitHub dele. Nada é baixado.");
-    if (st == 2) {
-        std::string text, url;
-        { std::lock_guard lock(g_portCheckMutex); text = g_portCheckText[g]; url = g_portCheckUrl[g]; }
-        ui_note(text);
-        if (!url.empty()) { if (small_button("Abrir a página da versão")) shell_open(url); }
+    const int st = g_port[g].state.load(), ins = g_port[g].install.load();
+    const std::string installed = port_installed(a, g);
+    std::string latest, page;
+    { std::lock_guard<std::mutex> lock(g_portMutex); latest = g_port[g].latest; page = g_port[g].page; }
+    if (ins == 1 || ins == 2) {
+        ui_note(ins == 1 && g != G_GEARS1 ? "Baixando a versão " + latest + "... " + std::to_string(g_port[g].percent.load()) + "%"
+                                          : "Instalando a versão " + latest + "...");
+        return;
+    }
+    if (st == 1) ui_note("Procurando versão nova...");
+    else if (st == 3) ui_note("Não foi possível consultar o GitHub do port agora.");
+    else if (st == 2 && port_newer(a, g)) {
+        ui_note("Versão " + latest + " disponível (instalada: " + installed + ").", col::amber);
+        const bool can = !a.run.proc && !a.overlay;
+        if (!can) ImGui::BeginDisabled();
+        if (small_button(("Atualizar port para a " + latest).c_str())) port_install_start(g);
+        if (!can) ImGui::EndDisabled();
+        ui_tip(g == G_GEARS1 ? "Usa o atualizador do próprio port: baixa a versão nova do GitHub do autor e troca os programas. "
+                               "Saves, mods, músicas e configurações ficam. Feche o jogo antes."
+                             : "Baixa a versão nova do GitHub do autor, confere o arquivo e troca só os programas do port, com "
+                               "volta automática se algo falhar. ISO, saves, configurações, DLC, mods e músicas ficam. Feche o jogo antes.");
+        if (!page.empty()) { ImGui::SameLine(); if (small_button("Ver o que mudou")) shell_open(page); }
+    } else if (st == 2) ui_note("O port está na versão mais recente (" + installed + ").");
+    if (st != 1) {
+        if (small_button("Procurar agora")) port_check_start(g);
+        ui_tip("Original: \"Check now\". Consulta a última versão publicada do port no GitHub dele.");
     }
 }
 
@@ -2543,7 +2696,7 @@ void page_draw(App &a, ImVec2 size)
                                      : "Copia as teclas definidas no port (F4 no jogo) para o perfil ativo da coleção.");
             }
             if (a.tab == 2 && g != G_GEARS1) wwe_keys_section(a, g, (idle || a.overlay) && a.st[g].ready != R_NO_PORT);
-            if (a.tab == 3 && g != G_GEARS1) port_check_section(g);
+            if (a.tab == 3) port_check_section(a, g);
             if (a.tab == 3 && g == G_GEARS1) {
                 ui_section("LAUNCHER NATIVO");
                 ui_note("Mods, músicas, elenco e opções online do SvR 2011 ficam no launcher do port.");

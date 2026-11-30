@@ -50,6 +50,7 @@ if(COLLECTION_R6_EXE)
     add_custom_target(WWECollectionRuntime ALL
         DEPENDS WWECollection
         COMMAND ${CMAKE_COMMAND} -E copy_if_different "${CMAKE_CURRENT_SOURCE_DIR}/../../../../packaging/Update-Ports.ps1" "$<TARGET_FILE_DIR:WWECollection>/Update-Ports.ps1"
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different "${CMAKE_CURRENT_SOURCE_DIR}/../../../../packaging/Install-PortRelease.ps1" "$<TARGET_FILE_DIR:WWECollection>/Install-PortRelease.ps1"
         COMMAND ${CMAKE_COMMAND} -E copy_if_different "${COLLECTION_R6_EXE}" "$<TARGET_FILE_DIR:WWECollection>/Collection.exe"
         COMMAND ${CMAKE_COMMAND} -E copy_if_different
             "${CMAKE_CURRENT_SOURCE_DIR}/../../LICENSE"

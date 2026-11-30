@@ -1015,6 +1015,7 @@ int WINAPI WinMain(HINSTANCE, HINSTANCE, LPSTR, int)
             }
         }
         overlay_poll(a);   // Collection: F1 durante o jogo
+        port_updates_poll(a);
         if (a.run.proc && (SDL_GetWindowFlags(win) & SDL_WINDOW_MINIMIZED)) {
             // Wake on child exit while keeping the existing event pump interval.
             WaitForSingleObject(a.run.proc, 30);   // (30 ms: o F1 do overlay responde rapido)

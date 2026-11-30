@@ -5,6 +5,11 @@
 
 - [ ] **F12 do 2011 ("Report a problem").** O usuário decidiu (30/11, 22:35) que essa tela também será desativada, mas não agora: ficou registrada na ETAPA 4.2 do ROADMAP. Caminho provável: `--bind_report_problem=None` no Collection.exe quando o overlay está ativo (conferir se a tela também abre pelo menu do jogo). **Aguardar novas instruções do usuário.**
 
+## ETAPA 4.2 autorizada (30/11/2026, 22:40) — a 4.3 só depois de concluir a 4.2
+
+- [x] **Atualizador dos ports (especificação nova do usuário).** `frontend/src/page.cpp` (`port_check_start`, `port_install_start`, `port_updates_poll`, `port_check_section`): na abertura, consulta `releases/latest` dos quatro ports e avisa na biblioteca; na aba Jogabilidade, "Atualizar port para a X" baixa o ZIP oficial (URL e SHA-256 `digest` do GitHub) para `.port-update/downloads` e roda `packaging/Install-PortRelease.ps1` (novo; monta o plano do `Update-Ports.ps1` com os programas da raiz do ZIP e o executa; o TOML do jogador fica). 2011: `SvR2011 Updater.exe --update <ports1>`. A versão instalada fica em `WWECollection.ini [Ports]`. Testes reais em cópia (`out/next-0.2/port-update-test` pelo script; `out/next-0.2/overlay-test` pela interface com clique roteirizado): 2008 2.2.1 → 3.0, `svr2008.exe` `681B1AF3…` → `95C7BAD4…` (igual ao do ZIP), TOML preservado, aviso "port atualizado". Capturas `out/next-0.2/capturas/portupd-*.png`. Não testado: o 2011 (já está na versão mais recente, 2.2.6). Riscos: as versões novas dos ports podem ter mudado o nome do atalho `bind_svr_settings` (o fonte em `upstream/` é anterior); conferir o F1 depois de atualizar. A aba Sobre ainda mostra a versão fixa do `kPortCredit`.
+- [ ] **Restante da 4.2.** Levantar item por item contra `out/stage4.1/PARIDADE-4.2.md` e registrar suporte por título e limites.
+
 # HANDOFF — 0.2 em andamento: configurações completas e capas (30/11/2026)
 
 O usuário aprovou implementar os itens 1 e 2 abaixo (e o F1 dos ports 2008–2010) até onde o limite permitir. Nada foi publicado nem enviado; o r7 continua intacto e aprovado.
