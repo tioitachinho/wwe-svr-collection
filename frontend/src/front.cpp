@@ -429,7 +429,7 @@ static void empty_draw(App &a, ImVec2 size, bool nav)
         dl->AddText(f, fs, ImVec2(cx - ts.x * 0.5f, y), U(c), t, nullptr, wrap);
         y += ts.y;
     };
-    centred(F_HEAD, FS(F_HEAD) * 1.25f, col::text, tr("Your library is empty"));
+    centred(F_HEAD, FS(F_HEAD) * 1.25f, col::text, tr("Sua biblioteca está vazia"));
     y += S(8);
     // 0.4.6 (Shagg 4 Nov): short; drag and drop first (ADD A GAME below opens the same import, for controllers)
     centred(F_BODY, FS(F_BODY), col::amber, tr("Arraste a mídia para identificar o jogo ou uma imagem para trocar a capa selecionada."));
@@ -888,17 +888,17 @@ void front_draw(App &a, ImVec2 size)
         ImGui::SetCursorScreenPos(ImVec2(cx - rowW * 0.5f, y));
         if (st.ready == R_READY) {
             // A presses the choice LB / RB made (a.frontSel); Enter plays
-            if (th_button_red(running ? "RUNNING" : "PLAY", ImVec2(bw, bh), !running && !busy, F_HEAD, sel0) ||
+            if (th_button_red(running ? "EM EXECUÇÃO" : "JOGAR", ImVec2(bw, bh), !running && !busy, F_HEAD, sel0) ||
                 (nav && !running && !busy && (ImGui::IsKeyPressed(ImGuiKey_Enter, false) || (padA && a.frontSel == 0))))
                 play_start(a, g);
         } else if (st.ready != R_NO_PORT) {
             // 0.4.6 (Shagg 5 Nov): drag and drop is the only way to add a copy, update or DLC
             th_button_red(dropLabel, ImVec2(bw0, bh), false, F_HEAD, sel0);
         } else {
-            th_button_red("PLAY", ImVec2(bw, bh), false, F_HEAD, sel0);
+            th_button_red("JOGAR", ImVec2(bw, bh), false, F_HEAD, sel0);
         }
         ImGui::SameLine(0, gap);
-        if (th_button("SETTINGS", ImVec2(bw, bh), true, F_HEAD, sel1) ||
+        if (th_button("CONFIGURAÇÕES", ImVec2(bw, bh), true, F_HEAD, sel1) ||
             (nav && (ImGui::IsKeyPressed(ImGuiKey_Tab, false) || ImGui::IsKeyPressed(ImGuiKey_GamepadFaceLeft, false) || (padA && a.frontSel == 1)))) {
             a.page = g; a.zoomTo = SCR_PAGE; a.zoomStart = now; a.tab = 0; a.barSel = -1;
         }
@@ -921,7 +921,7 @@ void front_draw(App &a, ImVec2 size)
         auto place = [&](float w) { right -= w; ImGui::SetCursorScreenPos(ImVec2(right, y)); const float x = right; right -= gap; return x; };
         // EXIT (asks first, like Esc / Start; to-do 21)
         {
-            const std::string lbl = tr("EXIT");
+            const std::string lbl = tr("SAIR");
             ImVec2 es(F_BOLD->CalcTextSizeA(FS(F_BOLD), FLT_MAX, 0, lbl.c_str()).x + S(36), bh);
             place(es.x);
             ImGui::PushItemFlag(ImGuiItemFlags_NoNav, true);   // the D-pad keeps turning the carousel
@@ -930,11 +930,11 @@ void front_draw(App &a, ImVec2 size)
                  (nav && a.padConnected && a.frontSel == 13 && ImGui::IsKeyPressed(ImGuiKey_GamepadFaceDown, false))) && can)
                 ask_quit(a);
             if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled | ImGuiHoveredFlags_DelayNormal))
-                ImGui::SetTooltip("%s", a.run.proc ? tr("Close the game first.") : "Fechar a coleção.");
+                ImGui::SetTooltip("%s", a.run.proc ? tr("Feche o jogo primeiro.") : "Fechar a coleção.");
             ImGui::PopItemFlag();
         }
         {
-            const char *label = tr("GET BOX ART");
+            const char *label = tr("BAIXAR CAPAS");
             ImVec2 bs(F_BOLD->CalcTextSizeA(FS(F_BOLD), FLT_MAX, 0, label).x + S(36), bh);
             place(bs.x);
             const bool enabled = !a.run.proc && g_artState.load() == 0;
@@ -973,7 +973,7 @@ void front_draw(App &a, ImVec2 size)
             for (int g = 0; g < G_ALL && !cloud; g++) cloud = in_cloud(a.st[g].dataDir) || in_cloud(a.st[g].updateDir);
         }
         if (cloud) {
-            const std::string t = tr("In a cloud folder");
+            const std::string t = tr("Em uma pasta na nuvem");
             const ImVec2 ts = F_BODY->CalcTextSizeA(FS(F_BODY), FLT_MAX, 0, t.c_str());
             const ImVec2 p0(S(24), size.y - S(64) - ts.y);
             ImGui::GetWindowDrawList()->AddText(F_BODY, FS(F_BODY), p0, U(col::amber), t.c_str());
@@ -988,18 +988,18 @@ void front_draw(App &a, ImVec2 size)
         std::vector<Item> it;
         const bool pad = a.padConnected && a.lastPad;
         if (pad) {
-            it.push_back({ 0, "D-pad", tr("choose") });
-            it.push_back({ 0, "A", tr("play") });
-            it.push_back({ 0, "X", tr("settings") });
-            it.push_back({ 0, "Y", tr("box art") });
-            it.push_back({ 0, "LT+RT", tr("fullscreen") });   // drawn with the pad's own names (L2+R2 on PlayStation)
-            it.push_back({ 0, "Start", tr("quit") });
+            it.push_back({ 0, "D-pad", tr("escolher") });
+            it.push_back({ 0, "A", tr("jogar") });
+            it.push_back({ 0, "X", tr("configurações") });
+            it.push_back({ 0, "Y", tr("capas") });
+            it.push_back({ 0, "LT+RT", tr("tela cheia") });   // drawn with the pad's own names (L2+R2 on PlayStation)
+            it.push_back({ 0, "Start", tr("sair") });
         } else {
-            it.push_back({ 1, "< >", tr("choose") });
-            it.push_back({ 1, "Enter", tr("play") });
-            it.push_back({ 1, "Tab", tr("settings") });
-            it.push_back({ 1, "F11", tr("fullscreen") });
-            it.push_back({ 1, "Esc", tr("quit") });
+            it.push_back({ 1, "< >", tr("escolher") });
+            it.push_back({ 1, "Enter", tr("jogar") });
+            it.push_back({ 1, "Tab", tr("configurações") });
+            it.push_back({ 1, "F11", tr("tela cheia") });
+            it.push_back({ 1, "Esc", tr("sair") });
         }
         float fs = FS(F_SMALL);
         const float gap = S(22), pad_x = S(6);

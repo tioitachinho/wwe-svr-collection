@@ -171,8 +171,8 @@ SDL_Texture *player_icon_texture(App &a, const std::string &rel)
 bool player_icon_picker(App &a, const std::string &letter)
 {
     start_scan(a);
-    ImGui::PushFont(F_BOLD, FS(F_BOLD)); ImGui::TextUnformatted(tr("PLAYER ICON")); ImGui::PopFont();
-    ImGui::TextColored(col::dim, "%s", tr("A picture from your games in place of your letter."));
+    ImGui::PushFont(F_BOLD, FS(F_BOLD)); ImGui::TextUnformatted(tr("ÍCONE DO JOGADOR")); ImGui::PopFont();
+    ImGui::TextColored(col::dim, "%s", tr("Uma imagem dos seus jogos no lugar da sua letra."));
     const std::string cur = a.ini.get(profile_section(), "Icon");
     const float k = T(48), gap = S(6);
     const int per = 8;
@@ -203,16 +203,16 @@ bool player_icon_picker(App &a, const std::string &letter)
         ImGui::SameLine(0, S(10));
         ImGui::AlignTextToFramePadding();
         ImGui::SetCursorPosY(ImGui::GetCursorPosY() + (k - ImGui::GetFrameHeight()) * 0.5f);
-        ImGui::TextUnformatted(tr("Letter"));
+        ImGui::TextUnformatted(tr("Letra"));
     }
     if (g_scan != 2) {
-        ImGui::TextColored(col::dim, "%s", tr("Reading your games' pictures..."));
+        ImGui::TextColored(col::dim, "%s", tr("Lendo as imagens dos seus jogos..."));
     } else {
         std::lock_guard<std::mutex> l(g_mu);
         if (g_groups.empty())
-            ImGui::TextColored(col::dim, "%s", tr("No pictures found. Add a game, or start one once from COGBox."));
+            ImGui::TextColored(col::dim, "%s", tr("Nenhuma imagem encontrada. Adicione um jogo ou inicie-o uma vez pela coleção."));
         for (int gm : g_missing)   // legal2-050: the pictures come from the game itself now
-            ImGui::TextColored(col::dim, "%s", (std::string(game_def(gm).name) + ": " + tr("start it once from COGBox to add its pictures.")).c_str());
+            ImGui::TextColored(col::dim, "%s", (std::string(game_def(gm).name) + ": " + tr("inicie-o uma vez pela coleção para adicionar as imagens dele.")).c_str());
         for (const Group &grp : g_groups) {
             ImGui::Spacing();
             ImGui::PushFont(F_SMALL, FS(F_SMALL));

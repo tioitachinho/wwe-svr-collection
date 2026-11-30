@@ -154,7 +154,7 @@ static void backup_start(App &a, int g, const std::string &dir, const std::strin
     if (g_backupState.load() == 1) { set_message(a, "A backup is already running.", false); return; }
     { std::lock_guard<std::mutex> l(g_backupMutex); g_backupZip = zip; g_backupDir = dir; g_backupGame = g; g_backupErr.clear(); }
     g_backupState = 1;
-    set_message(a, "Backing up the saves...", false);
+    set_message(a, "Fazendo backup dos saves...", false);
     std::thread([dir, zip] {
         std::string err;
         int files = 0;
@@ -169,7 +169,7 @@ static void backup_poll(App &a)
     std::lock_guard<std::mutex> l(g_backupMutex);
     g_backupState = 0;
     if (g_backupOk)
-        ask(a, "info", g_backupGame, "Back up saves", std::string(a.wine ? tr("Saved in COGBox's backups folder") : "Saved on your desktop") +
+        ask(a, "info", g_backupGame, "Fazer backup dos saves", std::string(a.wine ? tr("Salvo na pasta de backups da coleção") : "Saved on your desktop") +
             " (" + std::to_string(g_backupFiles) + " files; installed DLC is not "
             "included):\n" + shown_path(a, g_backupZip) + "\n\nTo restore: close the game and unzip it into\n" + shown_path(a, g_backupDir), { "OK" });
     else set_message(a, "Couldn't back up the saves: " + g_backupErr, true);
@@ -198,7 +198,7 @@ void legal_notice_ask(App &a)
 void ask_quit(App &a)
 {
     if (!ask_before_closing(a.ini)) { a.quit = true; return; }
-    ask(a, "quit", -1, "Sair da coleção?", "Fechar o launcher da coleção?", { "Sair", "Cancelar" });
+    ask(a, "sair", -1, "Sair da coleção?", "Fechar o launcher da coleção?", { "Sair", "Cancelar" });
     a.modal.check = "Não perguntar novamente";
     a.modal.checked = false;
 }
@@ -311,14 +311,14 @@ static void answered(App &a)
     } else if (m.tag == "clearshaders" && m.answer == 0) {
         std::string dir = game_shader_dir(g);
         if (MoveFileExW(widen(dir).c_str(), widen(dir + ".cleared-" + now_stamp()).c_str(), 0)) set_message(a, std::string("Cleared the shaders of ") + d.name + ".", false);
-        else set_message(a, "Couldn't clear them - is the game running?", true);
+        else set_message(a, "Não foi possível limpá-los - o jogo está em execução?", true);
     } else if (m.tag == "reset" && m.answer == 0) {
         std::string p = join(exe_dir(), "settings.ini");
         if (file_exists(p)) MoveFileExW(widen(p).c_str(), widen(p + ".before-reset-" + now_stamp()).c_str(), MOVEFILE_REPLACE_EXISTING);
         a.store.reset();
         for (int i = 0; i < G_COUNT; i++) { a.cur[i] = a.store.view((gs::Game)i, a.env[i]); a.dirty[i] = false; }
         settings_save(a);
-        set_message(a, "Every setting is back to its default.", false);
+        set_message(a, "Todas as configurações voltaram ao padrão.", false);
     }
     startup_notices(a);   // 0.2.0: the next start-up notice, if any
 }

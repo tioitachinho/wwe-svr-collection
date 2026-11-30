@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.0 Early Access, full-ui-r4 candidate — 2026-11-30
+
+- Every visible label is now Brazilian Portuguese in the code itself, so the interface stays in Portuguese even without `lang/`.
+- Profiles and saves, Content and About pages redone in COGBox's About style: status lamps, rows of small buttons, check boxes (fullscreen, ask before closing), folders, problems and licenses sections.
+- Tests of this candidate (automated, isolated copies, ISOs only read): ZIP hashes against the manifest; first start on a clean folder finds the four bundled ports and asks for the ISO; the 2011 one-time install from its ISO; each of the four games opened from PLAY, closed, and the library came back (no gameplay); SAVE writes the port's TOML keeping its other lines; `Update-Collection.ps1` updates and rolls back keeping ISO, 2011 extraction, saves, port settings, covers and INIs, and refuses a package that targets save folders.
+
 ## 0.1.0 Early Access, full-ui-r3 candidate — 2026-11-30
 
 - Bundles the four game ports in `ports/2008` … `ports/2011`, unmodified from their official Windows releases (2008 v2.2.1, 2009 v3.0, 2010 v2.2.1, 2011 v2.2.6), with their licenses, notices and a `SOURCE.txt` source offer each. The 2011 Android build and Bundled Mods are left out. The user only provides each game's ISO; 2011 is installed once from its ISO by the port's own installer.
