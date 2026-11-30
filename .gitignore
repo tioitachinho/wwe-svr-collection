@@ -1,0 +1,41 @@
+# Saidas, clones de referencia e builds
+out/
+**/out/
+upstream/
+media/.build-test/
+build/
+**/build/
+cmake-build*/
+*.obj
+*.pdb
+*.ilk
+*.lib
+*.exp
+*.exe
+*.dll
+
+# Pacotes e midias dos jogos (nunca versionar)
+*.zip
+*.7z
+*.iso
+*.xex
+*.xexp
+
+# Configuracoes, logs e dados do usuario
+*.ini
+*.log
+logs/
+covers/
+profiles/
+saves/
+update-backups/
+*.update.lock
+
+# Arquivos locais com caminhos pessoais
+AGENTS.md
+ANALYSIS.md
+STORAGE_AUDIT.md
+packaging/Resolve-CollectionIso.ps1
+
+# Fixtures sinteticas pequenas do COGBox
+!frontend/test/update_fixtures/*.7z
