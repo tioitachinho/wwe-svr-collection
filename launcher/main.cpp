@@ -424,10 +424,18 @@ bool launch(Ini& settings, const Game& g, Session& session, std::wstring& error,
     // Overlay da Collection (WWECollection.exe, F1 durante o jogo): o menu F1 do proprio port sai do teclado. O atalho e o
     // cvar bind_svr_settings do SDK (svr<ano>_app.h, 2008-2010); "None" nao corresponde a tecla nenhuma (keybinds.cpp).
     // So quando a interface avisa que o overlay esta ativo, para o Collection.exe usado sozinho manter o F1 do port.
-    if (g.year != 2011) {
+    {
         wchar_t overlay[8] = {};
-        if (GetEnvironmentVariableW(L"WWE_COLLECTION_OVERLAY", overlay, 8) && overlay[0] == L'1')
-            arguments.push_back(L"--bind_svr_settings=None");
+        if (GetEnvironmentVariableW(L"WWE_COLLECTION_OVERLAY", overlay, 8) && overlay[0] == L'1') {
+            if (g.year != 2011) arguments.push_back(L"--bind_svr_settings=None");
+            else {
+                // 2011: o F1 do port e o menu Online (online_overlay.cpp, bind_online_menu); ele passa para o F3, livre
+                // no port. A tela cheia exclusiva esconderia o painel por cima: nesta sessao, sem borda (o cvar do SDK
+                // fullscreen_exclusive; o TOML do jogador fica como esta).
+                arguments.push_back(L"--bind_online_menu=F3");
+                arguments.push_back(L"--fullscreen_exclusive=false");
+            }
+        }
     }
     arguments.push_back(L"--log_file=" + (session_directory / L"game.log").wstring());
     const bool started = session.start(executable, arguments, session_directory, error, user_data_2011, menu);

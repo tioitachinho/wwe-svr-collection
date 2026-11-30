@@ -534,7 +534,7 @@ static bool launcher_to_front(App &a)
 // Como o menu em jogo do COGBox (ingame_menu.cpp), mas por fora do port: o F1 (o Collection.exe desliga o F1 do proprio
 // port com --bind_svr_settings=None) traz esta janela, ja na pagina de configuracoes do jogo, por cima dele. Os ports
 // leem o TOML ao abrir, entao as mudancas valem ao reiniciar o jogo (botao REINICIAR O JOGO). F1 ou Esc volta ao jogo.
-// 2008-2010 por enquanto; o 2011 tem outro caminho (o F12 dele e "Report a problem").
+// 2011: o Collection.exe passa o menu Online do port (F1 dele) para o F3 e a tela cheia exclusiva para sem borda.
 static WINDOWPLACEMENT g_overlayPlacement{};   // a janela do launcher antes do overlay
 
 static HWND launcher_hwnd(App &a)
@@ -630,7 +630,7 @@ void overlay_poll(App &a)
         play_start(a, a.page);
         return;
     }
-    const bool supported = a.run.proc && a.run.collectionAction.empty() && a.run.game >= 0 && a.run.game != G_GEARS1;
+    const bool supported = a.run.proc && a.run.collectionAction.empty() && a.run.game >= 0;
     if (!supported) { overlay_close(a, false); return; }
     if (!pressed) return;
     HWND fg = GetForegroundWindow();
