@@ -1,3 +1,7 @@
+## 0.1.0 Early Access — etapa concluída — 30/11/2026
+
+O usuário testou o r7 e relatou que está funcionando. O r7 (`0C6260A581D5139B8548901DEB4A8906884ED7DE5C6834622AC3DC816FD1E525`) é o candidato aprovado da 0.1.0. O código está no repositório privado `tioitachinho/wwe-svr-collection`. A publicação (release e repositório público) aguarda ordem do usuário.
+
 ## 0.1.0 Early Access — candidato final r7 — 30/11/2026
 
 O r7 tem o contato público da oferta de código-fonte (`https://github.com/tioitachinho/wwe-svr-collection/issues`) e os mesmos binários e ports do r6, que já foram testados. SHA-256 `0C6260A581D5139B8548901DEB4A8906884ED7DE5C6834622AC3DC816FD1E525`. A publicação segue em HANDOFF.md.

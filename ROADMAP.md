@@ -77,7 +77,7 @@ A autorização para a 4.1 foi cumprida. As demais subetapas aguardam autorizaç
 - ETAPA 4.5 — NÃO INICIADA.
 - ETAPA 4.6 — NÃO INICIADA.
 
-**Versão 0.1.0 Early Access.** Em 30/11/2026, o usuário decidiu publicar uma versão inicial antes da 1.0. A versão é a interface completa (`WWECollection.exe` com o backend `Collection.exe`), sem capas, fundos, ports ou mídia. Ela não conclui nem autoriza as subetapas 4.2–4.6. Os detalhes estão em HANDOFF.md.
+**Versão 0.1.0 Early Access.** Em 30/11/2026, o usuário decidiu publicar uma versão inicial antes da 1.0: a interface completa (`WWECollection.exe` com o backend `Collection.exe`) e os quatro ports oficiais em `ports/`, sem DLSS, capas, fundos ou mídia. O usuário fornece só a ISO. **Etapa concluída em 30/11/2026.** O candidato aprovado é `out/Collection-Windows-x64-v0_1_0-full-ui-r7.zip` (SHA-256 `0C6260A581D5139B8548901DEB4A8906884ED7DE5C6834622AC3DC816FD1E525`), testado pelo usuário. O código está no repositório privado `tioitachinho/wwe-svr-collection`. A publicação (release e repositório público) aguarda ordem do usuário. A 0.1.0 não conclui nem autoriza as subetapas 4.2–4.6. Os detalhes estão em HANDOFF.md.
 
 ## Regras entre sessões
 

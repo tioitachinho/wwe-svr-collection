@@ -1,3 +1,7 @@
+## Teste manual do r7 pelo usuário — 30/11/2026
+
+**Manual.** O usuário testou `out/Collection-Windows-x64-v0_1_0-full-ui-r7.zip` (SHA-256 `0C6260A581D5139B8548901DEB4A8906884ED7DE5C6834622AC3DC816FD1E525`) e relatou que "está funcionando". O relato não traz mais detalhes. As validações automatizadas do r7 e do r6 continuam registradas abaixo.
+
 ## Candidato r7 — 30/11/2026
 
 **Automatizados.** ZIP: 387 arquivos conferidos contra o manifesto, 0 falhas, nenhum arquivo proibido nem caminho pessoal. Em relação ao r6, só mudaram os quatro `SOURCE.txt`, os READMEs PT/EN e o `THIRD_PARTY_NOTICES.md`; executáveis, DLLs e demais arquivos dos ports têm os mesmos hashes. O contato aparece nos 7 textos e não sobra nenhum `<<CONTATO-OFERTA-FONTE>>` no ZIP. Os testes de jogo e de atualização do r6 valem para o r7, porque os binários são os mesmos; não foram repetidos.

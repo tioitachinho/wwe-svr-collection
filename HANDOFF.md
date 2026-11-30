@@ -1,3 +1,9 @@
+# HANDOFF — 0.1.0 Early Access aprovada, publicação pendente (30/11/2026)
+
+- **Candidato aprovado da 0.1.0.** `out/Collection-Windows-x64-v0_1_0-full-ui-r7.zip`, SHA-256 `0C6260A581D5139B8548901DEB4A8906884ED7DE5C6834622AC3DC816FD1E525`, com o manifesto externo ao lado. O usuário testou o pacote em 30/11/2026, relatou que "está funcionando" e encerrou esta etapa.
+- **Repositório.** O código foi enviado para o repositório **privado** `tioitachinho/wwe-svr-collection` (branch `main`, commit `a28895d`, e-mail noreply da conta). O login do `gh` está ativo neste PC.
+- **Publicação pendente.** A release v0.1.0 e o repositório público aguardam ordem do usuário. Nada foi publicado. Esta atualização de documentação é só um commit local; ela não foi enviada.
+
 # HANDOFF — candidato final r7 (30/11/2026)
 
 - **Candidato da 0.1.0.** `out/Collection-Windows-x64-v0_1_0-full-ui-r7.zip`, 227.880.773 bytes, SHA-256 `0C6260A581D5139B8548901DEB4A8906884ED7DE5C6834622AC3DC816FD1E525`, 388 entradas, com o manifesto externo ao lado. Mesmos executáveis e ports do r6, que fica superado; mudaram só os textos com o contato.
