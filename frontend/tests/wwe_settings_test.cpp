@@ -92,6 +92,20 @@ int main(int argc, char **argv)
           "insere a chave nova antes da primeira secao");
     wwe::load(2011, toml, "");
     check(choice(2011, "native_max_scale") == "480p" && choice(2011, "fullscreen") == "Janela", "rele o que gravou");
+    // 2008: as teclas do F4
+    const std::string t08 = dir + "\\svr2008.toml";
+    write_file(t08, "fullscreen = true\nkeybind_x = \"M\"\n");
+    wwe::load(2008, t08, "");
+    check(wwe::keybinds().size() == 24, "2008: 24 teclas do F4");
+    check(wwe::key_value(2008, wwe::keybinds()[2]) == "M", "le a tecla gravada sem aspas");
+    check(wwe::key_value(2008, wwe::keybinds()[0]) == "Semicolon,Space", "tecla ausente usa o padrao do SDK");
+    wwe::key_set(2008, wwe::keybinds()[0], "Space");
+    wwe::key_set(2008, wwe::keybinds()[3], "P");   // igual ao padrao: nada a gravar
+    check(wwe::keys_pending(2008), "tecla pendente");
+    check(wwe::save(2008, err, backend), "SALVAR grava as teclas");
+    read_file(t08, text, 1 << 20);
+    check(text.find("keybind_a = \"Space\"\n") != std::string::npos && text.find("keybind_y") == std::string::npos &&
+          text.find("keybind_x = \"M\"\n") != std::string::npos, "grava como o SaveConfig do SDK, so o que mudou");
     std::printf(g_fail ? "%d falha(s)\n" : "todos os casos passaram\n", g_fail);
     return g_fail ? 1 : 0;
 }

@@ -465,6 +465,68 @@ std::string summary(int year)
     return out;
 }
 
+const std::vector<KeyBind> &keybinds()
+{
+    // A ordem e os padroes de REXCVAR_DEFINE_STRING(keybind_*) no mnk_input_driver.cpp (iguais nos SDKs 2008-2010).
+    static const std::vector<KeyBind> k = {
+        { "keybind_a", "A button", "Botão A", "Semicolon,Space" },
+        { "keybind_b", "B button", "Botão B", "Quote,Backspace" },
+        { "keybind_x", "X button", "Botão X", "L" },
+        { "keybind_y", "Y button", "Botão Y", "P" },
+        { "keybind_left_trigger", "Left trigger", "Gatilho esquerdo", "Q,I" },
+        { "keybind_right_trigger", "Right trigger", "Gatilho direito", "E,O" },
+        { "keybind_left_shoulder", "Left shoulder", "Botão de ombro esquerdo", "1" },
+        { "keybind_right_shoulder", "Right shoulder", "Botão de ombro direito", "3" },
+        { "keybind_lstick_up", "Left stick up", "Analógico esquerdo para cima", "W" },
+        { "keybind_lstick_down", "Left stick down", "Analógico esquerdo para baixo", "S" },
+        { "keybind_lstick_left", "Left stick left", "Analógico esquerdo para a esquerda", "A" },
+        { "keybind_lstick_right", "Left stick right", "Analógico esquerdo para a direita", "D" },
+        { "keybind_lstick_press", "Left stick press", "Pressionar analógico esquerdo", "F" },
+        { "keybind_rstick_up", "Right stick up", "Analógico direito para cima", "Up" },
+        { "keybind_rstick_down", "Right stick down", "Analógico direito para baixo", "Down" },
+        { "keybind_rstick_left", "Right stick left", "Analógico direito para a esquerda", "Left" },
+        { "keybind_rstick_right", "Right stick right", "Analógico direito para a direita", "Right" },
+        { "keybind_rstick_press", "Right stick press", "Pressionar analógico direito", "K" },
+        { "keybind_dpad_up", "D-pad up", "Direcional para cima", "Shift+Up" },
+        { "keybind_dpad_down", "D-pad down", "Direcional para baixo", "Shift+Down" },
+        { "keybind_dpad_left", "D-pad left", "Direcional para a esquerda", "Shift+Left" },
+        { "keybind_dpad_right", "D-pad right", "Direcional para a direita", "Shift+Right" },
+        { "keybind_back", "Back button", "Botão Back", "Z,Tab" },
+        { "keybind_start", "Start button", "Botão Start", "X,Return" },
+    };
+    return k;
+}
+
+static std::string unquote(std::string v)
+{
+    if (v.size() >= 2 && v.front() == '"' && v.back() == '"') v = v.substr(1, v.size() - 2);
+    return v;
+}
+
+std::string key_value(int year, const KeyBind &k)
+{
+    const State &s = g_state[year];
+    if (auto it = s.pending.find(k.key); it != s.pending.end()) return unquote(it->second);
+    if (auto it = s.file.find(k.key); it != s.file.end()) return unquote(it->second);
+    return k.def;
+}
+
+void key_set(int year, const KeyBind &k, const std::string &value)
+{
+    State &s = g_state[year];
+    auto it = s.file.find(k.key);
+    const std::string saved = it != s.file.end() ? unquote(it->second) : std::string(k.def);
+    if (value == saved) s.pending.erase(k.key); else s.pending[k.key] = "\"" + value + "\"";
+}
+
+bool keys_pending(int year)
+{
+    auto it = g_state.find(year);
+    if (it == g_state.end()) return false;
+    for (auto &[k, v] : it->second.pending) if (k.rfind("keybind_", 0) == 0) return true;
+    return false;
+}
+
 std::string tip(const Option &o)
 {
     if (o.en.empty()) return o.tip;

@@ -2151,7 +2151,10 @@ static bool wwe_save_all(App &a)
         const int year = wwe_year(g);
         if (!wwe::dirty(year)) continue;
         std::string error, backend;
+        const bool keys = wwe::keys_pending(year);
         if (!wwe::save(year, error, backend)) { set_message(a, error, true); ok = false; continue; }
+        // As teclas do perfil ativo vao na linha de comando e valem sobre o TOML: o perfil passa a ter as teclas salvas.
+        if (keys) collection_sync(L"--sync-controls " + widen(game_def(g).key));
         if (!backend.empty() && !collection_sync(L"--set-backend " + widen(game_def(g).key) + L" " + widen(backend))) {
             set_message(a, "Não foi possível gravar a API gráfica no Collection.ini.", true);
             ok = false;
@@ -2207,6 +2210,87 @@ static int wwe_option_tab(App &a, int g, int tab, const std::function<void(int)>
         extra(side);
     });
     return shown;
+}
+
+// 2008-2010: as teclas do F4 do port (wwe::keybinds), com a captura de tecla do keys_section do COGBox: clique e aperte a
+// tecla (Esc cancela); clique direito acrescenta uma segunda tecla. Uma tecla pertence a uma acao so: quem a tinha a perde.
+// Ficam pendentes ate o SALVAR, como as demais opcoes.
+static void wwe_keys_section(App &a, int g, bool enabled)
+{
+    static int capture = -1, captureFrame = 0, keysGame = -1;
+    static bool captureAdd = false;
+    static std::string keyNote;
+    if (keysGame != g) { keysGame = g; capture = -1; keyNote.clear(); }
+    const int year = wwe_year(g);
+    const auto &binds = wwe::keybinds();
+    ui_section("TECLAS DO TECLADO (F4)");
+    if (!keyNote.empty()) ui_note(keyNote, col::amber);
+    const std::string keysTip = "Usadas quando \"Controles pelo teclado\" está ligado. Clique na ação e aperte a tecla nova "
+                                "(Esc cancela). Clique direito: acrescenta uma segunda tecla. No jogo: F4.";
+    const bool capturing = capture >= 0;
+    if (capturing || !enabled) ImGui::BeginDisabled();
+    for (int i = 0; i < (int)binds.size(); i++) {
+        const wwe::KeyBind &k = binds[(size_t)i];
+        ImGui::PushID(k.key);
+        row_label(k.label, std::string("Original: \"") + k.en + "\"", enabled);
+        const std::string cur = wwe::key_value(year, k);
+        const std::string shown = capture == i ? std::string("Aperte uma tecla...") : cur.empty() ? std::string("Nenhuma") : key_shown(cur);
+        if (th_button((shown + "##k").c_str(), ImVec2(g_ctrlW, T(26)), true, F_BODY, capture == i)) { capture = i; captureAdd = false; captureFrame = ImGui::GetFrameCount(); }
+        if (!capturing && ImGui::IsItemClicked(ImGuiMouseButton_Right)) { capture = i; captureAdd = true; captureFrame = ImGui::GetFrameCount(); }
+        if (!capturing) ui_tip(keysTip);
+        ImGui::PopID();
+    }
+    if (capturing || !enabled) ImGui::EndDisabled();
+    ImGui::Dummy(ImVec2(0, S(4)));
+    if (!enabled) ImGui::BeginDisabled();
+    if (small_button("Restaurar as teclas padrão do port")) {
+        for (const wwe::KeyBind &k : binds) wwe::key_set(year, k, k.def);
+        capture = -1; keyNote.clear();
+    }
+    if (!enabled) ImGui::EndDisabled();
+    if (capture >= 0 && ImGui::GetFrameCount() > captureFrame + 1) {
+        if (ImGui::IsKeyPressed(ImGuiKey_Escape, false) || ImGui::IsKeyPressed(ImGuiKey_GamepadFaceRight, false)) {
+            if (ImGui::IsKeyPressed(ImGuiKey_Escape, false)) ImGui::SetKeyOwner(ImGuiKey_Escape, ImGui::GetID("##keycap"), ImGuiInputFlags_LockThisFrame);
+            capture = -1;
+            return;
+        }
+        const char *name = nullptr;
+        for (int key = ImGuiKey_NamedKey_BEGIN; !name && key < ImGuiKey_NamedKey_END; key++)
+            if (ImGui::IsKeyPressed((ImGuiKey)key, false)) name = sdk_key_name((ImGuiKey)key);
+        if (name) if (const char *pos = sdk_scancode_name(g_lastKeyScancode)) name = pos;   // pela posicao, como o driver
+        if (name) {
+            const std::string nm = name;
+            keyNote.clear();
+            for (int j = 0; j < (int)binds.size(); j++) {   // a tecla sai das outras acoes que a tinham
+                if (j == capture) continue;
+                const std::string cur = wwe::key_value(year, binds[(size_t)j]);
+                std::string kept;
+                bool removed = false;
+                for (size_t p0 = 0; p0 <= cur.size();) {
+                    size_t p1 = cur.find(',', p0);
+                    if (p1 == std::string::npos) p1 = cur.size();
+                    const std::string tok = cur.substr(p0, p1 - p0);
+                    p0 = p1 + 1;
+                    if (tok.empty()) continue;
+                    if (tok == nm) { removed = true; continue; }
+                    kept += (kept.empty() ? "" : ",") + tok;
+                }
+                if (!removed) continue;
+                wwe::key_set(year, binds[(size_t)j], kept);
+                keyNote += std::string(keyNote.empty() ? "" : " ") + key_shown(nm) + " saiu de \"" + binds[(size_t)j].label + "\"" +
+                           (kept.empty() ? ", que ficou sem tecla." : ".");
+            }
+            std::string value = nm;
+            if (captureAdd) {   // a primeira tecla da acao fica: no maximo duas
+                const std::string cur = wwe::key_value(year, binds[(size_t)capture]);
+                const std::string first = cur.substr(0, cur.find(','));
+                if (!first.empty() && first != nm) value = first + "," + nm;
+            }
+            wwe::key_set(year, binds[(size_t)capture], value);
+            capture = -1;
+        }
+    }
+    (void)a;
 }
 
 static void open_text_file(App &a, const std::string &path, const char *missing)
@@ -2362,6 +2446,7 @@ void page_draw(App &a, ImVec2 size)
                 ui_tip(g == G_GEARS1 ? "Copia os mapas de controle do port para o perfil ativo da coleção."
                                      : "Copia as teclas definidas no port (F4 no jogo) para o perfil ativo da coleção.");
             }
+            if (a.tab == 2 && g != G_GEARS1) wwe_keys_section(a, g, idle && a.st[g].ready != R_NO_PORT);
             if (a.tab == 3 && g == G_GEARS1) {
                 ui_section("LAUNCHER NATIVO");
                 ui_note("Mods, músicas, elenco e opções online do SvR 2011 ficam no launcher do port.");

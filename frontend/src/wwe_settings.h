@@ -48,6 +48,14 @@ void discard(int year);
 std::string summary(int year);                     // a linha da barra inferior, como summary() do COGBox
 std::string tip(const Option &o);                  // a dica com o nome original em ingles
 
+// 2008-2010: as teclas do teclado como controle (F4 no jogo). Sao os cvars keybind_* do SDK rexglue
+// (input/mnk/mnk_input_driver.cpp), gravados no topo do TOML como no SaveConfig do SDK: keybind_a = "Semicolon,Space".
+struct KeyBind { const char *key, *en, *label, *def; };
+const std::vector<KeyBind> &keybinds();
+std::string key_value(int year, const KeyBind &k);                  // sem aspas; vazio = nenhuma tecla
+void key_set(int year, const KeyBind &k, const std::string &value);  // pendente ate o SALVAR
+bool keys_pending(int year);                                         // ha teclas alteradas a gravar
+
 // TOML (subset dos ports): pares "chave = valor" no topo do arquivo, antes da primeira secao.
 bool toml_read(const std::string &path, std::map<std::string, std::string> &out);
 bool toml_write(const std::string &path, const std::map<std::string, std::string> &changes, std::string &error);

@@ -3,11 +3,12 @@
 O usuário aprovou implementar os itens 1 e 2 abaixo (e o F1 dos ports 2008–2010) até onde o limite permitir. Nada foi publicado nem enviado; o r7 continua intacto e aprovado.
 
 - [x] **Passo 1 — 25 opções do 2011 na tela de configurações.** `frontend/src/wwe_settings.cpp` (`svr2011()`) traz as abas Settings e Play do launcher nativo, com as mesmas chaves e valores de `settings_load`/`settings_save`. Opções de várias chaves (modo, tamanho da janela, resolução de renderização, escalonamento, antisserrilhamento, sobreposição) gravam todas, via `Option::extra` e valores `a|b|c`. Nome em pt-BR literal; o nome original em inglês aparece na dica (`wwe::tip`), também nas linhas do 2008–2010. O DLSS ficou fora (o pacote não leva o `nvngx_dlss.dll`). Build em `out/next-0.2/build` (configuração igual à de `out/refine-0.1.0/build-repo`). Teste `frontend/tests/wwe_settings_test.cpp` (compilado por `out/next-0.2/test/build-test.cmd`): 21/21 casos. Capturas das 20 abas de configurações em `out/next-0.2/capturas`, a partir da cópia `out/next-0.2/preview` com `ports/2011/svr2011.toml` sintético.
-- [ ] **Passo 2 — F1 do 2008–2010.** Faltam as teclas (F4) e o "Check now" do atualizador do port (`upstream/WWE-SVR20xx-RECOMP/src/settings_menu.h`).
+- [x] **Passo 2a — teclas do F4 (2008–2010).** Aba Controles, seção "TECLAS DO TECLADO (F4)": os 24 cvars `keybind_*` do SDK rexglue (`input/mnk/mnk_input_driver.cpp`, padrões iguais nos SDKs 2008–2011), com a captura de tecla do `keys_section` do COGBox (clique e aperte; clique direito acrescenta a segunda; a tecla sai da ação que a tinha). Gravadas no SALVAR, no topo do TOML, como o `SaveConfig` do SDK. Depois de gravar, `Collection.exe --sync-controls <ano>` copia as teclas para o perfil ativo (as do perfil vão na linha de comando e valem sobre o TOML). Teste: 27/27 casos. Captura `out/next-0.2/capturas/2008-controles.png`.
+- [ ] **Passo 2b — "Check now" do atualizador do port.** Ainda não feito. Cuidado: o atualizador do port troca arquivos que o `Update-Ports.ps1` da Collection gerencia com hashes fixados; o mais seguro é só consultar a versão nova e indicar o atualizador da Collection.
 - [ ] **Passo 3 — BAIXAR CAPAS baixa capa e fundo**, como `upstream/COGBox/Gears2-Native/cogbox/src/front.cpp` (linhas 99–170), com URLs públicas fixas por ano. Não hospedar as artes aprovadas.
 - [ ] **Depois.** Gerar um candidato com nome novo (sem sobrescrever o r7) e mostrar as capturas ao usuário.
 
-**Retomada:** passo 2. Para recompilar: `cmake --build out/next-0.2/build --config Release --parallel`, copiar `WWECollection.exe` para `out/next-0.2/preview` e rodar `out/next-0.2/capture.ps1`.
+**Retomada:** passo 2b (ou pular para o 3). Para recompilar: `cmake --build out/next-0.2/build --config Release --parallel`, copiar `WWECollection.exe` para `out/next-0.2/preview` e rodar `out/next-0.2/capture.ps1`.
 
 # HANDOFF — 0.1.0 Early Access aprovada, publicação pendente (30/11/2026)
 
