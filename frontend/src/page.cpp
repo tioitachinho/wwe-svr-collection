@@ -14,6 +14,7 @@
 #include "fabricator_state.h"   // the MODS tab's "More in FABRICATOR" (the LIBRARY opens on this game)
 #include "mod_conflicts.h"   // the MODS tab's note under a mod that shares files with another
 #include "wwe_settings.h"    // Collection: as opcoes reais de cada port WWE
+#include "collection_media.h"   // ETAPA 4.3: identificar as ISOs de uma pasta
 #include "update_logic.h"   // version_newer (verificacao dos ports)
 #include <winhttp.h>
 #include <atomic>
@@ -2568,6 +2569,32 @@ static void port_check_section(App &a, int g)
     }
 }
 
+// ETAPA 4.3: as ISOs de uma pasta (e subpastas, ate 4 niveis), identificadas pelo collection_media::Inspect; uma por
+// jogo ainda sem copia entra na fila do arrastar e soltar (main.cpp), que cadastra cada uma (e pergunta antes de instalar o 2011).
+static void scan_media_folder(App &a, const std::string &folder)
+{
+    bool taken[G_COUNT] = {};
+    for (int i = 0; i < G_COUNT; i++) taken[i] = a.st[i].ready == R_READY;
+    int found = 0;
+    std::error_code ec;
+    auto it = std::filesystem::recursive_directory_iterator(std::filesystem::path(widen(folder)),
+                  std::filesystem::directory_options::skip_permission_denied, ec);
+    for (; !ec && it != std::filesystem::recursive_directory_iterator(); it.increment(ec)) {
+        if (it.depth() > 4) { it.disable_recursion_pending(); continue; }
+        std::string ext = it->path().extension().u8string();
+        for (char &c : ext) c = (char)tolower((unsigned char)c);
+        if (ext != ".iso" || !it->is_regular_file(ec)) continue;
+        const auto media = collection_media::Inspect(it->path());
+        const int title = media ? game_by_title_id(media.title_id) : -1;
+        if (title < 0 || title >= G_COUNT || taken[title]) continue;
+        taken[title] = true;
+        a.dropped.push_back(it->path().u8string());
+        found++;
+    }
+    set_message(a, found ? std::to_string(found) + (found == 1 ? " cópia nova encontrada; cadastrando." : " cópias novas encontradas; cadastrando uma por vez.")
+                         : "Nenhuma ISO nova dos jogos da coleção nessa pasta.", !found);
+}
+
 static void open_text_file(App &a, const std::string &path, const char *missing)
 {
     if (file_exists(path)) shell_open(path); else set_message(a, missing, true);
@@ -2822,6 +2849,19 @@ void page_draw(App &a, ImVec2 size)
                         }
                     }
                 }
+                // ETAPA 4.3: identificar as copias de uma pasta de uma vez - as ISOs dela (e de subpastas, ate 4 niveis) sao
+                // identificadas pelo collection_media::Inspect e entram, uma por jogo ainda sem copia, na mesma fila do
+                // arrastar e soltar (main.cpp), que cadastra cada uma (e pergunta antes de instalar o 2011).
+                if (small_button("Procurar as ISOs numa pasta...") && idle) {
+                    const auto folder = pick_folder(L"Selecione a pasta onde ficam as ISOs dos jogos");
+                    if (!folder.empty()) scan_media_folder(a, folder);
+                }
+                {   // (teste: COGBOX_SHOT + WWE_SHOT_SCAN=<pasta> faz a busca sem a janela de escolha, uma vez)
+                    static bool shotScanned = false;
+                    const char *scan = getenv("COGBOX_SHOT") ? getenv("WWE_SHOT_SCAN") : nullptr;
+                    if (scan && *scan && !shotScanned) { shotScanned = true; scan_media_folder(a, scan); }
+                }
+                ui_tip("Procura nesta pasta e nas subpastas as ISOs dos quatro jogos e cadastra as que ainda não estão na coleção.");
                 ui_section("PORT");
                 if (small_button("Abrir pasta do port") && st.ready != R_NO_PORT) open_folder(a, portDir);
                 ImGui::SameLine();
