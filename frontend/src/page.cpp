@@ -2923,6 +2923,43 @@ void page_draw(App &a, ImVec2 size)
                     if (ImGui::Button("Cancelar")) ImGui::CloseCurrentPopup();
                     ImGui::EndPopup();
                 }
+                // ETAPA 4.3: a atualizacao da propria colecao sem PowerShell (Update-Collection.ps1 pelo Apply-CollectionUpdate.ps1,
+                // que espera esta janela fechar, aplica, mostra o resultado e abre a colecao de novo).
+                ui_section("ATUALIZAÇÃO DA COLEÇÃO");
+                auto apply = [&](const std::wstring &args) {
+                    const std::wstring ps = L"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe";
+                    std::wstring cmd = L"\"" + ps + L"\" -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File \"" +
+                                       widen(join(exe_dir(), "Apply-CollectionUpdate.ps1")) + L"\" -WaitPid " +
+                                       std::to_wstring(GetCurrentProcessId()) + L" " + args;
+                    STARTUPINFOW si{};
+                    si.cb = sizeof si;
+                    PROCESS_INFORMATION pi{};
+                    if (!file_exists(join(exe_dir(), "Apply-CollectionUpdate.ps1")) ||
+                        !CreateProcessW(ps.c_str(), cmd.data(), nullptr, nullptr, FALSE, CREATE_NO_WINDOW, nullptr,
+                                        widen(exe_dir()).c_str(), &si, &pi)) {
+                        set_message(a, "Não foi possível iniciar a atualização da coleção.", true);
+                        return;
+                    }
+                    CloseHandle(pi.hThread);
+                    CloseHandle(pi.hProcess);
+                    if (wwe::any_dirty()) wwe_save_all(a);
+                    a.quit = true;   // o atualizador espera esta janela fechar
+                };
+                if (small_button("Atualizar com um pacote baixado...") && idle) {
+                    const auto zip = pick_file(L"Selecione o pacote ZIP da coleção", L"Pacote da coleção\0Collection-Windows-x64-*.zip\0ZIP\0*.zip\0");
+                    if (!zip.empty()) apply(L"-Package \"" + widen(zip) + L"\"");
+                }
+                ui_tip("Fecha a coleção, confere o pacote, troca os programas e abre de novo. Saves, perfis, configurações, capas, "
+                       "músicas e as ISOs ficam. Uma cópia do que foi trocado fica em update-backups.");
+                ImGui::SameLine();
+                if (small_button("Desfazer a última atualização") && idle) ImGui::OpenPopup("Desfazer a atualização?");
+                if (ImGui::BeginPopupModal("Desfazer a atualização?", nullptr, ImGuiWindowFlags_AlwaysAutoResize)) {
+                    ImGui::TextUnformatted("Voltar a coleção à versão anterior? Ela fecha e abre de novo.");
+                    if (ImGui::Button("Desfazer")) { apply(L"-Rollback"); ImGui::CloseCurrentPopup(); }
+                    ImGui::SameLine();
+                    if (ImGui::Button("Cancelar")) ImGui::CloseCurrentPopup();
+                    ImGui::EndPopup();
+                }
             }
             if (column != 0) {
                 ui_section("PASTAS");

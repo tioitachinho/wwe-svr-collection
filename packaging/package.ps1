@@ -275,6 +275,7 @@ if ($FullUi) {
         'CREDITS.md'             = Join-Path $PSScriptRoot 'CREDITS.md'
         'Update-Ports.ps1'       = Join-Path $PSScriptRoot 'Update-Ports.ps1'
         'Install-PortRelease.ps1' = Join-Path $PSScriptRoot 'Install-PortRelease.ps1'
+        'Apply-CollectionUpdate.ps1' = Join-Path $PSScriptRoot 'Apply-CollectionUpdate.ps1'
         'Update-Collection.ps1'  = Join-Path $PSScriptRoot 'Update-Collection.ps1'
     }
 
