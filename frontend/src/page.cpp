@@ -14,6 +14,11 @@
 #include "fabricator_state.h"   // the MODS tab's "More in FABRICATOR" (the LIBRARY opens on this game)
 #include "mod_conflicts.h"   // the MODS tab's note under a mod that shares files with another
 #include "wwe_settings.h"    // Collection: as opcoes reais de cada port WWE
+#include "update_logic.h"   // version_newer (verificacao dos ports)
+#include <winhttp.h>
+#include <atomic>
+#include <mutex>
+#include <thread>
 #include <filesystem>
 #include "imgui_internal.h"
 
@@ -2293,6 +2298,96 @@ static void wwe_keys_section(App &a, int g, bool enabled)
     (void)a;
 }
 
+// 2008-2010: o "Check now" do menu F1 do port (updater.cpp, Updater::Check), so a consulta: a ultima release publicada no
+// GitHub do port (sem rascunhos nem pre-releases) comparada com a versao que a colecao traz. A instalacao fica com o
+// atualizador da colecao, que confere os arquivos dos ports por hash; o atualizador do proprio port trocaria esses
+// arquivos por fora dele.
+static const char *const kPortRepo[G_COUNT] = { "/repos/nefariousjosiah/WWE-SVR2008-RECOMP/releases/latest",
+    "/repos/nefariousjosiah/WWE-SVR2009-RECOMP/releases/latest", "/repos/nefariousjosiah/WWE-SVR2010-RECOMP/releases/latest", "" };
+static const char *const kPortVersion[G_COUNT] = { "2.2.1", "3.0", "2.2.1", "2.2.6" };   // kPortCredit
+static std::atomic<int> g_portCheck[G_COUNT];   // 0 parado, 1 consultando, 2 pronto
+static std::mutex g_portCheckMutex;
+static std::string g_portCheckText[G_COUNT], g_portCheckUrl[G_COUNT];
+
+static bool github_get(const std::wstring &path, std::string &out)
+{
+    out.clear();
+    bool ok = false;
+    HINTERNET s = WinHttpOpen(L"WWE-Collection", WINHTTP_ACCESS_TYPE_AUTOMATIC_PROXY, WINHTTP_NO_PROXY_NAME, WINHTTP_NO_PROXY_BYPASS, 0);
+    if (!s) return false;
+    WinHttpSetTimeouts(s, 8000, 8000, 10000, 15000);
+    HINTERNET c = WinHttpConnect(s, L"api.github.com", INTERNET_DEFAULT_HTTPS_PORT, 0);
+    HINTERNET r = c ? WinHttpOpenRequest(c, L"GET", path.c_str(), NULL, WINHTTP_NO_REFERER, WINHTTP_DEFAULT_ACCEPT_TYPES, WINHTTP_FLAG_SECURE) : NULL;
+    if (r && WinHttpSendRequest(r, L"Accept: application/vnd.github+json\r\n", DWORD(-1), WINHTTP_NO_REQUEST_DATA, 0, 0, 0) &&
+        WinHttpReceiveResponse(r, NULL)) {
+        DWORD status = 0, size = sizeof status;
+        WinHttpQueryHeaders(r, WINHTTP_QUERY_STATUS_CODE | WINHTTP_QUERY_FLAG_NUMBER, WINHTTP_HEADER_NAME_BY_INDEX, &status, &size, WINHTTP_NO_HEADER_INDEX);
+        if (status == 200) {
+            ok = true;
+            char buf[16384];
+            for (DWORD got = 0; WinHttpReadData(r, buf, sizeof buf, &got) && got; got = 0) {
+                out.append(buf, got);
+                if (out.size() > (4u << 20)) { ok = false; break; }
+            }
+        }
+    }
+    if (r) WinHttpCloseHandle(r);
+    if (c) WinHttpCloseHandle(c);
+    WinHttpCloseHandle(s);
+    return ok;
+}
+
+static std::string json_string(const std::string &json, const char *field)   // o primeiro "field": "valor"
+{
+    const std::string key = std::string("\"") + field + "\"";
+    size_t at = json.find(key);
+    if (at == std::string::npos) return {};
+    at = json.find('"', json.find(':', at + key.size()) + 1);
+    if (at == std::string::npos) return {};
+    const size_t end = json.find('"', at + 1);
+    return end == std::string::npos ? std::string() : json.substr(at + 1, end - at - 1);
+}
+
+static void port_check_start(int g)
+{
+    int idle = 0;
+    if (!kPortRepo[g][0] || !g_portCheck[g].compare_exchange_strong(idle, 1)) return;
+    std::thread([g] {
+        std::string body, text, url;
+        if (!github_get(widen(kPortRepo[g]), body)) text = "Não foi possível consultar o GitHub do port agora.";
+        else {
+            std::string tag = json_string(body, "tag_name");
+            url = json_string(body, "html_url");
+            const std::string ver = !tag.empty() && (tag[0] == 'v' || tag[0] == 'V') ? tag.substr(1) : tag;
+            if (ver.empty()) text = "O GitHub do port respondeu sem uma versão.";
+            else if (cogbox_update::version_newer(ver, kPortVersion[g]))
+                text = "Versão " + ver + " do port disponível (a coleção traz a " + kPortVersion[g] + "). Ela chega pela "
+                       "próxima atualização da coleção.";
+            else text = std::string("O port está na versão mais recente (") + kPortVersion[g] + ").";
+        }
+        std::lock_guard lock(g_portCheckMutex);
+        g_portCheckText[g] = text;
+        g_portCheckUrl[g] = url.rfind("https://github.com/", 0) == 0 ? url : std::string();
+        g_portCheck[g] = 2;
+    }).detach();
+}
+
+static void port_check_section(int g)
+{
+    ui_section("ATUALIZAÇÃO DO PORT");
+    const int st = g_portCheck[g].load();
+    if (st == 1) ImGui::BeginDisabled();
+    if (small_button(st == 1 ? "Procurando..." : "Procurar agora")) port_check_start(g);
+    if (st == 1) ImGui::EndDisabled();
+    ui_tip("Original: \"Check now\". Consulta a última versão publicada do port no GitHub dele. Nada é baixado.");
+    if (st == 2) {
+        std::string text, url;
+        { std::lock_guard lock(g_portCheckMutex); text = g_portCheckText[g]; url = g_portCheckUrl[g]; }
+        ui_note(text);
+        if (!url.empty()) { if (small_button("Abrir a página da versão")) shell_open(url); }
+    }
+}
+
 static void open_text_file(App &a, const std::string &path, const char *missing)
 {
     if (file_exists(path)) shell_open(path); else set_message(a, missing, true);
@@ -2447,6 +2542,7 @@ void page_draw(App &a, ImVec2 size)
                                      : "Copia as teclas definidas no port (F4 no jogo) para o perfil ativo da coleção.");
             }
             if (a.tab == 2 && g != G_GEARS1) wwe_keys_section(a, g, idle && a.st[g].ready != R_NO_PORT);
+            if (a.tab == 3 && g != G_GEARS1) port_check_section(g);
             if (a.tab == 3 && g == G_GEARS1) {
                 ui_section("LAUNCHER NATIVO");
                 ui_note("Mods, músicas, elenco e opções online do SvR 2011 ficam no launcher do port.");
