@@ -1,3 +1,7 @@
+## 0.1.0 Early Access — candidato final r7 — 30/11/2026
+
+O r7 tem o contato público da oferta de código-fonte (`https://github.com/tioitachinho/wwe-svr-collection/issues`) e os mesmos binários e ports do r6, que já foram testados. SHA-256 `0C6260A581D5139B8548901DEB4A8906884ED7DE5C6834622AC3DC816FD1E525`. A publicação segue em HANDOFF.md.
+
 ## 0.1.0 Early Access — candidato r6 sem DLSS — 30/11/2026
 
 A pedido do usuário, o pacote saiu sem os binários NVIDIA DLSS do 2011. A lista `release_files.txt` do 2011 agora traz só o que é distribuído, e o launcher nativo deixa de tentar baixar arquivos que faltam. Novo candidato `out/Collection-Windows-x64-v0_1_0-full-ui-r6.zip` (SHA-256 `5371B6F8073DED510B3E1A3BD941733BFC653B7001A6564BAE80B4EEAAEA8F45`), com a mesma interface aprovada no r5. Testado com instalação limpa, abertura dos quatro jogos e atualização r5 → r6 com rollback.

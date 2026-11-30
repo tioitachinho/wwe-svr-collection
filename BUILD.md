@@ -370,6 +370,10 @@ O build final em `cmake-build-path-neutral` compila o SDL3 a partir de uma cópi
 
 Artefato gerado e validado: `out/Collection-Windows-x64-v0_1_0-full-ui.zip`. O manifesto interno está no ZIP como `SHA256SUMS.csv`; sua cópia externa é `out/Collection-Windows-x64-v0_1_0-full-ui.manifest.csv`. Ambos listam os 25 arquivos de payload, sem auto-hash do manifesto.
 
+## Pacote r7 (final) — 30/11/2026
+
+É o comando do r6 com `-SourceContact https://github.com/tioitachinho/wwe-svr-collection/issues` e `-Name Collection-Windows-x64-v0_1_0-full-ui-r7`. Saída: 227.880.773 bytes, SHA-256 `0C6260A581D5139B8548901DEB4A8906884ED7DE5C6834622AC3DC816FD1E525`.
+
 ## Preparação da publicação — 30/11/2026
 
 - O frontend não depende mais de `out/stage2-cogbox`: `COGBOX_UPSTREAM_ROOT` aponta por padrão para `frontend/third_party/cogbox-upstream`. Bastam `-DSDL3_SOURCE=<SDL3 3.5.0>` e `-DCOLLECTION_MEDIA_SOURCE=<raiz do projeto>\media`.

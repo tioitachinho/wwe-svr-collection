@@ -1,3 +1,9 @@
+# HANDOFF — candidato final r7 (30/11/2026)
+
+- **Candidato da 0.1.0.** `out/Collection-Windows-x64-v0_1_0-full-ui-r7.zip`, 227.880.773 bytes, SHA-256 `0C6260A581D5139B8548901DEB4A8906884ED7DE5C6834622AC3DC816FD1E525`, 388 entradas, com o manifesto externo ao lado. Mesmos executáveis e ports do r6, que fica superado; mudaram só os textos com o contato.
+- **Contato da oferta de código-fonte.** `https://github.com/tioitachinho/wwe-svr-collection/issues` (repositório `tioitachinho/wwe-svr-collection`, conta GitHub criada pelo usuário em 30/11/2026). O contato aparece nos READMEs PT/EN, no `THIRD_PARTY_NOTICES.md` e nos quatro `SOURCE.txt`, sem marcador restante. A página de Issues só fica acessível ao público quando o repositório for público.
+- **Próximo passo.** Login do `gh`, repositório privado, remoto `origin`, e-mail noreply nos commits, conferência do que está commitado. O push e a release dependem do "pode enviar" do usuário.
+
 # HANDOFF — preparação da publicação (30/11/2026)
 
 - **Feito localmente, sem gerar ZIP.** Os READMEs PT/EN citam os botões reais da aba Conteúdo ("Escolher a ISO...", e "Instalar a ISO..." no 2011); os demais nomes citados (Jogar, SALVAR, BAIXAR CAPAS, Instalar, Perfis e saves, Conteúdo, Sobre) conferem com a interface do r6.

@@ -1,3 +1,7 @@
+## Candidato r7 — 30/11/2026
+
+**Automatizados.** ZIP: 387 arquivos conferidos contra o manifesto, 0 falhas, nenhum arquivo proibido nem caminho pessoal. Em relação ao r6, só mudaram os quatro `SOURCE.txt`, os READMEs PT/EN e o `THIRD_PARTY_NOTICES.md`; executáveis, DLLs e demais arquivos dos ports têm os mesmos hashes. O contato aparece nos 7 textos e não sobra nenhum `<<CONTATO-OFERTA-FONTE>>` no ZIP. Os testes de jogo e de atualização do r6 valem para o r7, porque os binários são os mesmos; não foram repetidos.
+
 ## Candidato r6 (sem DLSS) — 30/11/2026
 
 **Automatizados**
