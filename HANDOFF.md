@@ -1,3 +1,11 @@
+# HANDOFF — 0.1.0 Early Access: candidato r6, sem DLSS (30/11/2026)
+
+- **Decisão do usuário (30/11/2026).** Tirar do pacote os binários NVIDIA DLSS (o PC dele não usa DLSS). Manter o código recompilado dos ports, que os próprios projetos já distribuem nas releases.
+- **Candidato da 0.1.0.** `out/Collection-Windows-x64-v0_1_0-full-ui-r6.zip`, 227.880.543 bytes, SHA-256 `5371B6F8073DED510B3E1A3BD941733BFC653B7001A6564BAE80B4EEAAEA8F45`, 388 entradas (387 arquivos + `SHA256SUMS.csv`), com o manifesto externo ao lado. `WWECollection.exe` (`83C4218C…4219`) e `Collection.exe` são os mesmos do r5, portanto a interface aprovada no r5 não mudou. O r5 fica superado.
+- **O que mudou.** No `ports/2011` saíram `nvngx_dlss.dll` e `NVIDIA DLSS licence.txt`; o pacote não tem nenhum binário NVIDIA. O `release_files.txt` do 2011 perdeu as 50 linhas dos arquivos que o pacote não leva (DLSS, Bundled Mods e Android), para o launcher nativo não acusá-los como faltando nem baixá-los sozinho. Isso já acontecia no r3–r5 com os Bundled Mods. É a única alteração num arquivo de port, registrada no `SOURCE.txt` do 2011. 2008–2010 ficaram byte a byte iguais ao r5.
+- **Instalações existentes.** A atualização mantém um `nvngx_dlss.dll` que já esteja em `ports/2011`: o atualizador não apaga nada fora do manifesto. O port continua oferecendo DLSS a quem já o tinha. Quem quiser DLSS pode colocar o próprio arquivo em `ports/2011` (README).
+- **Pendências antes de publicar.** (1) Canal de contato público para a oferta de código-fonte GPL. (2) Conta GitHub do criador, para criar depois o repositório remoto privado. A revisão do DLSS saiu da lista: os binários foram removidos. O código recompilado dos ports foi aceito pelo usuário.
+
 # HANDOFF — 0.1.0 Early Access: candidato r5 aprovado visualmente (30/11/2026, 15:51)
 
 - **Aprovação.** O usuário aprovou a interface do r5 em 30/11/2026, às 15:51, pelas capturas em `out/refine-0.1.0/capturas/comparativos-r5`. É uma aprovação visual por capturas, sem gameplay.

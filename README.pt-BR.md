@@ -2,7 +2,7 @@
 
 A Collection reúne em uma única interface os ports de PC de WWE SmackDown vs. Raw 2008, 2009, 2010 e 2011. O aplicativo principal é `WWECollection.exe`; `Collection.exe` acompanha o pacote como backend de configuração e inicialização.
 
-**Você fornece somente a ISO de cada jogo.** Os quatro ports já vêm na pasta `ports/`, copiados sem alterações das releases Windows oficiais de cada projeto. O pacote não inclui imagens de disco, XEX/XEXP, arquivos dos jogos, DLC, saves, mods nem dados extraídos.
+**Você fornece somente a ISO de cada jogo.** Os quatro ports já vêm na pasta `ports/`, copiados das releases Windows oficiais de cada projeto. Única exceção: o 2011 vem sem os arquivos NVIDIA DLSS (veja abaixo). O pacote não inclui imagens de disco, XEX/XEXP, arquivos dos jogos, DLC, saves, mods nem dados extraídos.
 
 ## Instalação e primeira execução
 
@@ -38,7 +38,7 @@ Não há capas nem fundos de jogo no ZIP. Quando faltam capas, o launcher as sol
 | 2010 | SVR2010-NATIVE v2.2.1, de nefariousjosiah | GPL-3.0 | github.com/nefariousjosiah/WWE-SVR2010-RECOMP @ `ad9af9c30dfc560076f8d4398729337a4ac5af0c` |
 | 2011 | SvR2011-PC v2.2.6, de KaikoClanworth1 e contribuidores | MIT, com componentes LGPL-2.1 e de terceiros | github.com/KaikoClanworth1/wwe-svr2011-pc @ `bc033bc4cff8a5c7bee385f954c78a279d4d2fb6` |
 
-Cada pasta `ports/<ano>` traz as licenças e avisos da própria release e um `SOURCE.txt` com a oferta de código-fonte. O Android e os Bundled Mods do 2011 ficam de fora do pacote Windows.
+Cada pasta `ports/<ano>` traz as licenças e avisos da própria release e um `SOURCE.txt` com a oferta de código-fonte. O Android, os Bundled Mods e os arquivos NVIDIA DLSS (`nvngx_dlss.dll` e sua licença) do 2011 ficam de fora do pacote; por isso o `release_files.txt` do 2011 vem sem as linhas desses arquivos, para o launcher nativo não tentar baixá-los. Se você tem uma placa NVIDIA compatível e quer DLSS no 2011, coloque o seu próprio `nvngx_dlss.dll` em `ports/2011`: o port só oferece DLSS quando o arquivo está lá.
 
 ## Compatibilidade e validação
 

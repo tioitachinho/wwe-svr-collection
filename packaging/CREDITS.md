@@ -4,9 +4,9 @@
 
 Collection-specific integration and UI adaptation by the project creator, with the creator's objectives, evaluation, and approval. The Collection's own code is released under the MIT License, copyright (c) 2026 TioItachinho (see `LICENSE`). The project uses the MIT-licensed COGBox 0.6.9 codebase by Shagg and contributors, pinned at commit `43b3a4bb5fca92f0d7dae67d42a06bf5f821e12c`. The Collection UI code is adapted for WWE SmackDown vs. Raw 2008–2011. The adapted XDVDFS media reader is separately attributed to COGBox; see `licenses/collection-media-COGBox-MIT.txt`. The remaining COGBox-derived code notice is `licenses/COGBox-MIT.txt`. The `lang/` translations come from COGBox; `lang/pt-BR.txt` ends with Collection-specific corrections. The TOML reader/writer used by the settings pages follows `toml_kv` / `toml_set` of the SvR 2011 PC port launcher (MIT).
 
-## Game ports (bundled, unmodified)
+## Game ports (bundled)
 
-The `ports/` folder contains the official Windows releases of four independent projects, copied without changes. Each folder keeps its release's own licenses and notices and adds `SOURCE.txt` with the exact source commit.
+The `ports/` folder contains the official Windows releases of four independent projects, copied without changes, except that `ports/2011` leaves out the NVIDIA DLSS files, Android build and Bundled Mods and lists only the shipped files in its `release_files.txt`. Each folder keeps its release's own licenses and notices and adds `SOURCE.txt` with the exact source commit.
 
 - `ports/2008` — [WWE-SVR2008-RECOMP](https://github.com/nefariousjosiah/WWE-SVR2008-RECOMP) v2.2.1 by nefariousjosiah, GPL-3.0.
 - `ports/2009` — [WWE-SVR2009-RECOMP](https://github.com/nefariousjosiah/WWE-SVR2009-RECOMP) v3.0 by nefariousjosiah, GPL-3.0.

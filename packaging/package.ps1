@@ -346,6 +346,36 @@ if ($FullUi) {
                     $mit = Join-Path $root 'upstream\wwe-svr2011-pc\LICENSE'
                     if (-not (Test-Path -LiteralPath $mit -PathType Leaf)) { throw "Licenca MIT do port 2011 ausente: $mit" }
                     [IO.File]::Copy($mit, (Join-Path $target 'LICENSE-SvR2011-port.txt'))
+                    # Decisao do criador (30/11/2026): sem binarios NVIDIA DLSS no pacote. O port so oferece DLSS quando
+                    # nvngx_dlss.dll esta ao lado do exe (src/native/dlss.cpp), entao a falta do arquivo e prevista.
+                    foreach ($nv in 'nvngx_dlss.dll', 'NVIDIA DLSS licence.txt') {
+                        $nvPath = Join-Path $target $nv
+                        if (Test-Path -LiteralPath $nvPath) { Remove-Item -LiteralPath $nvPath }
+                    }
+                    if (@(Get-ChildItem -LiteralPath $target -Recurse -File | Where-Object { $_.Name -match '^(nvngx_|sl\.|nvapi)' }).Count) {
+                        throw 'Binario NVIDIA restante no port 2011.'
+                    }
+                    # release_files.txt: o launcher nativo (release_check.c) acusa e baixa sozinho todo arquivo listado que
+                    # falte. Tiram-se as linhas do que o pacote nao leva (DLSS, Bundled Mods, Android); o resto fica igual.
+                    $listPath = Join-Path $target 'release_files.txt'
+                    $listLines = [IO.File]::ReadAllText($listPath) -split "`r?`n"
+                    if ($listLines[0] -notlike 'SvR2011 release *') { throw 'release_files.txt do 2011 inesperado.' }
+                    $kept = @($listLines | Where-Object {
+                        $relPath = ($_ -split "`t")[-1]
+                        -not ($_ -match "`t" -and ($relPath -like 'Android\*' -or $relPath -like 'Bundled Mods\*' -or
+                            $relPath -in 'nvngx_dlss.dll', 'NVIDIA DLSS licence.txt'))
+                    })
+                    $removedLines = $listLines.Count - $kept.Count
+                    $newline = if ([IO.File]::ReadAllText($listPath).Contains("`r`n")) { "`r`n" } else { "`n" }
+                    [IO.File]::WriteAllText($listPath, ($kept -join $newline), [Text.UTF8Encoding]::new($false))
+                    [IO.File]::AppendAllText((Join-Path $target 'SOURCE.txt'), (@(
+                        '', 'ALTERACOES NO PACOTE DA COLLECTION (somente o 2011)',
+                        '- Nao inclui nvngx_dlss.dll nem NVIDIA DLSS licence.txt (sem binarios NVIDIA DLSS). Quem tiver',
+                        '  placa compativel pode colocar o proprio nvngx_dlss.dll nesta pasta; o port so oferece DLSS com ele.',
+                        '- Nao inclui Android/ nem Bundled Mods/.',
+                        "- release_files.txt sem as $removedLines linhas desses arquivos, para o launcher nativo nao",
+                        '  acusa-los como faltando nem tentar baixa-los. Os demais arquivos sao os da release, sem alteracao.'
+                    ) -join "`r`n") + "`r`n", [Text.UTF8Encoding]::new($false))
                 }
                 foreach ($f in Get-ChildItem -LiteralPath $target -File -Recurse) {
                     $relative = $f.FullName.Substring($target.Length + 1).Replace('\', '/')

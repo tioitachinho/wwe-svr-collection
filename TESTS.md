@@ -1,3 +1,14 @@
+## Candidato r6 (sem DLSS) — 30/11/2026
+
+**Automatizados**
+- **ZIP r6.** 387 arquivos conferidos contra o manifesto, 0 falhas. Nenhum arquivo NVIDIA (`nvngx*`, `sl.*`, `nvapi*`, `NVIDIA*`) no manifesto. Em relação ao r5: saíram só `ports/2011/nvngx_dlss.dll` e `NVIDIA DLSS licence.txt`; mudaram os textos, `ports/2011/release_files.txt` e `ports/2011/SOURCE.txt`; 2008–2010 com os mesmos hashes.
+- **Lista do 2011.** As 198 linhas do `release_files.txt` do pacote apontam para arquivos presentes. Na instalação limpa, a verificação equivalente à do `release_check.c` (existência e tamanho) deu 0 faltando ou divergentes.
+- **Instalação limpa (`teste-r6`).** `--set-media` 2008–2010: 0. `--install 2011`: 0 em 36 s, sem `nvngx_dlss.dll` nem Bundled Mods depois.
+- **Abrir e voltar** pelo botão JOGAR: 2008, 2009, 2010 e 2011 com janela em 4 s, sessão `exit_code=0` e biblioteca de volta. O log do 2011 registra "DLSS not available - nvngx_dlss.dll is not beside the game", sem erro. Sem gameplay.
+- **Atualização r5 → r6** na instalação em uso que já tinha a DLL (`teste-primeira-execucao`), com o script instalado e sem `-Installation`: código 0, 382 arquivos trocados, 6 preservados, 0 divergências contra o r6. `Collection.ini`, `WWECollection.ini`, a extração do 2011, os TOMLs, `nvngx_dlss.dll` e a licença NVIDIA continuaram intactos (o atualizador não apaga arquivos fora do manifesto). `-Rollback`: código 0, `release_files.txt` e os demais arquivos de volta ao r5 (0 divergências), DLL ainda presente. A reaplicação do r6 deu código 0.
+
+**Manual** — a interface é a mesma aprovada no r5 (mesmo `WWECollection.exe`). Nenhum teste manual novo.
+
 ## Aprovação visual do r5 — 30/11/2026, 15:51
 
 **Manual.** O usuário aprovou a interface do candidato `out/Collection-Windows-x64-v0_1_0-full-ui-r5.zip` (SHA-256 `DB59B7401DA6177DFB7FC9C20BA69B6406F4EFE2B9C33F7CE9045DBD604CA505`) a partir das capturas comparativas COGBox × Collection em `out/refine-0.1.0/capturas/comparativos-r5`. A aprovação foi feita pelas capturas, sem gameplay. A validação técnica continua a registrada na seção do r5 abaixo; o r4 está superado.
