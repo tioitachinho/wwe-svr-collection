@@ -20,6 +20,7 @@
 #include "proton.h"   // proton049
 
 #define COGBOX_VERSION "0.6.9"
+#define COLLECTION_VERSION "0.1.0"   // WWE SmackDown vs. Raw Collection (canto da biblioteca, aba SOBRE)
 #define COGBOX_NAME "WWE SmackDown vs. Raw Collection"
 
 namespace gs = cogbox::gears;

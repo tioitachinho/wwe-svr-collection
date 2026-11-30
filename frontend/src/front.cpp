@@ -455,11 +455,11 @@ static std::string last_played_text(int64_t t)
 {
     if (t <= 0) return "";
     int64_t ago = unix_now() - t;
-    if (ago < 3600) return "played just now";
-    if (ago < 86400) return "played today";
-    if (ago < 2 * 86400) return "played yesterday";
+    if (ago < 3600) return "jogado agora há pouco";
+    if (ago < 86400) return "jogado hoje";
+    if (ago < 2 * 86400) return "jogado ontem";
     char b[64];
-    snprintf(b, sizeof b, "played %d days ago", (int)(ago / 86400));
+    snprintf(b, sizeof b, "jogado há %d dias", (int)(ago / 86400));
     return b;
 }
 
@@ -850,22 +850,23 @@ void front_draw(App &a, ImVec2 size)
         switch (st.ready) {
         case R_READY:
             line = "Pronto para jogar";
-            if (st.playSeconds > 0) line += "   |   " + human_duration(st.playSeconds) + " played";
+            if (st.playSeconds > 0) line += "   |   " + human_duration(st.playSeconds) + " de jogo";
             if (st.lastPlayed > 0) line += ", " + last_played_text(st.lastPlayed);
             // Shagg 29 Oct 18:07: an untested game version or title update (or an update made for another disc) still plays,
             // with a warning - unless the player said that exact file works
             // 0.4.6: two words on the line, the advice in its tooltip
             if ((st.xexKnown && !st.xexMatch && !st.xexConfirmed) || (st.useUpdate && st.xexpKnown && !st.xexpMatch && !st.xexpConfirmed)) {
-                line += "   |   untested version";
-                lineTip = "an untested version - it may not work as it should. Please don't report problems you get with it; use the expected one first";
+                line += "   |   versão não testada";
+                lineTip = "Versão não testada: pode não funcionar como deveria.";
             }
             break;
-        case R_NO_COPY: line = gd.tagline; break;
-        case R_COPY_MISSING: line = "A mídia cadastrada não está disponível."; break;
+        case R_NO_COPY: line = g == G_GEARS1 ? "Solte a ISO do jogo aqui: a instalação é feita uma única vez."
+                                             : "Solte a ISO do jogo aqui para jogar."; break;
+        case R_COPY_MISSING: line = "Sua cópia não está onde estava. O disco está conectado?"; break;
         case R_NEED_UPDATE: line = std::string("Needs ") + gd.updateName + " - add it from your console or its package file"; break;
         // Discord 24 Nov (Norseus: Gears 2 and 3 suddenly "Not in this release" on 0.6.7): all four games ship now, so this
         // means the game's program is missing from its port folder (an antivirus quarantine or a partial unzip)
-        case R_NO_PORT: line = "Associe uma cópia do port em Configurações."; break;
+        case R_NO_PORT: line = "O port não está na pasta ports da coleção. Extraia o pacote de novo."; break;
         }
         {
             const std::string shown = tr(line);   // 0.2.0
@@ -879,7 +880,11 @@ void front_draw(App &a, ImVec2 size)
         // the controller's choice shows only while a controller is connected; A presses it
         bool sel0 = a.padConnected && a.frontSel == 0, sel1 = a.padConnected && a.frontSel == 1;
         const bool padA = nav && a.padConnected && ImGui::IsKeyPressed(ImGuiKey_GamepadFaceDown, false);
-        const float rowW = bw * 2 + gap;
+        // Collection: the first button grows to its label ("SOLTE SUA COPIA AQUI" is longer than COGBox's labels)
+        const char *dropLabel = "SOLTE SUA CÓPIA AQUI";
+        const float bw0 = st.ready != R_READY && st.ready != R_NO_PORT ?
+            std::max(bw, F_HEAD->CalcTextSizeA(FS(F_HEAD), FLT_MAX, 0, dropLabel).x + S(28)) : bw;
+        const float rowW = bw0 + bw + gap;
         ImGui::SetCursorScreenPos(ImVec2(cx - rowW * 0.5f, y));
         if (st.ready == R_READY) {
             // A presses the choice LB / RB made (a.frontSel); Enter plays
@@ -888,7 +893,7 @@ void front_draw(App &a, ImVec2 size)
                 play_start(a, g);
         } else if (st.ready != R_NO_PORT) {
             // 0.4.6 (Shagg 5 Nov): drag and drop is the only way to add a copy, update or DLC
-            th_button_red(st.ready == R_NEED_UPDATE ? "DROP THE UPDATE HERE" : "DROP YOUR COPY HERE", ImVec2(bw, bh), false, F_HEAD, sel0);
+            th_button_red(dropLabel, ImVec2(bw0, bh), false, F_HEAD, sel0);
         } else {
             th_button_red("PLAY", ImVec2(bw, bh), false, F_HEAD, sel0);
         }
@@ -1061,12 +1066,18 @@ void front_draw(App &a, ImVec2 size)
         }
     }
     {   // job 529 (Shagg 21:17): the maker's mark, bottom right, just above the hint line
-        const char *mark = "Interface COGBox · Shagg";
+        const char *mark = "Feito por TioItachinho";
         ImVec2 ms = F_BOLD->CalcTextSizeA(FS(F_BOLD), FLT_MAX, 0, mark);
         ImVec2 mp(size.x - ms.x - S(24), size.y - FS(F_SMALL) * 1.35f - ms.y - S(20));   // review 0.4.6: above the legend's button pictures
         ImDrawList *wl = ImGui::GetWindowDrawList();
         wl->AddText(F_BOLD, FS(F_BOLD), ImVec2(mp.x + S(1), mp.y + S(1)), U(col::shadow, 0.8f), mark);
         wl->AddText(F_BOLD, FS(F_BOLD), mp, U(col::dim, 0.85f), mark);
+        // 0.2.2 (Shagg): the version, just above the mark - here with the credit for the COGBox interface
+        const char *ver = "v" COLLECTION_VERSION " · interface COGBox de Shagg";
+        ImVec2 vs = F_SMALL->CalcTextSizeA(FS(F_SMALL), FLT_MAX, 0, ver);
+        ImVec2 vp(size.x - vs.x - S(24), mp.y - vs.y - S(2));
+        wl->AddText(F_SMALL, FS(F_SMALL), ImVec2(vp.x + S(1), vp.y + S(1)), U(col::shadow, 0.8f), ver);
+        wl->AddText(F_SMALL, FS(F_SMALL), vp, U(col::faint, 0.9f), ver);
 
     }
 }

@@ -134,7 +134,7 @@ int64_t unix_now() { return (int64_t)time(nullptr); }
 
 std::string human_duration(int64_t s)
 {
-    if (s < 60) return "under a minute";
+    if (s < 60) return "menos de um minuto";   // Collection: pt-BR (a interface da colecao e so em portugues)
     int64_t m = s / 60, h = m / 60;
     m %= 60;
     char b[48];

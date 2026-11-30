@@ -1633,3 +1633,16 @@ The output device you chose is not plugged in at the moment - the game uses the 
 Ask before closing COGBox = Perguntar antes de fechar o COGBox
 EXIT, Esc and Start on the library ask "Close COGBox?" first. Off: they close COGBox at once. While a game is running COGBox can't be closed from there either way. = SAIR, Esc e Start na biblioteca perguntam primeiro "Fechar o COGBox?". Desligado: fecham o COGBox na hora. Enquanto um jogo está rodando, o COGBox não pode ser fechado por ali de qualquer forma.
 The game allows two local players only. = O jogo permite apenas dois jogadores locais.
+
+# WWE SmackDown vs. Raw Collection 0.1.0 - ajustes sobre a tradução do COGBox (as linhas abaixo têm prioridade)
+Saved in COGBox's backups folder = Salvo na pasta de backups da coleção
+No pictures found. Add a game, or start one once from COGBox. = Nenhuma imagem encontrada. Adicione um jogo ou inicie-o uma vez pela coleção.
+start it once from COGBox to add its pictures. = inicie-o uma vez pela coleção para adicionar as imagens dele.
+box art = capas
+The settings couldn't be saved - is the COGBox folder read-only? = Não foi possível salvar as configurações. A pasta da coleção é somente leitura?
+Don't ask again = Não perguntar novamente
+DROP YOUR COPY HERE = SOLTE SUA CÓPIA AQUI
+Swap sticks = Trocar analógicos
+System default = Padrão do sistema
+Report a problem = Gerar relatório de problema
+Open the tickets on GitHub = Abrir pasta de relatórios

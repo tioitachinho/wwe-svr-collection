@@ -185,13 +185,12 @@ bool legal_notice_due(const App &a)
 void legal_notice_ask(App &a)
 {
     // Shagg 8 Nov: friendly and short - the player's own copy, their call and responsibility, no piracy, as is
-    ask(a, "legal", -1, "Welcome to COGBox!",
-        "COGBox is a free fan project. It works with your own copies of the games and doesn't include any game files.\n\n"
-        "How you get and use your games is up to you and your responsibility. We don't provide games and don't help with "
-        "or support pirated copies.\n\n"
-        // legal2-050 (Shagg 8 Nov): no warranty line on screen (it stays in LEGAL.md / LICENSE); the affiliation line as Shagg worded it
-        "COGBox isn't affiliated with Microsoft, Epic Games or The Coalition. \"Read more\" opens the full text (LEGAL.md).",
-        { "Accept", "Read more", "Decline" });
+    ask(a, "legal", -1, "Bem-vindo à WWE SmackDown vs. Raw Collection!",
+        "A coleção é um projeto de fãs gratuito. Ela usa as suas próprias cópias dos jogos e não inclui arquivos de jogo.\n\n"
+        "Como você obtém e usa seus jogos é decisão e responsabilidade sua. Não fornecemos jogos nem damos suporte a "
+        "cópias piratas.\n\n"
+        "A coleção não tem vínculo com a WWE, a THQ ou a Yuke's. \"Ler mais\" abre o texto completo (LEGAL.md).",
+        { "Aceitar", "Ler mais", "Recusar" });
     a.modal.check = "Don't show this again";
     a.modal.checked = a.ini.get("Notices", "LegalNever") == kLegalNoticeVersion;
 }
@@ -200,7 +199,7 @@ void ask_quit(App &a)
 {
     if (!ask_before_closing(a.ini)) { a.quit = true; return; }
     ask(a, "quit", -1, "Sair da coleção?", "Fechar o launcher da coleção?", { "Sair", "Cancelar" });
-    a.modal.check = "Don't ask again";
+    a.modal.check = "Não perguntar novamente";
     a.modal.checked = false;
 }
 static void answered(App &a)
@@ -229,9 +228,9 @@ static void answered(App &a)
             a.ini.save();
         } else if (m.answer == 1) {
             const std::string local = join(exe_dir(), "LEGAL.md");
-            shell_open(file_exists(local) ? local : std::string("https://github.com/Shagg88/COGBox"));
+            if (file_exists(local)) shell_open(local); else set_message(a, "LEGAL.md não foi encontrado na pasta da coleção.", true);
         } else {
-            ask(a, "legaldecline", -1, "See you later", "No problem - COGBox will close now. You're welcome back any time.", { "OK" });
+            ask(a, "legaldecline", -1, "Até mais", "Sem problemas: a coleção será fechada agora. Volte quando quiser.", { "OK" });
             return;
         }
     }
@@ -244,7 +243,7 @@ static void answered(App &a)
     else if (m.tag == "whatsnew") {   // to-do 13: this version's release notes (legal2-050: on GitLab)
         a.ini.set("Notices", "WhatsNewSeen", COGBOX_VERSION);
         a.ini.save();
-        if (m.answer == 0) shell_open(std::string("https://github.com/Shagg88/COGBox/releases"));
+        if (m.answer == 0) { const std::string notes = join(exe_dir(), "CHANGELOG.md"); if (file_exists(notes)) shell_open(notes); }
     }
     else if (m.tag == "langpick") {   // 0.2.0: the language prompt - Automatic, then languages()
         const auto &L = languages();
