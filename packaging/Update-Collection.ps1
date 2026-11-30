@@ -5,7 +5,7 @@ param(
     [ValidatePattern('^[a-fA-F0-9]{64}$')][string]$Sha256,
     [Parameter(Mandatory, ParameterSetName = 'Rollback')][switch]$Rollback,
     [Parameter(ParameterSetName = 'Update')][switch]$Port2011,
-    [string]$Installation = $PSScriptRoot
+    [string]$Installation
 )
 
 # Atualizador offline da WWE SmackDown vs. Raw Collection.
@@ -27,6 +27,10 @@ public static extern bool MoveFileEx(string source, string target, uint flags);
 '@
 }
 
+# Sem -Installation: a pasta do proprio script. ($PSScriptRoot como padrao do param chegava vazio ao rodar o script
+# instalado com powershell.exe -File, e a atualizacao parava antes de comecar.)
+if (-not $Installation) { $Installation = Split-Path -Parent $MyInvocation.MyCommand.Definition }
+if (-not $Installation) { $Installation = (Get-Location).Path }
 $root = (Get-Item -LiteralPath $Installation).FullName.TrimEnd('\')
 $exe = Join-Path $root 'Collection.exe'
 if (-not (Test-Path -LiteralPath $exe -PathType Leaf)) { throw 'Collection.exe ausente.' }

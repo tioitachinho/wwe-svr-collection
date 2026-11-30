@@ -1,6 +1,8 @@
 # Changelog
 
-## 0.1.0 Early Access, full-ui-r4 candidate — 2026-11-30
+## 0.1.0 Early Access, full-ui-r5 candidate — 2026-11-30
+
+- `Update-Collection.ps1` and `Update-Ports.ps1` now run from the installation folder without `-Installation` (the default folder came empty under Windows PowerShell 5.1 and the update stopped before starting); the READMEs show the full command.
 
 - Every visible label is now Brazilian Portuguese in the code itself, so the interface stays in Portuguese even without `lang/`.
 - Profiles and saves, Content and About pages redone in COGBox's About style: status lamps, rows of small buttons, check boxes (fullscreen, ask before closing), folders, problems and licenses sections.

@@ -25,7 +25,7 @@ Não há capas nem fundos de jogo no ZIP. Quando faltam capas, o launcher as sol
 
 ## Atualizações
 
-- `Update-Collection.ps1 -Package <zip> -Sha256 <hash>` atualiza a Collection e os programas dos ports listados no manifesto do novo pacote. Ele preserva a ISO, a extração do 2011, saves, DLC, mods, músicas, a configuração de cada port (`svr<ano>.toml`), `covers/`, `Collection.ini` e `WWECollection.ini`. Guarda uma cópia do que substituir em `update-backups/`; `Update-Collection.ps1 -Rollback` desfaz a última atualização.
+- Na pasta da coleção, `powershell -NoProfile -ExecutionPolicy Bypass -File .\Update-Collection.ps1 -Package <zip> -Sha256 <hash>` atualiza a Collection e os programas dos ports listados no manifesto do novo pacote. Ele preserva a ISO, a extração do 2011, saves, DLC, mods, músicas, a configuração de cada port (`svr<ano>.toml`), `covers/`, `Collection.ini` e `WWECollection.ini`. Guarda uma cópia do que substituir em `update-backups/`; o mesmo comando com `-Rollback` no lugar de `-Package` e `-Sha256` desfaz a última atualização.
 - `Update-Ports.ps1` continua disponível para atualizações de ports por plano JSON.
 - Feche a Collection e os jogos antes de atualizar.
 

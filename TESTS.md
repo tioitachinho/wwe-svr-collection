@@ -1,3 +1,15 @@
+## Refino 0.1.0 — candidato full-ui-r5 — 30/11/2026
+
+**Automatizados**
+- **Build** do frontend: 0 erros, 1 aviso conhecido (miniz).
+- **Sem `lang/`.** Cópia da prévia sem a pasta `lang`: biblioteca, 8 páginas do 2008, 4 do 2011, edição de nome, avatar, perfis e janela de saída capturados; nenhum texto em inglês visível.
+- **ZIP r5**: 389 arquivos conferidos contra o manifesto, 0 falhas; manifesto interno igual ao externo; nada proibido nem caminho pessoal.
+- **Defeito do atualizador reproduzido.** Script instalado do r3, rodado sem `-Installation`: parou com "LiteralPath vazio", sem alterar nada. Script de teste mínimo confirma que `$PSScriptRoot` como padrão de parâmetro com `[CmdletBinding()]` chega vazio no PS 5.1.
+- **Atualização real r3 → r5** na cópia em uso (`teste-primeira-execucao`, ISOs cadastradas, 2011 extraído, sessões): com `-Installation` (script do r3), código 0; rollback com o script novo, sem `-Installation`, código 0; nova atualização com o script do r3; reaplicação do r5 com o script novo, sem `-Installation`, código 0. Ao final, 0 divergências contra o manifesto r5, 6 arquivos de configuração e cache preservados, `Collection.ini`, TOMLs e os 580 arquivos da extração do 2011 intactos.
+- **Abrir e voltar** pelo botão JOGAR na instalação atualizada: 2008, 2009, 2010 e 2011 com janela em 3–4 s, sessão `exit_code=0` e biblioteca de volta.
+
+**Manual** — nenhum. Aguardando a aprovação visual do usuário.
+
 ## Refino 0.1.0 — candidato full-ui-r3 — 30/11/2026
 
 Scripts em `out/refine-0.1.0/` (fora do git). Ports e ISOs originais só lidos; todo teste que grava ficou em cópias dentro de `out/refine-0.1.0/`.

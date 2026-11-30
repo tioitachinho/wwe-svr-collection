@@ -370,6 +370,10 @@ O build final em `cmake-build-path-neutral` compila o SDL3 a partir de uma cópi
 
 Artefato gerado e validado: `out/Collection-Windows-x64-v0_1_0-full-ui.zip`. O manifesto interno está no ZIP como `SHA256SUMS.csv`; sua cópia externa é `out/Collection-Windows-x64-v0_1_0-full-ui.manifest.csv`. Ambos listam os 25 arquivos de payload, sem auto-hash do manifesto.
 
+## Pacote r5 — 30/11/2026
+
+Mesmo procedimento do r3 abaixo, com o staging `out/refine-0.1.0/release-staging-r4` (`WWECollection.exe` `83C4218C05C86D8AA2519A087E8C1C7435F07FADB282CBC9CAB3FA7DA08B4219`), `-FrontendSha256 83C4218C05C86D8AA2519A087E8C1C7435F07FADB282CBC9CAB3FA7DA08B4219` e `-Name Collection-Windows-x64-v0_1_0-full-ui-r5`. Saída: 259.034.943 bytes, SHA-256 `DB59B7401DA6177DFB7FC9C20BA69B6406F4EFE2B9C33F7CE9045DBD604CA505`. Para atualizar uma instalação r2/r3, cujo script antigo não acha a própria pasta, passe `-Installation <pasta da coleção>`.
+
 ## Pacote r3 com ports (`-FullUi -WithPorts`) — 30/11/2026
 
 Frontend: configure e compile a partir de `frontend/` numa árvore em `out/` (a do refino é `out/refine-0.1.0/build`):

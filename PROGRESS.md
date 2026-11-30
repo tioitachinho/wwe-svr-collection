@@ -1,3 +1,7 @@
+## Refino 0.1.0 — candidato full-ui-r5 — 30/11/2026
+
+O r3 não foi aprovado. A segunda rodada deixou todos os textos em pt-BR no próprio código, refez Perfis e saves, Conteúdo e Sobre no estilo do COGBox e corrigiu o atualizador, que não achava a própria pasta quando rodado sem `-Installation`. Novo candidato `out/Collection-Windows-x64-v0_1_0-full-ui-r5.zip` (SHA-256 `DB59B7401DA6177DFB7FC9C20BA69B6406F4EFE2B9C33F7CE9045DBD604CA505`), testado com atualização real a partir do r3 e abertura dos quatro jogos. Aguardando aprovação visual.
+
 ## Refino 0.1.0 — candidato full-ui-r3 — 30/11/2026
 
 Plano completo aprovado pelo usuário e executado até o ponto de parada. Os ports oficiais agora vêm no pacote (`ports/2008..2011`, 744.662.916 bytes descompactados no total do pacote, 259.030.408 compactados), com avisos e oferta de fonte. O launcher acha os ports embutidos e pede só a ISO. As páginas de configuração seguem o COGBox e expõem só opções reais dos ports. A interface está em pt-BR com `lang/` no pacote. O atualizador cobre `ports/` preservando dados. Builds, testes e capturas ficaram em `out/refine-0.1.0/`. ZIP `out/Collection-Windows-x64-v0_1_0-full-ui-r3.zip` (SHA-256 `9B36CEB8B9936B2AB0D90C7E637D9E0487A056B0717B4E0D1D1BC85A4A637073`). Aguardando aprovação visual. Detalhes em HANDOFF.md, BUILD.md e TESTS.md.

@@ -25,7 +25,7 @@ No game covers or backgrounds are in the ZIP. When covers are missing, the launc
 
 ## Updates
 
-- `Update-Collection.ps1 -Package <zip> -Sha256 <hash>` updates the Collection and the port programs listed in the new package's manifest. It keeps the ISO, the 2011 extraction, saves, DLC, mods, music, each port's settings (`svr<year>.toml`), `covers/`, `Collection.ini` and `WWECollection.ini`. It keeps a copy of everything it replaces in `update-backups/`; `Update-Collection.ps1 -Rollback` undoes the last update.
+- In the Collection folder, `powershell -NoProfile -ExecutionPolicy Bypass -File .\Update-Collection.ps1 -Package <zip> -Sha256 <hash>` updates the Collection and the port programs listed in the new package's manifest. It keeps the ISO, the 2011 extraction, saves, DLC, mods, music, each port's settings (`svr<year>.toml`), `covers/`, `Collection.ini` and `WWECollection.ini`. It keeps a copy of everything it replaces in `update-backups/`; the same command with `-Rollback` instead of `-Package` and `-Sha256` undoes the last update.
 - `Update-Ports.ps1` remains available for port updates from a JSON plan.
 - Close the Collection and the games before updating.
 

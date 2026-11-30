@@ -1,3 +1,12 @@
+# HANDOFF — refino 0.1.0, candidato full-ui-r5 (30/11/2026)
+
+- **r3 não aprovado pelo usuário** ("alguns botões em inglês, interface não extremamente fiel ao COGBox"). Segunda rodada feita; o candidato agora é `out/Collection-Windows-x64-v0_1_0-full-ui-r5.zip`, 259.034.943 bytes, SHA-256 `DB59B7401DA6177DFB7FC9C20BA69B6406F4EFE2B9C33F7CE9045DBD604CA505`, 390 entradas. `WWECollection.exe` `83C4218C…4219`; `Collection.exe` e ports iguais ao r3. Parado de novo para aprovação visual.
+- **Mudanças desde o r3.** Todos os rótulos, dicas e avisos alcançáveis ficaram em pt-BR no próprio código, sem depender de `lang/`. Perfis e saves, Conteúdo e Sobre refeitos no estilo da aba Sobre do COGBox (lâmpadas, botões pequenos em linha, caixas de seleção, Pastas/Problemas/Configurações/Licenças). A tela cheia do launcher saiu de Exibição e foi para Sobre, como no COGBox. CHANGELOG com o resumo dos testes.
+- **Defeito corrigido.** `Update-Collection.ps1` e `Update-Ports.ps1` rodados da pasta da instalação sem `-Installation` paravam antes de começar: com `[CmdletBinding()]`, o padrão `$PSScriptRoot` chega vazio no Windows PowerShell 5.1 (reproduzido). Agora usam a pasta do próprio script. Instalações r2/r3 têm o script antigo: atualize passando `-Installation <pasta>`. Os READMEs mostram o comando completo com `-ExecutionPolicy Bypass`.
+- **r4** (`3885BABE…2669`) foi gerado antes de achar o defeito e ficou superado; não publicar. O r3 também fica só como histórico.
+- **Capturas.** `out/refine-0.1.0/capturas/comparativos-r5/` (12 comparativos) e telas sem `lang/` (`semlang-*`).
+- **Pendências para decidir:** as mesmas do r3, exceto a 2 (CHANGELOG), já resolvida.
+
 # HANDOFF — refino 0.1.0, candidato full-ui-r3 (30/11/2026)
 
 - **Parado para aprovação visual.** Candidato `out/Collection-Windows-x64-v0_1_0-full-ui-r3.zip`, 259.030.408 bytes, SHA-256 `9B36CEB8B9936B2AB0D90C7E637D9E0487A056B0717B4E0D1D1BC85A4A637073`, 390 entradas (389 arquivos no manifesto + `SHA256SUMS.csv`), manifesto externo `out/Collection-Windows-x64-v0_1_0-full-ui-r3.manifest.csv`. `WWECollection.exe` novo (`01282274…0B1E`); `Collection.exe` é o mesmo do r2 (`250F2AEB…864F`).

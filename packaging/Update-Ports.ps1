@@ -3,7 +3,7 @@ param(
     [Parameter(Mandatory, ParameterSetName='Apply')][string]$Plan,
     [Parameter(Mandatory, ParameterSetName='Recover')][switch]$Recover,
     [Parameter(Mandatory, ParameterSetName='Rollback')][switch]$Rollback,
-    [string]$Installation = $PSScriptRoot
+    [string]$Installation
 )
 
 $ErrorActionPreference = 'Stop'
@@ -16,6 +16,8 @@ public static extern bool MoveFileEx(string source, string target, uint flags);
 '@
 }
 
+# Sem -Installation: a pasta do proprio script ($PSScriptRoot como padrao do param chega vazio com CmdletBinding no PS 5.1).
+if (-not $Installation) { $Installation = Split-Path -Parent $MyInvocation.MyCommand.Definition }
 $root = (Get-Item -LiteralPath $Installation).FullName
 $ports = Join-Path $root 'ports'
 $state = Join-Path $root '.port-update'
