@@ -370,6 +370,29 @@ O build final em `cmake-build-path-neutral` compila o SDL3 a partir de uma cópi
 
 Artefato gerado e validado: `out/Collection-Windows-x64-v0_1_0-full-ui.zip`. O manifesto interno está no ZIP como `SHA256SUMS.csv`; sua cópia externa é `out/Collection-Windows-x64-v0_1_0-full-ui.manifest.csv`. Ambos listam os 25 arquivos de payload, sem auto-hash do manifesto.
 
+## Pacote r3 com ports (`-FullUi -WithPorts`) — 30/11/2026
+
+Frontend: configure e compile a partir de `frontend/` numa árvore em `out/` (a do refino é `out/refine-0.1.0/build`):
+
+```powershell
+cmake -S .\frontend -B .\out\refine-0.1.0\build -G "Visual Studio 18 2026" -A x64 -DSDL3_SOURCE=<raiz do projeto>\out\publication-full-ui-0.1.0\build-inputs\sdl3-path-neutral -DCOLLECTION_MEDIA_SOURCE=<raiz do projeto>\media -DCOGBOX_UPSTREAM_ROOT=<raiz do projeto>\out\stage2-cogbox
+cmake --build .\out\refine-0.1.0\build --config Release --target WWECollection
+```
+
+O staging `out/refine-0.1.0/release-staging` tem o `WWECollection.exe` novo (`01282274D09AC1D31782C2A4B666D575A07C5C57B80976845284A64A10BB0B1E`), o `Collection.exe` do r2, os três CRT DLLs e `licenses/`. O pacote:
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\packaging\package.ps1 -FullUi -WithPorts `
+    -ReleaseStaging .\out\refine-0.1.0\release-staging -FrontendSha256 01282274D09AC1D31782C2A4B666D575A07C5C57B80976845284A64A10BB0B1E `
+    -Name Collection-Windows-x64-v0_1_0-full-ui-r3 `
+    -Port2008 '<pasta dos ports>\SVR2008-NATIVE.zip' -Port2009 '<pasta dos ports>\SVR2009-NATIVE.zip' `
+    -Port2010 '<pasta dos ports>\SVR2010-NATIVE.zip' -Port2011 '<pasta dos ports>\SvR2011-PC-v2.2.6.zip'
+```
+
+`-WithPorts` exige os quatro ZIPs oficiais e recusa um ZIP cujo SHA-256 difira da release fixada. `Copy-Port` deixa Android e Bundled Mods de fora e recusa mídia e dados pessoais. Cada `ports/<ano>` recebe `SOURCE.txt` (release, ZIP SHA-256, licença, repositório e commit); o 2011 recebe `LICENSE-SvR2011-port.txt` do clone em `upstream/`. `lang/` vem de `frontend/lang` (ou `-LangSource`). Saída: `out/Collection-Windows-x64-v0_1_0-full-ui-r3.zip`, 259.030.408 bytes, SHA-256 `9B36CEB8B9936B2AB0D90C7E637D9E0487A056B0717B4E0D1D1BC85A4A637073`, mais o manifesto externo idêntico ao interno.
+
+Atualizar uma instalação existente (coleção fechada): `.\Update-Collection.ps1 -Package <zip r3> -Sha256 9B36CEB8B9936B2AB0D90C7E637D9E0487A056B0717B4E0D1D1BC85A4A637073`; desfazer: `.\Update-Collection.ps1 -Rollback`.
+
 ## Pacote completo r2 (`-FullUi`) — 30/11/2026
 
 O modo `-FullUi` do `packaging/package.ps1` monta o pacote completo sem compilar nada. Ele usa os binários validados em `out/publication-full-ui-0.1.0/release-staging`: `WWECollection.exe`, `Collection.exe`, os três CRT DLLs e `licenses/`. Os textos vêm da raiz (`LICENSE`, `LEGAL.md`, `CHANGELOG.md`, `THIRD_PARTY_NOTICES.md`, `README.pt-BR.md`, `README.en.md`) e de `packaging/` (`CREDITS.md`, `Update-Ports.ps1`, `Update-Collection.ps1`). O script recusa se o SHA-256 de `WWECollection.exe` não for `1965DFCD…8B73` ou o de `Collection.exe` não for `250F2AEB…864F`, e recusa sobrescrever um ZIP ou manifesto existente.

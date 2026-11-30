@@ -1,3 +1,19 @@
+## Refino 0.1.0 — candidato full-ui-r3 — 30/11/2026
+
+Scripts em `out/refine-0.1.0/` (fora do git). Ports e ISOs originais só lidos; todo teste que grava ficou em cópias dentro de `out/refine-0.1.0/`.
+
+**Automatizados**
+- **Build.** Frontend `WWECollection.exe` em `out/refine-0.1.0/build` (Visual Studio 18 2026, SDL3 3.5.0 path-neutral): 0 erros, 1 aviso conhecido (C4005 em miniz). Sem a string do usuário no binário. Backend `Collection.exe` reaproveitado do r2 (`250F2AEB…864F`), sem mudança de fonte.
+- **ZIP (`test-zip.ps1`).** 389 arquivos recalculados dentro do ZIP contra o manifesto: 0 divergências; manifesto interno idêntico ao externo; nenhum ISO/XEX/XEXP/STFS/BIK/SAV, Android, Bundled Mods, userdata, Saves, logs, cache ou assets; nenhum caminho pessoal nos textos. Ports: 2008 48 arquivos, 2009 51, 2010 50, 2011 203.
+- **Primeira execução (`test-primeira-execucao.ps1`).** ZIP extraído em pasta limpa, sem INI. `--check` 2008–2011 sem mídia: 3 (port achado, mídia ausente); `Collection.ini` sem `PortFolder`. Capturas mostram SOLTE SUA CÓPIA AQUI nos quatro anos e "incluída na coleção" em Conteúdo. `--set-media` com as três ISOs: 0; `--check`: 0. Tamanho e data das ISOs inalterados.
+- **Extração do 2011.** `Collection.exe --install 2011 <ISO>` na mesma cópia: código 0 em 29 s, `default.xex` em `ports/2011`, cerca de 5,6 GB gravados na cópia; ISO inalterada.
+- **Abrir e voltar (`test-jogos.ps1`).** Clique no botão JOGAR da biblioteca (modo de captura) para 2008, 2009, 2010 e 2011: janela do port em 2–3 s, 20 s aberta, fechamento pela janela, sessão com `exit_code=0`, biblioteca redesenhada e captura `retorno-<ano>.png` gravada só depois do retorno, frontend saindo com 0. Sem entrada no jogo nem progresso. Sessões em `teste-primeira-execucao/logs/<ano>/`.
+- **Gravação do TOML pela interface.** Clique em Taxa de quadros → 30 fps → SALVAR: `svr2008.toml` manteve a linha existente e recebeu `svr_60fps = false`.
+- **Atualizador (`test-atualizador.ps1`).** Instalação de partida: full-ui anterior (`D95920D8…4EE5`; o ZIP r2 não está em `out/`), com INIs, capa, `svr2008.toml`, `pipelines.bin` do 2010, save do 2009, extração e save sintéticos do 2011. SHA-256 errado recusado sem alteração. Atualização para r3: 388 arquivos trocados, 2 preservados (TOML e cache existentes), 389 arquivos do r3 conferidos, `SHA256SUMS.csv` instalado igual ao do r3, dados sintéticos intactos, TOML padrão do 2009 criado, sem temporários. `-Rollback`: 25 arquivos anteriores restaurados, nenhum arquivo do r3 restante, dados intactos, manifesto anterior de volta. Pacote forjado com `ports/2011/Saves/SaveData.dat`: recusado ("Caminho reservado a dados do port"), instalação inalterada.
+- **Capturas (B3).** COGBox 0.6.9 (biblioteca e 9 páginas) e Collection (biblioteca 4 anos, 8 páginas 2008, 4 páginas 2011, primeira execução) a 1280×800; 12 comparativos em `out/refine-0.1.0/capturas/comparativos/`.
+
+**Manual** — nenhum nesta rodada. A aprovação visual do candidato fica com o usuário. Gameplay, saves, DLC, mods e ferramentas nativas do 2011 não foram exercitados.
+
 ## Pacote completo r2 e atualizador — 30/11/2026
 
 Integração do empacotador e do atualizador. Nenhum jogo foi aberto e nada foi recompilado.

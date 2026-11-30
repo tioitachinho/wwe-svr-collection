@@ -1,4 +1,9 @@
+## Refino 0.1.0 — candidato full-ui-r3 — 30/11/2026
+
+Plano completo aprovado pelo usuário e executado até o ponto de parada. Os ports oficiais agora vêm no pacote (`ports/2008..2011`, 744.662.916 bytes descompactados no total do pacote, 259.030.408 compactados), com avisos e oferta de fonte. O launcher acha os ports embutidos e pede só a ISO. As páginas de configuração seguem o COGBox e expõem só opções reais dos ports. A interface está em pt-BR com `lang/` no pacote. O atualizador cobre `ports/` preservando dados. Builds, testes e capturas ficaram em `out/refine-0.1.0/`. ZIP `out/Collection-Windows-x64-v0_1_0-full-ui-r3.zip` (SHA-256 `9B36CEB8B9936B2AB0D90C7E637D9E0487A056B0717B4E0D1D1BC85A4A637073`). Aguardando aprovação visual. Detalhes em HANDOFF.md, BUILD.md e TESTS.md.
+
 ## Pacote completo r2 e repositório local — 30/11/2026
+
 
 `packaging/package.ps1` ganhou o modo `-FullUi`, e `packaging/Update-Collection.ps1` foi reescrito para o pacote completo, com backup e rollback de todos os arquivos do manifesto. O novo ZIP é `out/Collection-Windows-x64-v0_1_0-full-ui-r2.zip` (SHA-256 `45AE04C3960A34CD50476013C0A10F88C34F25A53A0AF133BA596CE90F7C81CC`). Ele inclui o atualizador e os textos atualizados. Os binários são os mesmos já validados. O ZIP full-ui anterior e os ZIPs da edição reduzida ficaram intactos. Os testes estão em TESTS.md. Foi criado um repositório git local na raiz (branch `main`), com o fonte do frontend em `frontend/`. Nada foi publicado.
 
