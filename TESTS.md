@@ -545,3 +545,18 @@ O ZIP atualizado para incluir os limites de validação bilíngues foi revalidad
 - **Capas.** Pasta sem `covers` (`out/next-0.2/art-test`): a abertura baixou as 8 imagens (x360db e LaunchBox). Artes somente leitura não são sobrescritas.
 - **Procurar agora.** Clique roteirizado na aba Jogabilidade do 2008: a consulta ao GitHub respondeu e mostrou a versão 3.0 disponível.
 - **Não validado em jogo.** Nenhuma partida foi aberta com as opções novas.
+
+## ETAPA 4.2 — paridade funcional por título (30/11/2026)
+
+| Recurso (COGBox) | 2008 | 2009 | 2010 | 2011 | Prova / limite |
+| --- | --- | --- | --- | --- | --- |
+| Configurações na tela do launcher | Sim (F1 do port + linhas 3.0) | Sim (F1 + linhas 4.0) | Sim (F1 + linhas 3.0) | Sim (42 opções: launcher nativo e páginas GRAPHICS/ADV. GRAPHICS/CPU) | `wwe_settings_test`: 27/27; capturas `out/next-0.2/capturas/20xx-*.png`. Ficam no 2011: PRESET, reversão da CPU, estilo VS, toque, canto da sobreposição, DLSS. |
+| Teclas do teclado | Sim (24 `keybind_*`) | Sim | Sim | Mapas por jogador importados (existente) | Teste unitário; nomes em pt-BR. |
+| Menu em jogo (F1) | Sim (overlay) | Sim | Sim | Sim (menu Online do port no F3) | Teste real com jogo aberto, 30/11: abrir, voltar, REINICIAR. Back+Start do controle ainda abre o menu do port (não configurável). |
+| Atualização do port | Sim (ZIP oficial + `Update-Ports.ps1`) | Sim | Sim | Sim (atualizador do próprio port) | 2008 2.2.1 → 3.0 pela interface em cópia; 2011 sem caso real (já na mais recente). |
+| Capas e fundos | Sim | Sim | Sim | Sim | x360db + LaunchBox; 8 imagens baixadas em pasta vazia. |
+| Música da biblioteca | Sim (`musicas8`) | Sim | Sim | Sim | WAV sintético decodificado (dump 3 s a 44,1 kHz). Fonte: arquivos do jogador (os WWE não têm as ondas UE3 do COGBox). |
+| Áudio (dispositivo, volumes) | Não | Não | Não | Saída XAudio2/SDL e mudo | Os ports não expõem dispositivo nem volume por chave; exigiria mudar o runtime. |
+| Conquistas e social | Não | Não | Não | Online nativo preservado | Sem contrato WWE equivalente aos serviços dos Gears. |
+| DLC, mods, TU | Encaminhamento existente (aba Conteúdo) | Importador STFS e mods do port | Importador STFS | Gerenciador nativo | Regras de conflito dos Gears não se aplicam. |
+| Report a problem (2011, F12) | — | — | — | Pendente | Desativação decidida pelo usuário, adiada (aguarda instrução). |

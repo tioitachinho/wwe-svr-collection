@@ -2330,7 +2330,7 @@ static void wwe_keys_section(App &a, int g, bool enabled)
 // atualizador da colecao, que confere os arquivos dos ports por hash; o atualizador do proprio port trocaria esses
 // arquivos por fora dele.
 struct PortRelease { const char *api, *asset, *defaultVersion; };
-static const PortRelease kPortRelease[G_COUNT] = {   // (as versoes padrao: as que o pacote traz, kPortCredit)
+static const PortRelease kPortRelease[G_COUNT] = {   // (as versoes padrao: as que o pacote traz)
     { "/repos/nefariousjosiah/WWE-SVR2008-RECOMP/releases/latest", "SVR2008-NATIVE.zip", "2.2.1" },
     { "/repos/nefariousjosiah/WWE-SVR2009-RECOMP/releases/latest", "SVR2009-NATIVE.zip", "3.0" },
     { "/repos/nefariousjosiah/WWE-SVR2010-RECOMP/releases/latest", "SVR2010-NATIVE.zip", "2.2.1" },
@@ -2573,12 +2573,14 @@ static void open_text_file(App &a, const std::string &path, const char *missing)
     if (file_exists(path)) shell_open(path); else set_message(a, missing, true);
 }
 
-static const char *const kPortCredit[G_COUNT] = {
-    "SVR2008-NATIVE v2.2.1 · nefariousjosiah · GPL-3.0",
-    "SVR2009-NATIVE v3.0 · nefariousjosiah · GPL-3.0",
-    "SVR2010-NATIVE v2.2.1 · nefariousjosiah · GPL-3.0",
-    "SvR2011-PC v2.2.6 · KaikoClanworth1 · MIT (componentes LGPL)",
-};
+// O port, a versao instalada (port_installed: a do pacote ou a do botao Atualizar port), autor e licenca.
+static std::string port_credit(App &a, int g)
+{
+    static const char *const kName[G_COUNT] = { "SVR2008-NATIVE", "SVR2009-NATIVE", "SVR2010-NATIVE", "SvR2011-PC" };
+    static const char *const kBy[G_COUNT] = { "nefariousjosiah · GPL-3.0", "nefariousjosiah · GPL-3.0", "nefariousjosiah · GPL-3.0",
+                                              "KaikoClanworth1 · MIT (componentes LGPL)" };
+    return std::string(kName[g]) + " v" + port_installed(a, g) + " · " + kBy[g];
+}
 
 void page_draw(App &a, ImVec2 size)
 {
@@ -2858,7 +2860,7 @@ void page_draw(App &a, ImVec2 size)
             if (column <= 0) {
                 ui_section("WWE SMACKDOWN VS. RAW COLLECTION");
                 lamp_line(1, "WWE SmackDown vs. Raw Collection " COLLECTION_VERSION " Early Access");
-                lamp_line(1, std::string("Port: ") + kPortCredit[g]);
+                lamp_line(1, "Port: " + port_credit(a, g));
                 ui_note("Feita por TioItachinho, licença MIT. Interface baseada no COGBox, de Shagg (MIT).");
                 ui_note("Não inclui jogos: use a sua própria cópia. Projeto de fãs, sem vínculo com a WWE, THQ ou Yuke's.");
                 ui_section("ATUALIZAÇÃO DOS PORTS");
