@@ -23,6 +23,10 @@ struct Option {
     std::string def;                    // valor quando a chave nao existe no arquivo (padrao do port)
     std::string tip;                    // dica (hover)
     int checkOn = -1;                   // >= 0: desenhada como caixa de selecao (o COGBox usa caixas para liga/desliga)
+    std::string en;                     // nome original (ingles) no menu do port, mostrado na dica
+    // Opcoes que o port grava em mais de uma chave (o 2011 grava, por exemplo, a resolucao de renderizacao em tres):
+    // as chaves seguintes; cada item de values traz entao os valores de key e de extra separados por '|'.
+    std::vector<std::string> extra;
 };
 
 struct Group { std::string heading; int column; };
@@ -42,6 +46,7 @@ bool any_dirty();
 bool save(int year, std::string &error, std::string &backendOut);
 void discard(int year);
 std::string summary(int year);                     // a linha da barra inferior, como summary() do COGBox
+std::string tip(const Option &o);                  // a dica com o nome original em ingles
 
 // TOML (subset dos ports): pares "chave = valor" no topo do arquivo, antes da primeira secao.
 bool toml_read(const std::string &path, std::map<std::string, std::string> &out);

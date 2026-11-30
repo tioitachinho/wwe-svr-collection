@@ -2165,7 +2165,7 @@ static void wwe_option_row(App &a, int g, const wwe::Option &o, bool enabled)
 {
     const int year = wwe_year(g);
     ImGui::PushID(o.key.c_str());
-    row_label(o.label.c_str(), o.tip, enabled);
+    row_label(o.label.c_str(), wwe::tip(o), enabled);
     if (!enabled) ImGui::BeginDisabled();
     const int idx = wwe::index(year, o);
     if (o.checkOn >= 0 && o.values.size() == 2) {
@@ -2181,7 +2181,7 @@ static void wwe_option_row(App &a, int g, const wwe::Option &o, bool enabled)
             ImGui::EndCombo();
         }
     }
-    ui_tip(o.tip);
+    ui_tip(wwe::tip(o));
     if (!enabled) ImGui::EndDisabled();
     ImGui::PopID();
     (void)a;
@@ -2349,7 +2349,7 @@ void page_draw(App &a, ImVec2 size)
             if (side == 0) return;
             if (a.tab == 1 && g == G_GEARS1) {
                 ui_section("LAUNCHER NATIVO");
-                ui_note("Resolução, upscaling e demais opções de vídeo do SvR 2011 ficam no launcher do port.");
+                ui_note("O DLSS e o pacote de texturas do SvR 2011 ficam no launcher do port.");
                 if (th_button("ABRIR LAUNCHER NATIVO", buttonSize, idle && !a.st[g].portExeDisc.empty(), F_HEAD, false))
                     collection_open_native_2011(a);
             }
@@ -2364,7 +2364,7 @@ void page_draw(App &a, ImVec2 size)
             }
             if (a.tab == 3 && g == G_GEARS1) {
                 ui_section("LAUNCHER NATIVO");
-                ui_note("Regras de partida, desbloqueios e opções online do SvR 2011 ficam no launcher do port.");
+                ui_note("Mods, músicas, elenco e opções online do SvR 2011 ficam no launcher do port.");
                 if (th_button("ABRIR LAUNCHER NATIVO", buttonSize, idle && !a.st[g].portExeDisc.empty(), F_HEAD, false))
                     collection_open_native_2011(a);
             }

@@ -2,6 +2,11 @@
 #include "wwe_settings.h"
 #include "util.h"
 #include <algorithm>
+#include <cmath>
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <windows.h>
 #include <sys/stat.h>
 
 namespace wwe {
@@ -77,7 +82,7 @@ std::vector<Option> legacy(int year)
 {
     std::vector<Option> v;
     // EXIBICAO
-    v.push_back(row("fullscreen", "Modo de exibição", 0, 0, { "Tela cheia", "Janela" }, { "true", "false" }, "true",
+    v.push_back(row("fullscreen", "Exibição", 0, 0, { "Tela cheia", "Janela" }, { "true", "false" }, "true",
                     "Alterna entre tela cheia e janela."));
     v.push_back(row("bd_aspect_ratio", "Formato da tela", 0, 0,
                     { "16:9 (original)", "16:10 (experimental)", "21:9 (experimental)", "32:9 (experimental)", "Esticar para preencher" },
@@ -91,7 +96,7 @@ std::vector<Option> legacy(int year)
     v.push_back(row("@backend", "API gráfica", 1, 0, { "Automática (recomendada)", "Direct3D 12", "Vulkan" },
                     { "default", "d3d12", "vulkan" }, "default",
                     "Automática usa Direct3D 12 no Windows. Se a imagem ficar errada ou lenta, experimente a outra."));
-    v.push_back(row("svr_render_scale", "Resolução interna", 1, 0,
+    v.push_back(row("svr_render_scale", "Resolução", 1, 0,
                     { "Automática (recomendada)", "480p (PCs modestos)", "720p (original)", "1080p", "1440p", "4K", "8K" },
                     { "0", "480", "1", "1080", "2", "3", "6" }, "0",
                     "O jogo renderiza nesta resolução e escala para a tela. Vale na próxima vez que o jogo abrir."));
@@ -103,42 +108,159 @@ std::vector<Option> legacy(int year)
     v.push_back(row("svr_controllers_shared", "Controles", 2, 0, { "Jogadores separados", "Todos no jogador 1" },
                     { "false", "true" }, year == 2009 ? "true" : "false",
                     "Jogadores separados: cada controle é um jogador. Todos no jogador 1: qualquer controle comanda o jogador 1."));
-    v.push_back(row("mnk_mode", "Teclado como controle", 2, 1, { "Ligado", "Desligado" }, { "true", "false" }, "true",
+    v.push_back(row("mnk_mode", "Controles pelo teclado", 2, 1, { "Ligado", "Desligado" }, { "true", "false" }, "true",
                     "O teclado funciona como um controle (redefina as teclas com F4 no jogo). Ainda não testado pelo port.", 0));
     // JOGABILIDADE
     if (year == 2008)
-        v.push_back(row("user_language", "Idioma do jogo", 3, 0, { "English", "Español", "Deutsch", "Italiano" },
+        v.push_back(row("user_language", "Idioma", 3, 0, { "English", "Español", "Deutsch", "Italiano" },
                         { "1", "5", "3", "6" }, "1", "O idioma dos textos e menus (a narração continua em inglês). Muda quando o jogo reinicia."));
     else
-        v.push_back(row("user_language", "Idioma do jogo", 3, 0, { "English", "Español", "Français", "Deutsch", "Italiano" },
+        v.push_back(row("user_language", "Idioma", 3, 0, { "English", "Español", "Français", "Deutsch", "Italiano" },
                         { "1", "5", "4", "3", "6" }, "1", "O idioma dos textos e menus (a narração continua em inglês). Muda quando o jogo reinicia."));
     v.push_back(row("svr_unlock_all", "Desbloquear tudo", 3, 0, { "Desligado", "Ligado" }, { "false", "true" }, "false",
                     "Libera lutadores, arenas e itens. Recompensas ganhas enquanto estiver ligado não são salvas.", 1));
     v.push_back(row("svr_high_priority", "Prioridade da CPU", 3, 1, { "Normal", "Alta (PCs ocupados ou modestos)" },
                     { "false", "true" }, "false", "Alta dá preferência ao jogo quando outros programas disputam o processador."));
-    v.push_back(row("svr_check_updates", "Procurar atualizações do port", 3, 1, { "Ao abrir o jogo", "Desligado" },
+    v.push_back(row("svr_check_updates", "Procurar atualizações", 3, 1, { "Ao abrir o jogo", "Desligado" },
                     { "true", "false" }, "true", "Ao abrir, o port consulta se há uma versão nova. Nada é baixado sem confirmação."));
     // AUDIO
-    v.push_back(row("audio_mute", "Som do jogo", 4, 0, { "Ligado", "Mudo" }, { "false", "true" }, "false",
+    v.push_back(row("audio_mute", "Som", 4, 0, { "Ligado", "Mudo" }, { "false", "true" }, "false",
                     "Silencia todo o som do jogo."));
     return v;
 }
 
-// 2011: as chaves que a aba Settings do launcher nativo grava (settings_load / settings_save) e que nao dependem de
-// outras chaves combinadas (a resolucao, por exemplo, ocupa tres chaves e fica no launcher nativo).
+// 2011: as opcoes das abas Settings e Play do launcher nativo (svr2011_launcher.c: a criacao dos controles, settings_load
+// e settings_save), com as mesmas chaves e os mesmos valores. As opcoes que o launcher grava em varias chaves (modo de
+// exibicao, tamanho da janela, resolucao de renderizacao, escalonamento, antisserrilhamento, sobreposicao) gravam todas.
+// O launcher nativo grava as 47 chaves a cada SAVE; aqui so as alteradas, e as demais ficam como estavam no arquivo.
+Option row2011(const char *key, const char *en, const char *label, int tab, int group, std::vector<std::string> choices,
+               std::vector<std::string> values, const char *def, const char *tip, int checkOn = -1,
+               std::vector<std::string> extra = {})
+{
+    Option o = row(key, label, tab, group, std::move(choices), std::move(values), def, tip, checkOn);
+    o.en = en;
+    o.extra = std::move(extra);
+    return o;
+}
+
+// res_add: a escala que o launcher grava com o tamanho da janela.
+std::string window_value(int w, int h)
+{
+    return std::to_string(w) + "|" + std::to_string(h) + "|" + std::to_string(h <= 720 ? 1 : h <= 1440 ? 2 : 3);
+}
+
 std::vector<Option> svr2011()
 {
     std::vector<Option> v;
-    v.push_back(row("fullscreen", "Modo de exibição", 0, 0, { "Janela", "Tela cheia" }, { "false", "true" }, "false",
-                    "Janela ou tela cheia."));
-    v.push_back(row("vsync", "Sincronização vertical", 0, 1, { "Ligada", "Desligada" }, { "true", "false" }, "true",
-                    "Sincroniza os quadros com o monitor.", 0));
-    v.push_back(row("input_backend", "API do controle", 2, 0, { "XInput (padrão)", "SDL" }, { "\"xinput\"", "\"sdl\"" },
-                    "\"xinput\"", "XInput atende controles Xbox. SDL atende outros controles."));
-    v.push_back(row("audio_mute", "Som do jogo", 4, 0, { "Ligado", "Mudo" }, { "false", "true" }, "false",
-                    "Silencia todo o som do jogo."));
-    v.push_back(row("audio_backend", "Saída de áudio", 4, 0, { "XAudio2 (padrão)", "SDL" }, { "\"xaudio2\"", "\"sdl\"" },
-                    "\"xaudio2\"", "XAudio2 usa 5.1 em sistemas surround e estéreo nos demais. SDL é a alternativa."));
+    // EXIBICAO - TELA
+    v.push_back(row2011("fullscreen", "Mode", "Modo", 0, 0,
+                        { "Janela", "Tela cheia", "Tela cheia (exclusiva)" }, { "false|false", "true|false", "true|true" },
+                        "false|false", "Janela, tela cheia sem borda ou tela cheia exclusiva.", -1, { "fullscreen_exclusive" }));
+    {
+        // res_list_build usa os modos do monitor; aqui, os tamanhos comuns e o da tela atual
+        std::vector<std::pair<int, int>> sizes = { { 1280, 720 }, { 1366, 768 }, { 1600, 900 }, { 1920, 1080 },
+                                                   { 2560, 1440 }, { 3840, 2160 } };
+        const int dw = GetSystemMetrics(SM_CXSCREEN), dh = GetSystemMetrics(SM_CYSCREEN);
+        if (dw >= 854 && dh >= 480 && std::find(sizes.begin(), sizes.end(), std::make_pair(dw, dh)) == sizes.end())
+            sizes.push_back({ dw, dh });
+        std::sort(sizes.begin(), sizes.end());
+        std::vector<std::string> choices, values;
+        for (auto [w, h] : sizes) {
+            std::string t = std::to_string(w) + " × " + std::to_string(h);
+            if (w == 1280 && h == 720) t += "  (o do console)";
+            if (w == 3840 && h == 2160) t += "  (4K)";
+            choices.push_back(t);
+            values.push_back(window_value(w, h));
+        }
+        v.push_back(row2011("window_width", "Window size", "Tamanho da janela", 0, 0, choices, values,
+                            "1280|720|1", "O tamanho da janela do jogo. Em tela cheia, o jogo usa a tela inteira.", -1,
+                            { "window_height", "resolution_scale" }));
+    }
+    // EXIBICAO - TAXA DE QUADROS
+    v.push_back(row2011("frame_rate", "Frame rate", "Taxa de quadros", 0, 1, { "30 FPS", "60 FPS" }, { "30", "60" }, "60",
+                        "O máximo de quadros por segundo. O jogo roda na velocidade normal com qualquer um."));
+    v.push_back(row2011("perf_overlay", "Overlay", "Sobreposição", 0, 1, { "Desligada", "FPS (F2)", "Completa (F2)" },
+                        { "0|false", "1|true", "2|true" }, "1|true",
+                        "As informações de desempenho no canto da tela. F2 também mostra ou oculta.", -1, { "show_fps" }));
+    // GRAFICOS - QUALIDADE
+    v.push_back(row2011("gpu_backend", "Graphics API", "API gráfica", 1, 0,
+                        { "Automática (Direct3D 12 recomendado)", "Vulkan", "Direct3D 11 (GPUs mais antigas)" },
+                        { "\"any\"", "\"vulkan\"", "\"d3d11\"" }, "\"any\"",
+                        "Automática usa Direct3D 12. Vulkan e Direct3D 11 são alternativas se a imagem ficar errada ou lenta."));
+    v.push_back(row2011("native_max_scale", "Render resolution", "Resolução de renderização", 1, 0,
+                        { "Automática (segue a janela)", "360p", "480p", "720p (Xbox 360)", "900p", "1080p", "1440p",
+                          "2160p (4K)", "2880p", "4320p (8K)" },
+                        { "8|1.0000|0", "1|0.5000|0", "1|0.6667|0", "1|1.0000|0", "2|1.0000|900", "2|1.0000|1080",
+                          "2|1.0000|0", "3|1.0000|0", "4|1.0000|2880", "6|1.0000|4320" },
+                        "4|1.0000|0", "O jogo desenha nesta resolução e escala para a janela. Também no jogo: GRAPHICS.", -1,
+                        { "native_render_scale", "native_scene_height" }));
+    v.push_back(row2011("native_upscale", "Upscaling", "Escalonamento", 1, 0,
+                        { "Desligado", "FSR 1 Qualidade ultra", "FSR 1 Qualidade", "FSR 1 Equilibrado", "FSR 1 Desempenho",
+                          "FSR 2 Qualidade ultra (exp.)", "FSR 2 Qualidade (exp.)", "FSR 2 Equilibrado (exp.)",
+                          "FSR 2 Desempenho (exp.)" },
+                        { "\"off\"|1", "\"fsr1\"|0", "\"fsr1\"|1", "\"fsr1\"|2", "\"fsr1\"|3", "\"fsr2\"|0", "\"fsr2\"|1",
+                          "\"fsr2\"|2", "\"fsr2\"|3" },
+                        "\"off\"|1", "AMD FSR no lugar da resolução de renderização. O FSR 2 é experimental e não funciona "
+                        "com Direct3D 11. O DLSS continua no launcher nativo.", -1, { "native_upscale_quality" }));
+    v.push_back(row2011("native_aa", "Anti-aliasing", "Antisserrilhamento", 1, 0,
+                        { "Desligado", "2x (4 amostras)", "3x (9 amostras)", "4x (16 amostras)" },
+                        { "1|false", "2|true", "3|true", "4|true" }, "1|false",
+                        "Suaviza as bordas serrilhadas. Níveis mais altos pesam mais na placa de vídeo.", -1, { "native_2x_msaa" }));
+    v.push_back(row2011("native_texture_quality", "Textures", "Texturas", 1, 0,
+                        { "Alta", "Média (metade do tamanho)", "Baixa (um quarto do tamanho)" },
+                        { "\"high\"", "\"medium\"", "\"low\"" }, "\"high\"",
+                        "Texturas menores, tiradas das próprias versões reduzidas do jogo, usam menos memória de vídeo."));
+    // GRAFICOS - DETALHES
+    v.push_back(row2011("vsync", "VSync (no tearing)", "VSync (sem cortes na imagem)", 1, 1, { "Ligado", "Desligado" },
+                        { "true", "false" }, "true", "Sincroniza os quadros com o monitor.", 0));
+    v.push_back(row2011("native_prepare_pipelines", "Prepare graphics (no stutter)", "Preparar gráficos (sem travadas)", 1, 1,
+                        { "Ligado", "Desligado" }, { "true", "false" }, "true",
+                        "Prepara os gráficos antes de jogar, para não travar na primeira vez que algo aparece.", 0));
+    v.push_back(row2011("native_light_beams", "Light beams", "Feixes de luz", 1, 1, { "Ligado", "Desligado" },
+                        { "true", "false" }, "true",
+                        "Os feixes de luz, os reflexos e os flashes de câmera da arena. Também no jogo: ADV. GRAPHICS.", 0));
+    {
+        std::vector<std::string> choices, values;
+        for (int i = 50; i <= 200; i += 10) { choices.push_back(std::to_string(i) + "%"); values.push_back(std::to_string(i)); }
+        v.push_back(row2011("arena_brightness", "Arena light", "Luz da arena", 1, 1, choices, values, "100",
+                            "O brilho das luzes das arenas. 100% é o do jogo original."));
+    }
+    // CONTROLES - CONTROLE
+    v.push_back(row2011("input_backend", "Controller API", "API do controle", 2, 0,
+                        { "XInput (controles Xbox)", "SDL (outros controles)" }, { "\"xinput\"", "\"sdl\"" }, "\"xinput\"",
+                        "XInput atende controles Xbox. SDL atende outros controles."));
+    v.push_back(row2011("vibration", "Controller vibration", "Vibração do controle", 2, 0, { "Ligada", "Desligada" },
+                        { "true", "false" }, "true", "Desligada, nenhum controle vibra. Também no jogo: OPTIONS > CONTROLS.", 0));
+    // JOGABILIDADE - JOGO
+    v.push_back(row2011("user_language", "Language", "Idioma", 3, 0,
+                        { "English", "Français (francês)", "Deutsch (alemão)", "Español (espanhol)", "Italiano (italiano)" },
+                        { "1", "4", "3", "5", "6" }, "1", "Menus e textos (a narração continua em inglês). Também no jogo: GRAPHICS."));
+    v.push_back(row2011("unlock_everything", "Everything unlocked (DLC stays)", "Tudo desbloqueado (o DLC fica)", 3, 0,
+                        { "Ligado", "Desligado" }, { "true", "false" }, "true",
+                        "Libera lutadores, arenas e itens. O conteúdo baixável continua disponível.", 0));
+    v.push_back(row2011("infinite_finishers", "Infinite finishers", "Finalizadores infinitos", 3, 0, { "Ligado", "Desligado" },
+                        { "true", "false" }, "false",
+                        "Um finalizador não gasta o medidor. Só fora do online. Também no jogo: OPTIONS > CPU.", 0));
+    v.push_back(row2011("match_camera", "Camera", "Câmera", 3, 0, { "Normal", "Distante", "Próxima", "Alta", "Baixa", "Rampa" },
+                        { "0", "1", "2", "3", "4", "5" }, "0",
+                        "A câmera das lutas. Durante a luta: BACK + R3 ou F4. Também no jogo: GRAPHICS > MATCH CAMERA."));
+    v.push_back(row2011("skip_intros", "Skip intros", "Pular introduções", 3, 0, { "Ligado", "Desligado" },
+                        { "true", "false" }, "false", "Pula os vídeos de abertura do jogo.", 0));
+    v.push_back(row2011("skip_training", "Skip practice ring", "Pular ringue de treino", 3, 0, { "Ligado", "Desligado" },
+                        { "true", "false" }, "false", "Vai direto ao menu, sem passar pelo ringue de treino.", 0));
+    v.push_back(row2011("fast_loads", "Faster loading screens (animations speed up)",
+                        "Telas de carregamento mais rápidas", 3, 0, { "Ligado", "Desligado" }, { "true", "false" }, "false",
+                        "As telas de carregamento ficam mais rápidas (as animações aceleram).", 0));
+    // JOGABILIDADE - SISTEMA
+    v.push_back(row2011("process_priority", "High CPU priority (helps on busy or weak PCs)", "Alta prioridade de CPU", 3, 1,
+                        { "Ligado", "Desligado" }, { "1", "0" }, "0",
+                        "Ajuda em PCs ocupados ou fracos: dá preferência ao jogo quando outros programas disputam o processador.", 0));
+    // AUDIO - SAIDA
+    v.push_back(row2011("audio_backend", "Audio output", "Saída de áudio", 4, 0, { "XAudio2 (recomendado)", "SDL" },
+                        { "\"xaudio2\"", "\"sdl\"" }, "\"xaudio2\"",
+                        "XAudio2 usa 5.1 em sistemas surround e estéreo nos demais. SDL é a alternativa."));
+    v.push_back(row2011("audio_mute", "Mute", "Mudo", 4, 0, { "Ligado", "Desligado" }, { "true", "false" }, "false",
+                        "Silencia todo o som do jogo.", 0));
     return v;
 }
 
@@ -146,7 +268,19 @@ const std::vector<Option> &all(int year)
 {
     static std::map<int, std::vector<Option>> cache;
     auto &list = cache[year];
-    if (list.empty()) list = year == 2011 ? svr2011() : legacy(year);
+    if (list.empty()) {
+        list = year == 2011 ? svr2011() : legacy(year);
+        // 2008-2010: o nome de cada linha no menu F1 do port (settings_menu.h, Rows)
+        static const std::map<std::string, const char *> kEn = {
+            { "fullscreen", "Display" }, { "bd_aspect_ratio", "Screen shape" }, { "svr_60fps", "Frame rate" },
+            { "svr_fps_counter", "FPS counter" }, { "@backend", "Graphics API" }, { "svr_render_scale", "Resolution" },
+            { "svr_edge_blur", "Edge blur" }, { "svr_depth_of_field", "Background blur" },
+            { "svr_controllers_shared", "Controllers" }, { "mnk_mode", "Keyboard controls" },
+            { "user_language", "Language" }, { "svr_unlock_all", "Unlock everything" },
+            { "svr_high_priority", "CPU priority" }, { "svr_check_updates", "Check for updates" }, { "audio_mute", "Sound" } };
+        if (year != 2011)
+            for (Option &o : list) if (auto it = kEn.find(o.key); it != kEn.end()) o.en = it->second;
+    }
     return list;
 }
 
@@ -192,13 +326,35 @@ void load(int year, const std::string &toml, const std::string &backend)
     toml_read(toml, s.file);
 }
 
+// Parte i de um valor "a|b|c" (opcoes gravadas em varias chaves).
+std::string part(const std::string &v, size_t i)
+{
+    size_t at = 0;
+    for (size_t k = 0; k < i; ++k) { at = v.find('|', at); if (at == std::string::npos) return {}; ++at; }
+    const size_t e = v.find('|', at);
+    return v.substr(at, e == std::string::npos ? std::string::npos : e - at);
+}
+
+// O valor gravado no arquivo (sem as alteracoes pendentes); chaves ausentes ficam com o padrao do port.
+std::string stored(const State &s, const Option &o)
+{
+    if (o.key == "@backend") return s.backend;
+    if (o.extra.empty()) { auto it = s.file.find(o.key); return it != s.file.end() ? it->second : o.def; }
+    std::string out;
+    for (size_t i = 0; i <= o.extra.size(); ++i) {
+        const std::string &k = i ? o.extra[i - 1] : o.key;
+        auto it = s.file.find(k);
+        if (i) out += '|';
+        out += it != s.file.end() ? it->second : part(o.def, i);
+    }
+    return out;
+}
+
 std::string value(int year, const Option &o)
 {
     const State &s = g_state[year];
     if (auto it = s.pending.find(o.key); it != s.pending.end()) return it->second;
-    if (o.key == "@backend") return s.backend;
-    if (auto it = s.file.find(o.key); it != s.file.end()) return it->second;
-    return o.def;
+    return stored(s, o);
 }
 
 int index(int year, const Option &o)
@@ -212,6 +368,33 @@ int index(int year, const Option &o)
         return x;
     };
     for (size_t i = 0; i < o.values.size(); ++i) if (norm(o.values[i]) == norm(v)) return (int)i;
+    if (o.key == "native_max_scale") {   // render_index do launcher do 2011: a linha pelas tres chaves
+        const int maxScale = atoi(part(v, 0).c_str()), height = atoi(part(v, 2).c_str());
+        const double res = atof(part(v, 1).c_str());
+        int best = 0;
+        for (size_t i = 0; i < o.values.size(); ++i) {
+            const int mi = atoi(part(o.values[i], 0).c_str()), hi = atoi(part(o.values[i], 2).c_str());
+            const double ri = atof(part(o.values[i], 1).c_str());
+            const int hb = atoi(part(o.values[(size_t)best], 2).c_str());
+            const double rb = atof(part(o.values[(size_t)best], 1).c_str());
+            if (height > 0) { if (hi > 0 && (hb == 0 || std::abs(hi - height) < std::abs(hb - height))) best = (int)i; }
+            else if (res > 0.0 && res < 0.99) { if (ri < 0.99 && std::fabs(ri - res) < std::fabs(rb - res)) best = (int)i; }
+            else if (mi == maxScale && ri >= 0.99 && hi == 0) best = (int)i;
+        }
+        return best;
+    }
+    if (o.key == "window_width") {   // um tamanho fora da lista: o de altura mais proxima
+        const int h = atoi(part(v, 1).c_str());
+        int best = 0, bestDiff = 1 << 30;
+        for (size_t i = 0; i < o.values.size(); ++i) {
+            const int d = std::abs(atoi(part(o.values[i], 1).c_str()) - h);
+            if (d < bestDiff) { bestDiff = d; best = (int)i; }
+        }
+        return best;
+    }
+    if (!o.extra.empty()) {   // a primeira chave decide (fullscreen, perf_overlay, native_aa, native_upscale desligado)
+        for (size_t i = 0; i < o.values.size(); ++i) if (norm(part(o.values[i], 0)) == norm(part(v, 0))) return (int)i;
+    }
     if (o.key == "svr_render_scale") {   // ResolutionRow: a altura mais proxima
         const int raw = atoi(v.c_str());
         const int height = raw <= 0 ? 0 : raw <= 8 ? 720 * raw : raw;
@@ -232,7 +415,7 @@ void set(int year, const Option &o, int choice)
     if (choice < 0 || choice >= (int)o.values.size()) return;
     State &s = g_state[year];
     const std::string &v = o.values[(size_t)choice];
-    std::string saved = o.key == "@backend" ? s.backend : (s.file.count(o.key) ? s.file[o.key] : o.def);
+    const std::string saved = stored(s, o);
     if (v == saved) s.pending.erase(o.key); else s.pending[o.key] = v;
 }
 
@@ -246,7 +429,10 @@ bool save(int year, std::string &error, std::string &backendOut)
     backendOut.clear();
     std::map<std::string, std::string> changes;
     for (auto &[k, v] : s.pending) {
-        if (k == "@backend") backendOut = v; else changes[k] = v;
+        if (k == "@backend") { backendOut = v; continue; }
+        const Option *o = find(year, k);
+        if (!o || o->extra.empty()) { changes[k] = v; continue; }
+        for (size_t i = 0; i <= o->extra.size(); ++i) changes[i ? o->extra[i - 1] : k] = part(v, i);
     }
     if (!changes.empty()) {
         if (s.path.empty()) { error = "Pasta do port não encontrada."; return false; }
@@ -269,12 +455,20 @@ std::string summary(int year)
         return paren == std::string::npos ? t : t.substr(0, paren);
     };
     std::vector<std::string> parts;
-    if (year == 2011) parts = { pick("fullscreen"), "VSync " + pick("vsync"), pick("input_backend"), pick("audio_backend") };
+    if (year == 2011) parts = { pick("fullscreen"), pick("native_max_scale") == "Automática" ? "Resolução automática"
+                                                                                           : pick("native_max_scale"),
+                                pick("frame_rate"), pick("gpu_backend") == "Automática" ? "API automática" : pick("gpu_backend") };
     else parts = { pick("svr_render_scale") == "Automática" ? "Resolução automática" : pick("svr_render_scale"),
                    pick("svr_60fps"), pick("bd_aspect_ratio"), pick("@backend") == "Automática" ? "API automática" : pick("@backend") };
     std::string out;
     for (const std::string &p : parts) { if (p.empty()) continue; if (!out.empty()) out += "   |   "; out += p; }
     return out;
+}
+
+std::string tip(const Option &o)
+{
+    if (o.en.empty()) return o.tip;
+    return "Original: \"" + o.en + "\"\n" + o.tip;
 }
 
 bool toml_read(const std::string &path, std::map<std::string, std::string> &out)

@@ -1,4 +1,26 @@
+# HANDOFF — 0.2 em andamento: configurações completas e capas (30/11/2026)
+
+O usuário aprovou implementar os itens 1 e 2 abaixo (e o F1 dos ports 2008–2010) até onde o limite permitir. Nada foi publicado nem enviado; o r7 continua intacto e aprovado.
+
+- [x] **Passo 1 — 25 opções do 2011 na tela de configurações.** `frontend/src/wwe_settings.cpp` (`svr2011()`) traz as abas Settings e Play do launcher nativo, com as mesmas chaves e valores de `settings_load`/`settings_save`. Opções de várias chaves (modo, tamanho da janela, resolução de renderização, escalonamento, antisserrilhamento, sobreposição) gravam todas, via `Option::extra` e valores `a|b|c`. Nome em pt-BR literal; o nome original em inglês aparece na dica (`wwe::tip`), também nas linhas do 2008–2010. O DLSS ficou fora (o pacote não leva o `nvngx_dlss.dll`). Build em `out/next-0.2/build` (configuração igual à de `out/refine-0.1.0/build-repo`). Teste `frontend/tests/wwe_settings_test.cpp` (compilado por `out/next-0.2/test/build-test.cmd`): 21/21 casos. Capturas das 20 abas de configurações em `out/next-0.2/capturas`, a partir da cópia `out/next-0.2/preview` com `ports/2011/svr2011.toml` sintético.
+- [ ] **Passo 2 — F1 do 2008–2010.** Faltam as teclas (F4) e o "Check now" do atualizador do port (`upstream/WWE-SVR20xx-RECOMP/src/settings_menu.h`).
+- [ ] **Passo 3 — BAIXAR CAPAS baixa capa e fundo**, como `upstream/COGBox/Gears2-Native/cogbox/src/front.cpp` (linhas 99–170), com URLs públicas fixas por ano. Não hospedar as artes aprovadas.
+- [ ] **Depois.** Gerar um candidato com nome novo (sem sobrescrever o r7) e mostrar as capturas ao usuário.
+
+**Retomada:** passo 2. Para recompilar: `cmake --build out/next-0.2/build --config Release --parallel`, copiar `WWECollection.exe` para `out/next-0.2/preview` e rodar `out/next-0.2/capture.ps1`.
+
 # HANDOFF — 0.1.0 Early Access aprovada, publicação pendente (30/11/2026)
+
+## Próximo pedido do usuário — análise feita, implementação NÃO iniciada (30/11/2026, 15:06)
+
+A publicação da 0.1.0 (r7) continua pendente. Antes dela, o usuário pediu duas mudanças, que aguardam a aprovação dele:
+
+1. **Capas e fundos por link fixo, como no COGBox.** No COGBox (`upstream/COGBox/Gears2-Native/cogbox/src/front.cpp`, linhas 99–170), o botão baixa do x360db a capa **e o fundo** e, para alguns títulos, imagens escolhidas a dedo por URL fixa no CDN do LaunchBox (`images.launchbox-app.com`). Na Collection (`frontend/src/front.cpp`, `art_download_one`), o botão baixa só a capa do x360db e não baixa fundos. Proposta: reaproveitar o código do COGBox, ou seja, capa e fundo do x360db mais uma tabela de URLs fixas por ano. Ponto em aberto: hospedar as 8 artes aprovadas no GitHub do usuário seria redistribuir arte protegida. O ideal é usar URLs públicas já existentes (LaunchBox ou x360db), como o Shagg fez.
+2. **Configurações unificadas na tela do launcher.** 2008–2010: as opções do menu F1 (`upstream/WWE-SVR20xx-RECOMP/src/settings_menu.h`) já estão todas em `frontend/src/wwe_settings.cpp`, gravadas no `svr<ano>.toml`, com nomes traduzidos. Faltam o atualizador do port ("Check now") e as teclas (F4). 2011: o launcher nativo (`port/launcher/svr2011_launcher.c`) tem 20 abas. A aba Settings tem Display/Mode/Window size/Render resolution/VSync/Arena light/Overlay/Anti-aliasing/Graphics API/Light beams/Textures/Controller API/Audio/Mute/CPU priority/Vibration/Language/Everything unlocked/Infinite finishers/Camera e Play tem Skip intros/Skip practice ring/Faster loading. Hoje a Collection mostra só Fullscreen, VSync, Controller API e Audio. Proposta: levar toda a aba Settings e as opções de Play para a tela da Collection, lendo e gravando as mesmas chaves que o launcher nativo grava. As demais abas (Mods, Música, Roster, Texture packs, Movies, Online, Reports etc.) continuam no launcher nativo.
+   - Decisão do usuário (30/11/2026, 15:07): usar a tradução literal dos nomes do menu do port, com o nome original em inglês na dica que aparece ao passar o mouse.
+
+**Retomada:** obter o "pode seguir" do usuário para os itens 1 e 2. A escolha dos nomes já está registrada. Depois, na ordem: mapear as chaves TOML que `svr2011_launcher.c` grava (perto de "Settings saved to"), estender `wwe_settings.cpp`, portar o download de fundos do COGBox, gerar um candidato novo sem sobrescrever o r7 e mostrar capturas.
+
 
 - **Candidato aprovado da 0.1.0.** `out/Collection-Windows-x64-v0_1_0-full-ui-r7.zip`, SHA-256 `0C6260A581D5139B8548901DEB4A8906884ED7DE5C6834622AC3DC816FD1E525`, com o manifesto externo ao lado. O usuário testou o pacote em 30/11/2026, relatou que "está funcionando" e encerrou esta etapa.
 - **Repositório.** O código foi enviado para o repositório **privado** `tioitachinho/wwe-svr-collection` (branch `main`, commit `a28895d`, e-mail noreply da conta). O login do `gh` está ativo neste PC.
