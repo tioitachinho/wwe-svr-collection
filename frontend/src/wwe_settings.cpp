@@ -123,6 +123,20 @@ std::vector<Option> legacy(int year)
                     { "false", "true" }, "false", "Alta dá preferência ao jogo quando outros programas disputam o processador."));
     v.push_back(row("svr_check_updates", "Procurar atualizações", 3, 1, { "Ao abrir o jogo", "Desligado" },
                     { "true", "false" }, "true", "Ao abrir, o port consulta se há uma versão nova. Nada é baixado sem confirmação."));
+    // As linhas novas das versoes 3.0 (2008, 2010) e 4.0 (2009) do port: settings_menu.h "Intros" e a pagina Controls
+    // (keyboard_setup.h, pad_icons.cpp). Uma versao anterior do port ignora as chaves que nao conhece.
+    v.push_back(row("svr_skip_intros", "Introduções", 3, 0, { "Ligadas (original)", "Pular para a tela de título" },
+                    { "false", "true" }, "false",
+                    "O que o jogo mostra ao abrir: a tela legal e o vídeo de logotipos, ou direto a tela de título. "
+                    "Vale na próxima abertura (versão nova do port)."));
+    v.push_back(row("svr_button_prompts", "Ícones de botões", 2, 0, { "Automático", "Xbox", "PlayStation", "Teclado" },
+                    { "0", "1", "2", "3" }, "0",
+                    "Os botões que aparecem nos avisos do jogo. Automático: os do controle em uso (PlayStation para DualShock "
+                    "e DualSense, teclas para o teclado). Versão nova do port."));
+    v.push_back(row("mnk_mouse", "Mouse no analógico direito", 2, 1, { "Ligado", "Desligado" }, { "true", "false" }, "false",
+                    "Com os controles pelo teclado, o mouse move o analógico direito.", 0));
+    v.push_back(row("mnk_sensitivity", "Sensibilidade do mouse", 2, 1, { "0,5", "0,75", "1 (padrão)", "1,5", "2", "3" },
+                    { "0.5", "0.75", "1.0", "1.5", "2.0", "3.0" }, "1.0", "A velocidade do mouse no analógico direito."));
     // AUDIO
     v.push_back(row("audio_mute", "Som", 4, 0, { "Ligado", "Mudo" }, { "false", "true" }, "false",
                     "Silencia todo o som do jogo."));
@@ -322,7 +336,9 @@ const std::vector<Option> &all(int year)
             { "svr_edge_blur", "Edge blur" }, { "svr_depth_of_field", "Background blur" },
             { "svr_controllers_shared", "Controllers" }, { "mnk_mode", "Keyboard controls" },
             { "user_language", "Language" }, { "svr_unlock_all", "Unlock everything" },
-            { "svr_high_priority", "CPU priority" }, { "svr_check_updates", "Check for updates" }, { "audio_mute", "Sound" } };
+            { "svr_high_priority", "CPU priority" }, { "svr_check_updates", "Check for updates" }, { "audio_mute", "Sound" },
+            { "svr_skip_intros", "Intros" }, { "svr_button_prompts", "Button prompts" }, { "mnk_mouse", "Mouse (right stick)" },
+            { "mnk_sensitivity", "Mouse sensitivity" } };
         if (year != 2011)
             for (Option &o : list) if (auto it = kEn.find(o.key); it != kEn.end()) o.en = it->second;
     }
@@ -432,6 +448,13 @@ int index(int year, const Option &o)
         if (part(v, 0) == "false") return 0;
         const double size = atof(part(v, 1).c_str());
         return size < 0.375 ? 1 : size < 0.75 ? 2 : 3;
+    }
+    if (o.key == "mnk_sensitivity") {   // um double gravado pelo SDK ("1.000000"): o valor mais proximo
+        const double x = atof(v.c_str());
+        int best = 0;
+        for (size_t i = 1; i < o.values.size(); ++i)
+            if (std::fabs(atof(o.values[i].c_str()) - x) < std::fabs(atof(o.values[(size_t)best].c_str()) - x)) best = (int)i;
+        return best;
     }
     if (o.key == "window_width") {   // um tamanho fora da lista: o de altura mais proxima
         const int h = atoi(part(v, 1).c_str());

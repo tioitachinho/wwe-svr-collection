@@ -2217,6 +2217,33 @@ static int wwe_option_tab(App &a, int g, int tab, const std::function<void(int)>
     return shown;
 }
 
+// O nome de uma tecla do SDK (keybinds.cpp) em pt-BR, para a lista das teclas do F4; o valor gravado continua o do SDK.
+static std::string wwe_key_shown(const std::string &v)
+{
+    static const std::map<std::string, std::string> pt = {
+        { "Space", "Espaço" }, { "Semicolon", "Ponto e vírgula" }, { "Quote", "Aspas" }, { "Return", "Enter" },
+        { "Up", "Seta para cima" }, { "Down", "Seta para baixo" }, { "Left", "Seta para a esquerda" },
+        { "Right", "Seta para a direita" }, { "Comma", "Vírgula" }, { "Period", "Ponto" }, { "Slash", "Barra" },
+        { "Minus", "Menos" }, { "Plus", "Igual" }, { "Backtick", "Acento grave" }, { "Control", "Ctrl" },
+        { "Delete", "Del" }, { "PageUp", "Page Up" }, { "PageDown", "Page Down" }, { "CapsLock", "Caps Lock" },
+        { "LMB", "Botão esquerdo do mouse" }, { "RMB", "Botão direito do mouse" }, { "MMB", "Botão do meio do mouse" } };
+    std::string out, tok;
+    auto add = [&](const std::string &t) {
+        if (t.empty()) return;
+        std::string shown, part;
+        for (size_t i = 0; i <= t.size(); i++) {   // "Shift+Up" -> "Shift + Seta para cima"
+            if (i < t.size() && t[i] != '+') { part += t[i]; continue; }
+            auto it = pt.find(part);
+            shown += (shown.empty() ? "" : " + ") + (it != pt.end() ? it->second : part);
+            part.clear();
+        }
+        out += (out.empty() ? "" : " / ") + shown;
+    };
+    for (char c : v) { if (c == ',') { add(tok); tok.clear(); } else tok += c; }
+    add(tok);
+    return out;
+}
+
 // 2008-2010: as teclas do F4 do port (wwe::keybinds), com a captura de tecla do keys_section do COGBox: clique e aperte a
 // tecla (Esc cancela); clique direito acrescenta uma segunda tecla. Uma tecla pertence a uma acao so: quem a tinha a perde.
 // Ficam pendentes ate o SALVAR, como as demais opcoes.
@@ -2239,7 +2266,7 @@ static void wwe_keys_section(App &a, int g, bool enabled)
         ImGui::PushID(k.key);
         row_label(k.label, std::string("Original: \"") + k.en + "\"", enabled);
         const std::string cur = wwe::key_value(year, k);
-        const std::string shown = capture == i ? std::string("Aperte uma tecla...") : cur.empty() ? std::string("Nenhuma") : key_shown(cur);
+        const std::string shown = capture == i ? std::string("Aperte uma tecla...") : cur.empty() ? std::string("Nenhuma") : wwe_key_shown(cur);
         if (th_button((shown + "##k").c_str(), ImVec2(g_ctrlW, T(26)), true, F_BODY, capture == i)) { capture = i; captureAdd = false; captureFrame = ImGui::GetFrameCount(); }
         if (!capturing && ImGui::IsItemClicked(ImGuiMouseButton_Right)) { capture = i; captureAdd = true; captureFrame = ImGui::GetFrameCount(); }
         if (!capturing) ui_tip(keysTip);
@@ -2282,7 +2309,7 @@ static void wwe_keys_section(App &a, int g, bool enabled)
                 }
                 if (!removed) continue;
                 wwe::key_set(year, binds[(size_t)j], kept);
-                keyNote += std::string(keyNote.empty() ? "" : " ") + key_shown(nm) + " saiu de \"" + binds[(size_t)j].label + "\"" +
+                keyNote += std::string(keyNote.empty() ? "" : " ") + wwe_key_shown(nm) + " saiu de \"" + binds[(size_t)j].label + "\"" +
                            (kept.empty() ? ", que ficou sem tecla." : ".");
             }
             std::string value = nm;
