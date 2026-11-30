@@ -548,7 +548,10 @@ static void draw_ui(App &a, ImVec2 size)
     float f = lib.empty() ? 0.0f : a.carPos - floorf(a.carPos);
     int tg = a.screen == SCR_PAGE ? a.page : -1;
     ImVec4 tint = tg >= 0 ? tints[tg] : ImVec4(tints[g0].x * (1 - f) + tints[g1].x * f, tints[g0].y * (1 - f) + tints[g1].y * f, tints[g0].z * (1 - f) + tints[g1].z * f, 1);
-    if (a.overlay) bg->AddRectFilled(ImVec2(0, 0), size, IM_COL32(8, 8, 10, 255));   // overlay: so o painel
+    if (a.overlay) {   // overlay: o jogo congelado e escurecido atras do painel
+        bg->AddRectFilled(ImVec2(0, 0), size, IM_COL32(8, 8, 10, 255));
+        if (a.overlayShot) bg->AddImage((ImTextureID)(intptr_t)a.overlayShot, ImVec2(0, 0), size, ImVec2(0, 0), ImVec2(1, 1), IM_COL32(110, 110, 110, 255));
+    }
     else th_background(bg, size, now, tint);
     // the game's own background art (when downloaded), crossfading with the box in front, darker on a page
     if (a.overlay) {}

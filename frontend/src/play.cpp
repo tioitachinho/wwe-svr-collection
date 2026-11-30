@@ -542,12 +542,39 @@ static HWND launcher_hwnd(App &a)
     return (HWND)SDL_GetPointerProperty(SDL_GetWindowProperties(a.win), SDL_PROP_WINDOW_WIN32_HWND_POINTER, nullptr);
 }
 
+// A tela na regiao do jogo (GDI, como uma captura de tela) numa textura do launcher.
+static void overlay_capture(App &a, const RECT &r)
+{
+    if (a.overlayShot) { SDL_DestroyTexture(a.overlayShot); a.overlayShot = nullptr; }
+    const int w = r.right - r.left, h = r.bottom - r.top;
+    if (w <= 0 || h <= 0) return;
+    HDC screen = GetDC(nullptr), mem = CreateCompatibleDC(screen);
+    BITMAPINFO bi{};
+    bi.bmiHeader.biSize = sizeof bi.bmiHeader;
+    bi.bmiHeader.biWidth = w; bi.bmiHeader.biHeight = -h; bi.bmiHeader.biPlanes = 1; bi.bmiHeader.biBitCount = 32;
+    void *bits = nullptr;
+    HBITMAP dib = CreateDIBSection(screen, &bi, DIB_RGB_COLORS, &bits, nullptr, 0);
+    if (dib && bits) {
+        HGDIOBJ old = SelectObject(mem, dib);
+        BitBlt(mem, 0, 0, w, h, screen, r.left, r.top, SRCCOPY | CAPTUREBLT);
+        SelectObject(mem, old);
+        GdiFlush();
+        if (SDL_Surface *sf = SDL_CreateSurfaceFrom(w, h, SDL_PIXELFORMAT_XRGB8888, bits, w * 4)) {
+            a.overlayShot = SDL_CreateTextureFromSurface(a.ren, sf);
+            SDL_DestroySurface(sf);
+        }
+    }
+    if (dib) DeleteObject(dib);
+    DeleteDC(mem);
+    ReleaseDC(nullptr, screen);
+}
+
 void overlay_close(App &a, bool toGame)
 {
     if (!a.overlay) return;
     a.overlay = false;
+    if (a.overlayShot) { SDL_DestroyTexture(a.overlayShot); a.overlayShot = nullptr; }
     if (HWND h = launcher_hwnd(a)) {   // a janela volta a ser a do launcher: borda, lugar e tamanho de antes
-        SetWindowRgn(h, nullptr, TRUE);
         SetWindowPos(h, HWND_NOTOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
         SDL_SetWindowBordered(a.win, true);
         if (g_overlayPlacement.length) SetWindowPlacement(h, &g_overlayPlacement);
@@ -574,11 +601,11 @@ static void overlay_open(App &a, HWND game)
     RECT gr{};
     if (!GetWindowRect(game, &gr)) { HMONITOR m = MonitorFromWindow(game, MONITOR_DEFAULTTONEAREST); MONITORINFO mi{ sizeof mi }; GetMonitorInfoW(m, &mi); gr = mi.rcMonitor; }
     const int gw = gr.right - gr.left, gh = gr.bottom - gr.top;
-    const int w = std::min(gw - gw / 10, std::max(960, gw * 3 / 4)), hgt = std::min(gh - gh / 10, std::max(640, gh * 3 / 4));
+    // A janela cobre a do jogo inteira (uma janela menor na frente faz o Windows mostrar a barra de tarefas por cima do
+    // jogo); atras do painel fica a imagem do jogo naquele instante, escurecida (main.cpp draw_ui).
+    overlay_capture(a, gr);
     SDL_SetWindowBordered(a.win, false);
-    SetWindowPos(h, HWND_TOPMOST, gr.left + (gw - w) / 2, gr.top + (gh - hgt) / 2, w, hgt, SWP_SHOWWINDOW);
-    const int r = MulDiv(36, (int)GetDpiForWindow(h), 96);
-    SetWindowRgn(h, CreateRoundRectRgn(0, 0, w + 1, hgt + 1, r, r), TRUE);
+    SetWindowPos(h, HWND_TOPMOST, gr.left, gr.top, gw, gh, SWP_SHOWWINDOW);
     launcher_to_front(a);
     SetWindowPos(h, HWND_TOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_SHOWWINDOW);
 }

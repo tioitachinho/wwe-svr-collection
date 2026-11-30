@@ -2407,7 +2407,7 @@ void page_draw(App &a, ImVec2 size)
     ImDrawList *dl = ImGui::GetWindowDrawList();
     // 0.6.5 (Shagg): the bigger window - the panel reaches to about 40 px from each side (it used to stop at 980 wide)
     float pw = std::min(size.x - S(100), S(1540)), ph = std::min(size.y - S(40), S(940));
-    if (a.overlay) { pw = size.x; ph = size.y; }   // overlay durante o jogo: a janela e o proprio painel
+    if (a.overlay) { pw = std::min(size.x * 0.76f, S(1420)); ph = std::min(size.y * 0.82f, S(880)); }   // overlay: painel no meio do jogo
     ImVec2 p0((size.x - pw) * 0.5f, (size.y - ph) * 0.5f), p1(p0.x + pw, p0.y + ph);
     // COGBox (Shagg 18:41) draws this plate at 0.45 over its own dark backdrop, so its page reads as a solid dark panel.
     // The Collection's backdrops are bright box art: the same plate, opaque, keeps that look (refino 0.1.0, B2).

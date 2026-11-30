@@ -115,6 +115,7 @@ struct App {
     bool overlay = false;
     HWND overlayGame = nullptr;     // a janela do jogo que estava na frente quando o F1 foi apertado
     bool restartAfter = false;      // REINICIAR O JOGO: abrir de novo quando o atual fechar
+    SDL_Texture *overlayShot = nullptr;   // a imagem do jogo no momento do F1, escurecida atras do painel
     std::vector<std::string> gpus;    // graphics cards (DXGI)
     std::vector<GpuCard> gpuCards;    // 0.6.2 (#304): the cards the Graphics card option offers (name + video memory)
     std::vector<std::string> audioDevices;   // GitHub #425: the sound output devices the Output device option offers
