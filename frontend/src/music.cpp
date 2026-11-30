@@ -22,6 +22,14 @@
 #include <cstdlib>
 #include <cstring>
 #include <filesystem>
+#include <map>
+#include <windows.h>
+#include <mfapi.h>
+#include <mfidl.h>
+#include <mfreadwrite.h>
+#pragma comment(lib, "mfplat.lib")
+#pragma comment(lib, "mfreadwrite.lib")
+#pragma comment(lib, "mfuuid.lib")
 
 namespace {
 
@@ -134,6 +142,128 @@ bool load_track(const Request &r, std::vector<int16_t> &pcm, std::string *log, b
     return false;
 }
 
+std::string music_dir(int g) { return join(join(exe_dir(), "musicas"), game_def(g).key); }
+
+// ---- WWE: musicas\<ano>\ ---------------------------------------------------------------------------------------------
+// Adaptacao WWE (justificativa tecnica, AGENTS.md): o load_track do COGBox le ondas XMA de pacotes UE3 do disco dos Gears;
+// os jogos WWE usam outro motor e outro formato, entao a faixa vem de arquivos do proprio jogador em musicas\<ano>\
+// (MP3, WAV, M4A/AAC, WMA ou FLAC), decodificados pelo Media Foundation do Windows. O resto (leitor, mistura, fade,
+// pausa durante o jogo, botao e tecla M) e o do COGBox. Cada vez que o jogo volta a ser escolhido, toca a proxima faixa.
+const size_t kMaxSeconds = 8 * 60;   // uma faixa mais longa toca ate aqui (cerca de 85 MB decodificados)
+
+bool music_ext(const std::string &name)
+{
+    const std::string n = lower(name);
+    for (const char *e : { ".mp3", ".wav", ".m4a", ".aac", ".wma", ".flac" })
+        if (n.size() > strlen(e) && n.compare(n.size() - strlen(e), strlen(e), e) == 0) return true;
+    return false;
+}
+
+std::vector<std::string> music_files(const std::string &dir)
+{
+    std::vector<std::string> out;
+    std::error_code ec;
+    for (const auto &e : std::filesystem::directory_iterator(std::filesystem::path(widen(dir)), ec)) {
+        if (!e.is_regular_file(ec)) continue;
+        const std::string name = e.path().filename().u8string();
+        if (music_ext(name)) out.push_back(e.path().u8string());
+    }
+    std::sort(out.begin(), out.end());
+    return out;
+}
+
+template<class T> void release(T *&p) { if (p) { p->Release(); p = nullptr; } }
+
+// Decodifica para PCM 16 bits e converte para 44,1 kHz estereo (o formato de feed()).
+bool mf_decode(const std::string &file, std::vector<int16_t> &pcm, std::string &why, void *gen)
+{
+    pcm.clear();
+    IMFSourceReader *rd = nullptr;
+    IMFMediaType *want = nullptr, *got = nullptr;
+    bool ok = false;
+    std::vector<int16_t> raw;
+    UINT32 ch = 0, rate = 0;
+    if (FAILED(MFCreateSourceReaderFromURL(widen(file).c_str(), nullptr, &rd))) { why = "formato não suportado"; return false; }
+    rd->SetStreamSelection((DWORD)MF_SOURCE_READER_ALL_STREAMS, FALSE);
+    rd->SetStreamSelection((DWORD)MF_SOURCE_READER_FIRST_AUDIO_STREAM, TRUE);
+    MFCreateMediaType(&want);
+    want->SetGUID(MF_MT_MAJOR_TYPE, MFMediaType_Audio);
+    want->SetGUID(MF_MT_SUBTYPE, MFAudioFormat_PCM);
+    want->SetUINT32(MF_MT_AUDIO_BITS_PER_SAMPLE, 16);
+    if (SUCCEEDED(rd->SetCurrentMediaType((DWORD)MF_SOURCE_READER_FIRST_AUDIO_STREAM, nullptr, want)) &&
+        SUCCEEDED(rd->GetCurrentMediaType((DWORD)MF_SOURCE_READER_FIRST_AUDIO_STREAM, &got))) {
+        got->GetUINT32(MF_MT_AUDIO_NUM_CHANNELS, &ch);
+        got->GetUINT32(MF_MT_AUDIO_SAMPLES_PER_SECOND, &rate);
+    }
+    if (ch >= 1 && rate >= 8000) {
+        const size_t maxSamples = (size_t)rate * ch * kMaxSeconds;
+        for (;;) {
+            if (stale(gen)) { why = "trocada"; break; }
+            DWORD flags = 0;
+            IMFSample *sample = nullptr;
+            if (FAILED(rd->ReadSample((DWORD)MF_SOURCE_READER_FIRST_AUDIO_STREAM, 0, nullptr, &flags, nullptr, &sample))) break;
+            if (sample) {
+                IMFMediaBuffer *buf = nullptr;
+                if (SUCCEEDED(sample->ConvertToContiguousBuffer(&buf))) {
+                    BYTE *data = nullptr;
+                    DWORD len = 0;
+                    if (SUCCEEDED(buf->Lock(&data, nullptr, &len))) {
+                        raw.insert(raw.end(), (const int16_t *)data, (const int16_t *)data + len / 2);
+                        buf->Unlock();
+                    }
+                    release(buf);
+                }
+                release(sample);
+            }
+            if ((flags & MF_SOURCE_READERF_ENDOFSTREAM) || raw.size() >= maxSamples) { ok = !raw.empty(); break; }
+        }
+    } else why = "formato de áudio não suportado";
+    release(got); release(want); release(rd);
+    if (!ok) { if (why.empty()) why = "não foi possível ler"; return false; }
+    // canais: mono duplica, mais de dois ficam com os dois primeiros; taxa: interpolacao linear para 44,1 kHz
+    const size_t frames = raw.size() / ch;
+    const size_t outFrames = (size_t)((double)frames * kRate / rate);
+    pcm.resize(outFrames * 2);
+    for (size_t i = 0; i < outFrames; i++) {
+        const double src = (double)i * rate / kRate;
+        const size_t a = std::min(frames - 1, (size_t)src), b = std::min(frames - 1, a + 1);
+        const double f = src - (double)a;
+        for (int c = 0; c < 2; c++) {
+            const UINT32 sc = ch == 1 ? 0 : (UINT32)c;
+            pcm[i * 2 + c] = (int16_t)((1.0 - f) * raw[a * ch + sc] + f * raw[b * ch + sc]);
+        }
+    }
+    return !pcm.empty();
+}
+
+std::map<int, size_t> g_nextTrack;   // a proxima faixa de cada jogo (thread do leitor)
+
+// copies[0] e a pasta musicas\<ano>; tenta as faixas a partir da proxima da vez.
+bool wwe_load_track(const Request &r, std::vector<int16_t> &pcm, std::string *log)
+{
+    static bool mfStarted = false;
+    if (!mfStarted) {
+        CoInitializeEx(nullptr, COINIT_MULTITHREADED);
+        mfStarted = SUCCEEDED(MFStartup(MF_VERSION, MFSTARTUP_LITE));
+        if (!mfStarted) { if (log) *log += "Media Foundation indisponível\r\n"; return false; }
+    }
+    if (r.copies.empty()) return false;
+    const std::vector<std::string> files = music_files(r.copies[0]);
+    int gen = r.gen;
+    for (size_t k = 0; k < files.size(); k++) {
+        const size_t i = (g_nextTrack[r.game] + k) % files.size();
+        std::string why;
+        if (mf_decode(files[i], pcm, why, &gen)) {
+            g_nextTrack[r.game] = i + 1;
+            if (log) *log += files[i] + ": " + std::to_string(pcm.size() / 2 / kRate) + " s\r\n";
+            return true;
+        }
+        if (log) *log += files[i] + ": " + why + "\r\n";
+        if (stale(&gen)) return false;
+    }
+    return false;
+}
+
 void dump(int game, const std::vector<int16_t> &pcm)
 {
     const char *dir = getenv("COGBOX_MUSIC_DUMP");
@@ -213,7 +343,7 @@ int SDLCALL reader(void *)
         SDL_UnlockMutex(g_lock);
         Track *t = new Track();
         t->game = j.game;
-        if (!load_track(j, t->pcm, nullptr, true) || j.gen != g_gen.load()) { delete t; t = nullptr; }
+        if (!wwe_load_track(j, t->pcm, nullptr) || j.gen != g_gen.load()) { delete t; t = nullptr; }
         else dump(j.game, t->pcm);
         SDL_LockMutex(g_lock);
         if (t && !g_quit && j.gen == g_gen.load()) {
@@ -270,21 +400,16 @@ void music_play(const Request &r)
 
 Request request_for(const App &a, int g)
 {
+    (void)a;
     Request r;
     r.game = g;
     if (g < 0 || g >= G_COUNT) { r.game = -1; return r; }
-    const GameState &st = a.st[g];
-    const char *key = game_def(g).key;
-    if (!st.updateDir.empty()) r.copies.push_back(st.updateDir);
-    if (!st.dataDir.empty()) r.copies.push_back(st.dataDir);
-    const std::string img = a.ini.get(key, "Image");   // (a missing one just fails to read, on the reader thread)
-    if (!img.empty()) r.copies.push_back(img);
-    const std::string pk = a.ini.get(key, "MusicPackage"), wv = a.ini.get(key, "MusicWave");
-    if (!pk.empty()) r.packages.push_back(pk);
-    else for (const char *p : kTracks[g].packages) if (p) r.packages.push_back(p);
-    if (!wv.empty()) r.waves.push_back(wv);
-    else for (const char *w : kTracks[g].waves) if (w) r.waves.push_back(w);
-    if (pk.empty() && wv.empty()) r.pin = kTracks[g].pin;
+    // (chamado a cada quadro: a pasta e relida no maximo a cada 2 s)
+    static std::map<int, std::pair<Uint64, bool>> seen;
+    auto &c = seen[g];
+    const std::string dir = music_dir(g);
+    if (!c.first || SDL_GetTicks() - c.first > 2000) c = { SDL_GetTicks(), !music_files(dir).empty() };
+    if (c.second) r.copies.push_back(dir);   // a chave muda so quando a pasta aparece ou some
     if (r.copies.empty()) r.game = -1;
     return r;
 }
@@ -294,7 +419,7 @@ bool music_has_source(const App &a, int g) { return g >= 0 && g < G_COUNT && req
 
 bool music_any_source(const App &a)
 {
-    for (int g = 0; g < G_COUNT; g++) if (game_in_library(a.st[g]) && music_has_source(a, g)) return true;
+    for (int g = 0; g < G_COUNT; g++) if (music_has_source(a, g)) return true;   // (Colecao: a pasta basta)
     return false;
 }
 

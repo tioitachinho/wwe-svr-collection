@@ -770,8 +770,9 @@ void front_draw(App &a, ImVec2 size)
         const bool up = ImGui::IsKeyPressed(ImGuiKey_GamepadDpadUp, false) || ImGui::IsKeyPressed(ImGuiKey_GamepadLStickUp, false);
         const bool down = ImGui::IsKeyPressed(ImGuiKey_GamepadDpadDown, false) || ImGui::IsKeyPressed(ImGuiKey_GamepadLStickDown, false);
         if (a.frontSel >= 10) {
-            if (left || ImGui::IsKeyPressed(ImGuiKey_GamepadL1, false)) a.frontSel = a.frontSel == 13 ? 12 : 10;
-            if (right || ImGui::IsKeyPressed(ImGuiKey_GamepadR1, false)) a.frontSel = a.frontSel == 10 ? 12 : 13;
+            // na tela, da esquerda para a direita: JOGADOR (10), MUSICA (11), BAIXAR CAPAS (12), SAIR (13)
+            if (left || ImGui::IsKeyPressed(ImGuiKey_GamepadL1, false)) a.frontSel = std::max(10, a.frontSel - 1);
+            if (right || ImGui::IsKeyPressed(ImGuiKey_GamepadR1, false)) a.frontSel = std::min(13, a.frontSel + 1);
             if (down) a.frontSel = 0;
         } else {
             if (left) turn(a, -1);
@@ -978,6 +979,31 @@ void front_draw(App &a, ImVec2 size)
             if (ImGui::IsItemHovered(ImGuiHoveredFlags_DelayNormal))
                 ImGui::SetTooltip("Baixa a capa e o fundo de cada jogo (x360db e LaunchBox) para uso offline. "
                                   "Artes somente leitura e fundos PNG seus não são substituídos.");
+        }
+        // COGBox (Shagg 1 Nov): MUSIC liga / desliga a musica da biblioteca (music.cpp); M e R3 tambem. Na Colecao as faixas
+        // vem de musicas\<ano>\: sem nenhuma, o botao abre essa pasta (criada na hora) para o jogador colocar as suas.
+        {
+            const bool any = music_any_source(a);
+            const char *ml = !any ? "MÚSICA" : music_on(a) ? "MÚSICA: LIGADA" : "MÚSICA: DESLIGADA";
+            ImVec2 ms(F_BOLD->CalcTextSizeA(FS(F_BOLD), FLT_MAX, 0, ml).x + S(36), bh);
+            place(ms.x);
+            const bool key = !ImGui::GetIO().WantTextInput && !a.modal.open && !ImGui::IsPopupOpen("", ImGuiPopupFlags_AnyPopupId) &&
+                             ImGui::IsKeyPressed(ImGuiKey_M, false);
+            if (th_button(ml, ms, true, F_BOLD, a.padConnected && a.frontSel == 11) || (nav && ImGui::IsKeyPressed(ImGuiKey_GamepadR3, false)) ||
+                (nav && a.padConnected && a.frontSel == 11 && ImGui::IsKeyPressed(ImGuiKey_GamepadFaceDown, false)) || key) {
+                if (any) music_set_on(a, !music_on(a));
+                else {
+                    const std::string dir = join(exe_dir(), "musicas");
+                    for (int g = 0; g < G_ALL; g++) make_dirs(join(dir, game_def(g).key));
+                    shell_open(dir);
+                    set_message(a, "Coloque músicas (MP3, WAV, M4A, WMA ou FLAC) na pasta do ano de cada jogo.", false);
+                }
+            }
+            if (ImGui::IsItemHovered(ImGuiHoveredFlags_DelayNormal))
+                ImGui::SetTooltip("%s", any ? "Toca uma música do jogo escolhido, da pasta musicas\<ano>, na biblioteca e na página "
+                                              "dele. A cada vez que o jogo volta a ser escolhido, toca a próxima. M liga e desliga."
+                                            : "Abre a pasta musicas. Coloque MP3, WAV, M4A, WMA ou FLAC na pasta do ano de cada jogo "
+                                              "(por exemplo musicas\2008), e o launcher toca a do jogo escolhido.");
         }
     }
     // L-4: COGBox or a game's files inside a cloud-synced folder (OneDrive, Dropbox, Google Drive, iCloud) - a short
