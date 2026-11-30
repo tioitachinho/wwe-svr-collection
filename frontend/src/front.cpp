@@ -163,47 +163,77 @@ static bool http_get_from(const wchar_t *host, const std::wstring &path, std::st
     return ok && !out.empty();
 }
 
-static bool art_download_one(int game)
-{
-    const auto &def = game_def(game);
-    char titleId[9];
-    std::snprintf(titleId, sizeof titleId, "%08X", def.titleId);
-    const auto path = L"/titles/" + widen(titleId) + L"/artwork/boxart.jpg";
-    std::string data;
+// COGBox art_download_start (front.cpp, MIT): a capa e o fundo de cada jogo no x360db, e por cima as imagens maiores
+// escolhidas a dedo no LaunchBox Games Database (images.launchbox-app.com), por URL fixa. Nada e hospedado pela Colecao.
+// Adaptacao WWE: um arquivo somente leitura (as artes aprovadas da montagem privada) nunca e sobrescrito, e um fundo
+// <ano>-background.png do usuario continua valendo sobre o -background.jpg baixado (update_covers).
+static const struct { const char *key, *suffix; const wchar_t *path; } kArtHd[] = {
+    { "2008", "-boxart.jpg",     L"/80f29d76-382e-4073-90e7-b5862ee861c0.jpg" },   // capa NA 640x904
+    { "2009", "-boxart.jpg",     L"/9fda1831-3374-49aa-bef0-18e145107a1c.jpg" },   // capa NA 640x907
+    { "2011", "-boxart.jpg",     L"/3bd94045-5edd-4464-b33d-774e3f966482.jpg" },   // capa NA 1000x1409
+    { "2011", "-background.jpg", L"/b159739e-cb34-4ce1-b089-718cfbc1925a.jpg" },   // papel de parede oficial THQ 1920x1200
+};   // 2010: a capa NA do LaunchBox e um PNG reconstruido e os fundos sao montagens de fas; fica o x360db
 
-    // Feed synthetic artwork only in the existing screenshot test mode.
-    bool fetched;
-    if (const char *fixture = getenv("COGBOX_SHOT") ? getenv("COGBOX_SHOT_COVER_FIXTURE") : nullptr) {
-        fetched = read_file(join(fixture, titleId + std::string(".jpg")), data, 16u << 20);
-    } else {
-        fetched = http_get_from(L"xenia-manager.github.io", L"/gamesdatabase" + path, data) ||
-            http_get_from(L"raw.githubusercontent.com", L"/xenia-manager/x360db/main" + path, data);
-    }
+static bool art_jpeg_ok(const std::string &data)
+{
     const auto *bytes = reinterpret_cast<const unsigned char *>(data.data());
     const auto length = static_cast<int>(data.size());
     int w = 0, h = 0, n = 0;
-    if (!fetched || length < 3 || bytes[0] != 0xff || bytes[1] != 0xd8 ||
-        !stbi_info_from_memory(bytes, length, &w, &h, &n) ||
+    if (length < 3 || bytes[0] != 0xff || bytes[1] != 0xd8 || !stbi_info_from_memory(bytes, length, &w, &h, &n) ||
         w < 16 || h < 16 || w > 4096 || h > 4096) return false;
     auto *pixels = stbi_load_from_memory(bytes, length, &w, &h, &n, 4);
     if (!pixels) return false;
     stbi_image_free(pixels);
+    return true;
+}
+
+static bool art_write(const std::string &file, const std::string &data)
+{
+    const DWORD attr = GetFileAttributesW(widen(file).c_str());
+    if (attr != INVALID_FILE_ATTRIBUTES && (attr & FILE_ATTRIBUTE_READONLY)) return true;   // arte protegida: fica como esta
+    return write_file(file, data);
+}
+
+// Uma imagem do jogo: "boxart" ou "background". Devolve se gravou.
+static bool art_download_one(int game, const char *what)
+{
+    const auto &def = game_def(game);
+    char titleId[9];
+    std::snprintf(titleId, sizeof titleId, "%08X", def.titleId);
+    const std::string suffix = std::string("-") + what + ".jpg";
     const auto dir = join(exe_dir(), "covers");
+    const auto file = join(dir, std::string(def.key) + suffix);
+    std::string data;
+    // Feed synthetic artwork only in the existing screenshot test mode.
+    if (const char *fixture = getenv("COGBOX_SHOT") ? getenv("COGBOX_SHOT_COVER_FIXTURE") : nullptr) {
+        const std::string name = titleId + (std::string(what) == "boxart" ? std::string(".jpg") : "-" + std::string(what) + ".jpg");
+        if (!read_file(join(fixture, name), data, 16u << 20) || !art_jpeg_ok(data)) return false;
+        make_dirs(dir);
+        return art_write(file, data);
+    }
+    for (const auto &h : kArtHd)
+        if (!strcmp(h.key, def.key) && suffix == h.suffix && http_get_from(L"images.launchbox-app.com", h.path, data) &&
+            art_jpeg_ok(data)) { make_dirs(dir); return art_write(file, data); }
+    const auto path = L"/titles/" + widen(titleId) + L"/artwork/" + widen(what) + L".jpg";
+    const bool fetched = http_get_from(L"xenia-manager.github.io", L"/gamesdatabase" + path, data) ||
+                         http_get_from(L"raw.githubusercontent.com", L"/xenia-manager/x360db/main" + path, data);
+    if (!fetched || !art_jpeg_ok(data)) return false;
     make_dirs(dir);
-    return write_file(join(dir, std::string(def.key) + "-boxart.jpg"), data);
+    return art_write(file, data);
 }
 
 static bool art_download_start(const App &a, bool requested)
 {
-    std::vector<int> games;
+    std::vector<std::pair<int, const char *>> games;   // (jogo, "boxart" | "background")
     for (int g = 0; g < G_ALL; ++g) {
-        if (requested || !a.cover[g].tex) games.push_back(g);
+        if (requested || !a.cover[g].tex) games.push_back({ g, "boxart" });
+        if (requested || !a.backdrop[g].tex) games.push_back({ g, "background" });
     }
     int idle = 0;
     if (games.empty() || !g_artState.compare_exchange_strong(idle, 1)) return false;
     std::thread([games = std::move(games), requested] {
         size_t downloaded = 0;
-        for (int game : games) downloaded += art_download_one(game);
+        for (const auto &[game, what] : games) downloaded += art_download_one(game, what);
         g_artState = requested ? (downloaded == games.size() ? 2 : downloaded == 0 ? 3 : 4)
                                : (downloaded ? 5 : 0);
     }).detach();
@@ -946,7 +976,8 @@ void front_draw(App &a, ImVec2 size)
                 th_button(label, bs, false, F_BOLD, false);
             }
             if (ImGui::IsItemHovered(ImGuiHoveredFlags_DelayNormal))
-                ImGui::SetTooltip("Baixa as capas do x360db para uso offline.");
+                ImGui::SetTooltip("Baixa a capa e o fundo de cada jogo (x360db e LaunchBox) para uso offline. "
+                                  "Artes somente leitura e fundos PNG seus não são substituídos.");
         }
     }
     // L-4: COGBox or a game's files inside a cloud-synced folder (OneDrive, Dropbox, Google Drive, iCloud) - a short
