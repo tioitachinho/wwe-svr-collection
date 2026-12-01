@@ -93,7 +93,7 @@ static void refresh_cover(App &a, Cover &cover, const std::string &base,
 static void update_covers(App &a, bool force)
 {
     static const char *const covers[] = { ".png", ".jpg", ".jpeg", "-boxart.jpg", "-download" };
-    static const char *const backdrops[] = { "-background.png", "-background.jpg" };
+    static const char *const backdrops[] = { "-background.png", "-background-hd.png", "-background.jpg" };
     static std::array<std::array<CoverFileStamp, std::size(covers)>, G_ALL> coverFiles;
     static std::array<std::array<CoverFileStamp, std::size(backdrops)>, G_ALL> backdropFiles;
     const auto dir = join(exe_dir(), "covers");
@@ -131,7 +131,7 @@ bool cover_set_from_file(App &a, int g, const std::string &path)
 // x360db provides box art for identification in local game libraries. See BUILD.md.
 #include <winhttp.h>
 static std::atomic<int> g_artState{0};   // 0 idle, 1 working, 2 done, 3 failed
-static bool http_get_from(const wchar_t *host, const std::wstring &path, std::string &out)
+static bool http_get_from(const wchar_t *host, const std::wstring &path, std::string &out, bool follow = false)
 {
     out.clear();
     bool ok = false;
@@ -140,7 +140,8 @@ static bool http_get_from(const wchar_t *host, const std::wstring &path, std::st
     WinHttpSetTimeouts(s, 8000, 8000, 10000, 20000);
     HINTERNET c = WinHttpConnect(s, host, INTERNET_DEFAULT_HTTPS_PORT, 0);
     HINTERNET r = c ? WinHttpOpenRequest(c, L"GET", path.c_str(), NULL, WINHTTP_NO_REFERER, WINHTTP_DEFAULT_ACCEPT_TYPES, WINHTTP_FLAG_SECURE) : NULL;
-    DWORD redirect = WINHTTP_OPTION_REDIRECT_POLICY_NEVER;
+    // (follow: so a release da Colecao no GitHub, que redireciona ao servidor de arquivos dele; nunca de https para http)
+    DWORD redirect = follow ? WINHTTP_OPTION_REDIRECT_POLICY_DISALLOW_HTTPS_TO_HTTP : WINHTTP_OPTION_REDIRECT_POLICY_NEVER;
     if (r && WinHttpSetOption(r, WINHTTP_OPTION_REDIRECT_POLICY, &redirect, sizeof redirect) &&
         WinHttpSendRequest(r, WINHTTP_NO_ADDITIONAL_HEADERS, 0, WINHTTP_NO_REQUEST_DATA, 0, 0, 0) && WinHttpReceiveResponse(r, NULL)) {
         DWORD status = 0, size = sizeof status;
@@ -174,12 +175,33 @@ static const struct { const char *key, *suffix; const wchar_t *path; } kArtHd[] 
     { "2011", "-background.jpg", L"/b159739e-cb34-4ce1-b089-718cfbc1925a.jpg" },   // papel de parede oficial THQ 1920x1200
 };   // 2010: a capa NA do LaunchBox e um PNG reconstruido e os fundos sao montagens de fas; fica o x360db
 
+// As capas e fundos restaurados do usuario, publicados como arquivos da release "artes" do repositorio da Colecao
+// (decisao do usuario, 01/12/2026: ele hospeda as proprias artes e as retira se pedirem). Primeira fonte; se a release
+// ainda nao existir ou falhar, ficam o LaunchBox e o x360db abaixo. O fundo e PNG e vai para <ano>-background-hd.png,
+// para um <ano>-background.png proprio do jogador continuar valendo.
+static const wchar_t kArtRelease[] = L"/tioitachinho/wwe-svr-collection/releases/download/artes/";
+
+static bool art_png_ok(const std::string &data);
 static bool art_jpeg_ok(const std::string &data)
 {
     const auto *bytes = reinterpret_cast<const unsigned char *>(data.data());
     const auto length = static_cast<int>(data.size());
     int w = 0, h = 0, n = 0;
     if (length < 3 || bytes[0] != 0xff || bytes[1] != 0xd8 || !stbi_info_from_memory(bytes, length, &w, &h, &n) ||
+        w < 16 || h < 16 || w > 4096 || h > 4096) return false;
+    auto *pixels = stbi_load_from_memory(bytes, length, &w, &h, &n, 4);
+    if (!pixels) return false;
+    stbi_image_free(pixels);
+    return true;
+}
+
+static bool art_png_ok(const std::string &data)
+{
+    const auto *bytes = reinterpret_cast<const unsigned char *>(data.data());
+    const auto length = static_cast<int>(data.size());
+    int w = 0, h = 0, n = 0;
+    static const unsigned char kPng[8] = { 0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a };
+    if (length < 8 || memcmp(bytes, kPng, 8) != 0 || !stbi_info_from_memory(bytes, length, &w, &h, &n) ||
         w < 16 || h < 16 || w > 4096 || h > 4096) return false;
     auto *pixels = stbi_load_from_memory(bytes, length, &w, &h, &n, 4);
     if (!pixels) return false;
@@ -210,6 +232,14 @@ static bool art_download_one(int game, const char *what)
         if (!read_file(join(fixture, name), data, 16u << 20) || !art_jpeg_ok(data)) return false;
         make_dirs(dir);
         return art_write(file, data);
+    }
+    {   // 1) a release "artes" da Colecao (as artes restauradas do usuario)
+        const bool box = std::string(what) == "boxart";
+        const std::string name = std::string(def.key) + (box ? "-boxart.jpg" : "-background.png");
+        if (http_get_from(L"github.com", kArtRelease + widen(name), data, true) && (box ? art_jpeg_ok(data) : art_png_ok(data))) {
+            make_dirs(dir);
+            return art_write(box ? file : join(dir, std::string(def.key) + "-background-hd.png"), data);
+        }
     }
     for (const auto &h : kArtHd)
         if (!strcmp(h.key, def.key) && suffix == h.suffix && http_get_from(L"images.launchbox-app.com", h.path, data) &&

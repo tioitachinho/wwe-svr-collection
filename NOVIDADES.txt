@@ -1,12 +1,10 @@
 WWE SmackDown vs. Raw Collection - o que mudou em cada versão (a primeira seção é a versão instalada)
 
-## 0.2.0 (em teste)
-- Configurações: as opções do launcher nativo e das páginas internas do SvR 2011 na tela da coleção; as teclas do F4 e as opções novas das versões 3.0/4.0 dos ports 2008-2010. O nome original em inglês aparece ao passar o mouse.
-- F1 durante o jogo abre o painel de configurações da coleção por cima do jogo, nos quatro títulos (no 2011, o menu Online do port passou para o F3).
-- Atualizar port: o launcher avisa quando sai versão nova de um port e instala pelo botão na aba Jogabilidade, mostrando o que mudou.
-- BAIXAR CAPAS baixa a capa e o fundo de cada jogo. Botão MÚSICA: toca as músicas da pasta musicas\<ano>.
-- Aba Conteúdo: Procurar as ISOs numa pasta. Aba Sobre: atualizar a coleção com um pacote baixado e desfazer a última atualização.
-- A atualização da coleção mantém os ports que você atualizou, e a coleção continua funcionando se a pasta mudar de lugar.
-
 ## 0.1.0 Early Access
-- Primeira versão pública: interface no estilo do COGBox, os quatro ports oficiais incluídos, só a ISO do jogador.
+- Primeira versão pública: interface no estilo do COGBox, os quatro ports oficiais incluídos (2008 3.0, 2009 4.0, 2010 3.0, 2011 2.2.6), só a ISO do jogador.
+- F1 durante o jogo abre o painel de configurações da coleção por cima do jogo, nos quatro títulos (Back + Start no controle no 2008-2010). No 2011, o menu Online do port passou para o F3 e o F12 ("Report a problem") foi desativado: use "Relatar um problema do port" na aba Conteúdo.
+- Configurações: as opções do launcher nativo do SvR 2011 e as teclas do F4 na tela da coleção; uma dica por botão; painel transparente fora do jogo.
+- Atualizar port: o launcher avisa quando sai versão nova de um port, instala pelo botão na aba Conteúdo e mostra sempre as novidades da versão mais recente, com a data de lançamento.
+- Interface em português ou inglês (aba Sobre). Atualizar a coleção com um pacote baixado e desfazer a última atualização (aba Sobre).
+- Botão MÚSICA: toca a música do menu lida da sua cópia de cada jogo, como no COGBox.
+- Capas e fundos baixados ao abrir. Procurar as ISOs numa pasta; a coleção continua funcionando se a pasta mudar de lugar.

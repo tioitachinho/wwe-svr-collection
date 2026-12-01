@@ -575,3 +575,8 @@ Toca as músicas do menu do jogo escolhido, lidas da sua cópia do jogo (como no
 Abre a pasta musicas. Coloque MP3, WAV, M4A, WMA ou FLAC na pasta do ano de cada jogo (por exemplo musicas/2008). Com a cópia do jogo cadastrada, toca a música do próprio jogo. = Opens the musicas folder. Put MP3, WAV, M4A, WMA or FLAC files in each game's year folder (for example musicas/2008). With the game copy registered, it plays the game's own music.
 Liga e desliga a música do menu do jogo escolhido, lida da sua cópia (ISO) do jogo, como no COGBox. A tecla M também liga e desliga. = Turns the chosen game's menu music on and off, read from your copy (ISO) of the game, as COGBox does. The M key also turns it on and off.
 Liga e desliga a música do menu dos jogos. A música só toca depois que você adicionar a cópia (ISO) do jogo; até lá o botão não toca nada. A tecla M também liga e desliga. = Turns the games' menu music on and off. Music only plays after you add the game's copy (ISO); until then the button plays nothing. The M key also turns it on and off.
+Novidades da versão {1} (em inglês): = What's new in version {1}:
+Novidades da versão {1}, de {2} (em inglês): = What's new in version {1}, released {2}:
+O autor não descreveu as mudanças desta versão. = The author did not describe the changes in this version.
+Relatar um problema do port = Report a port problem
+Abre no navegador a página de problemas (Issues) do port deste jogo, no GitHub do autor, para relatar um erro do jogo. = Opens this game's port Issues page on the author's GitHub in the browser, to report a game bug.

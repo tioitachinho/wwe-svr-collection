@@ -19,23 +19,27 @@ The Collection identifies the game from the ISO and refuses titles or editions t
 
 The interface follows COGBox's layout: a carousel of the four games, mouse, keyboard and controller, fullscreen (F11) and per-game settings pages. The **Display, Graphics, Controls, Gameplay and Audio** pages show only the options each port actually reads — the same as the in-game F1 menu (2008–2010) and the 2011 launcher's Settings tab. They are written to the port's `svr<year>.toml` when you press **SALVAR** (Save) or **Jogar**. Options a port doesn't offer are not shown.
 
-**Profiles and saves** backs up and restores saves; **Content** registers the ISO, imports DLC (2009–2011) and opens the 2011 native tools (Mod Maker, music, entrance movies); **About** shows versions, credits, licenses, each port's source code, port updates and session diagnostics. COGBox's Achievements, Social and Fabricator are not part of the Collection: they are services of the Gears of War games.
+**In game, F1** opens the Collection's settings panel on top of the game, in all four titles (on 2008–2010, Back + Start on a controller as well). On 2011 the port's Online menu moves to F3, and the F12 "Report a problem" screen is turned off: to report a problem, use **Relatar um problema do port** (Report a port problem) in the Content tab, which opens the port's GitHub Issues page.
 
-No game covers or backgrounds are in the ZIP. When covers are missing, the launcher requests them from the community x360db database (via GitHub) at startup and when **BAIXAR CAPAS** is pressed. Backgrounds are not downloaded in this version. You can drop your own picture on the window to replace the selected game's cover.
+**Profiles and saves** backs up and restores saves. **Content** registers the ISO (or searches a folder for the ISOs), imports DLC (2009–2011), opens the 2011 native tools (Mod Maker, music, entrance movies) and gathers everything about each game's port: installed version, update, what's new in the latest version with its release date, and the report-a-problem button. **About** shows versions, credits, licenses, the interface language (Portuguese or English) and the Collection's own update. Every button shows a tip with its purpose on mouse-over. COGBox's Achievements, Social and Fabricator are not part of the Collection: they are services of the Gears of War games.
+
+**Covers and backgrounds.** The ZIP has no covers or backgrounds. At startup (and with **BAIXAR CAPAS**), the launcher downloads the missing ones: first the restored artwork published in this project's `artes` GitHub release; failing that, the LaunchBox Games Database and the community x360db database. You can drop your own picture on the window to replace the selected game's cover.
+
+**Music.** The **MÚSICA** button (or the M key) turns the menu music on and off, as in COGBox. The music is read from your own copy of the game: the 2008, 2009 and 2010 soundtrack tracks come from the ISO, decoded by the FFmpeg shipped with the package, and the 19 2011 menu songs come from the 2011 installation, through the vgmstream the port itself ships. Without a registered ISO, nothing plays.
 
 ## Updates
 
-- In the Collection folder, `powershell -NoProfile -ExecutionPolicy Bypass -File .\Update-Collection.ps1 -Package <zip> -Sha256 <hash>` updates the Collection and the port programs listed in the new package's manifest. It keeps the ISO, the 2011 extraction, saves, DLC, mods, music, each port's settings (`svr<year>.toml`), `covers/`, `Collection.ini` and `WWECollection.ini`. It keeps a copy of everything it replaces in `update-backups/`; the same command with `-Rollback` instead of `-Package` and `-Sha256` undoes the last update.
-- `Update-Ports.ps1` remains available for port updates from a JSON plan.
+- **Ports:** the Collection tells you when an author publishes a new port version. In **Configurações > Conteúdo** (Settings > Content), **Atualizar port** downloads it from the author's GitHub, checks the file and replaces only the port's programs, rolling back automatically if anything fails.
+- **Collection:** in **Configurações > Sobre** (Settings > About), pick the ZIP of a new version to update, or undo the last update. The same works from the Collection folder with `powershell -NoProfile -ExecutionPolicy Bypass -File .\Update-Collection.ps1 -Package <zip> -Sha256 <hash>` (and `-Rollback` to undo). Updates keep the ISO, the 2011 extraction, saves, DLC, mods, music, each port's settings (`svr<year>.toml`), ports you already updated, `covers/`, `Collection.ini` and `WWECollection.ini`, and keep a copy of everything replaced in `update-backups/`.
 - Close the Collection and the games before updating.
 
 ## Included ports
 
 | Game | Port | License | Source code (exact commit) |
 | --- | --- | --- | --- |
-| 2008 | SVR2008-NATIVE v2.2.1, by nefariousjosiah | GPL-3.0 | github.com/nefariousjosiah/WWE-SVR2008-RECOMP @ `92e93446954e5cbe15ffeb7f46f11f85dbc92dc2` |
-| 2009 | SVR2009-NATIVE v3.0, by nefariousjosiah | GPL-3.0 | github.com/nefariousjosiah/WWE-SVR2009-RECOMP @ `cafdb13638ddaa293cfb75cdfea8919ff89f0b51` |
-| 2010 | SVR2010-NATIVE v2.2.1, by nefariousjosiah | GPL-3.0 | github.com/nefariousjosiah/WWE-SVR2010-RECOMP @ `ad9af9c30dfc560076f8d4398729337a4ac5af0c` |
+| 2008 | SVR2008-NATIVE v3.0, by nefariousjosiah | GPL-3.0 | github.com/nefariousjosiah/WWE-SVR2008-RECOMP @ `72d4aefb63161cc967b1e67db8bb2aea10b59b5d` |
+| 2009 | SVR2009-NATIVE v4.0, by nefariousjosiah | GPL-3.0 | github.com/nefariousjosiah/WWE-SVR2009-RECOMP @ `b802b3bc94429bfac1e8435c07b22123f5fc5c0e` |
+| 2010 | SVR2010-NATIVE v3.0, by nefariousjosiah | GPL-3.0 | github.com/nefariousjosiah/WWE-SVR2010-RECOMP @ `c9474342a96f8d3318826d34cc5885cf9247aca0` |
 | 2011 | SvR2011-PC v2.2.6, by KaikoClanworth1 and contributors | MIT, with LGPL-2.1 and other third-party components | github.com/KaikoClanworth1/wwe-svr2011-pc @ `bc033bc4cff8a5c7bee385f954c78a279d4d2fb6` |
 
 Each `ports/<year>` folder carries its release's own licenses and notices and a `SOURCE.txt` with the source-code offer. Source-code requests: <<CONTATO-OFERTA-FONTE>>. The 2011 Android build, Bundled Mods and NVIDIA DLSS files (`nvngx_dlss.dll` and its licence) are left out of the package, so the 2011 `release_files.txt` comes without their lines and the native launcher doesn't try to download them. If you have a compatible NVIDIA card and want DLSS in 2011, put your own `nvngx_dlss.dll` in `ports/2011`: the port only offers DLSS when the file is there.

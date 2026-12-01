@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.1.0 Early Access — 2026-12-01 (release)
+
+- Ports updated to the authors' latest Windows releases: 2008 v3.0, 2009 v4.0, 2010 v3.0 (2011 stays v2.2.6, the latest), with matching source commits in `SOURCE.txt`, the READMEs and `THIRD_PARTY_NOTICES.md`.
+- In game, F1 opens the Collection's settings panel on top of the game in all four titles (Back + Start on a controller for 2008–2010); on 2011 the port's Online menu moves to F3 and the F12 "Report a problem" screen is turned off. Each game's Content tab has a "Report a port problem" button that opens the port's GitHub Issues page.
+- Settings pages carry the 2011 native launcher's options and the F4 keys; every button has its own tooltip; the settings panel is translucent outside the game, as in COGBox.
+- Port updates from the interface: the Collection checks each port's latest GitHub release, warns about new versions, installs them transactionally, and always shows the latest release notes with the release date. The Collection itself can be updated or rolled back from the About tab.
+- Interface in Portuguese or English (About tab).
+- MÚSICA plays the menu music read from the user's own copy of each game, as in COGBox (FFmpeg 9.0.2 XMA decoder DLLs from COGBox 0.6.9 for 2008–2010; the 2011 port's own vgmstream for 2011). Without a registered ISO nothing plays.
+- Covers and backgrounds are downloaded at startup from the project's `artes` release, falling back to LaunchBox and x360db.
+- Search a folder for the ISOs; paths are fixed when the Collection folder moves.
+
 ## 0.1.0 Early Access, full-ui-r6 candidate — 2026-11-30
 
 - No NVIDIA DLSS files in the package: `ports/2011` leaves out `nvngx_dlss.dll` and `NVIDIA DLSS licence.txt`. SvR 2011 starts without them; users with a compatible card can add their own `nvngx_dlss.dll` to `ports/2011`.

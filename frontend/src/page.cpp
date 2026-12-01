@@ -2344,14 +2344,14 @@ static void wwe_keys_section(App &a, int g, bool enabled)
 // arquivos por fora dele.
 struct PortRelease { const char *api, *asset, *defaultVersion; };
 static const PortRelease kPortRelease[G_COUNT] = {   // (as versoes padrao: as que o pacote traz)
-    { "/repos/nefariousjosiah/WWE-SVR2008-RECOMP/releases/latest", "SVR2008-NATIVE.zip", "2.2.1" },
-    { "/repos/nefariousjosiah/WWE-SVR2009-RECOMP/releases/latest", "SVR2009-NATIVE.zip", "3.0" },
-    { "/repos/nefariousjosiah/WWE-SVR2010-RECOMP/releases/latest", "SVR2010-NATIVE.zip", "2.2.1" },
+    { "/repos/nefariousjosiah/WWE-SVR2008-RECOMP/releases/latest", "SVR2008-NATIVE.zip", "3.0" },
+    { "/repos/nefariousjosiah/WWE-SVR2009-RECOMP/releases/latest", "SVR2009-NATIVE.zip", "4.0" },
+    { "/repos/nefariousjosiah/WWE-SVR2010-RECOMP/releases/latest", "SVR2010-NATIVE.zip", "3.0" },
     { "/repos/KaikoClanworth1/wwe-svr2011-pc/releases/latest", "SvR2011-PC-v", "2.2.6" },
 };
 struct PortCheck {
     std::atomic<int> state{0};     // 0 parado, 1 consultando, 2 respondeu, 3 falhou
-    std::string latest, page, zipUrl, sha256, notes;
+    std::string latest, page, zipUrl, sha256, notes, published;   // published: DD/MM/AAAA da release
     std::atomic<int> install{0};   // 0 parado, 1 baixando, 2 instalando, 3 pronto, 4 falhou
     std::atomic<int> percent{0};
     std::string installError;
@@ -2450,7 +2450,14 @@ static std::string release_changes(const std::string &body)
     if (end == std::string::npos) end = text.find("\n## ", at);
     if (end == std::string::npos) end = text.find("\n### ", at);
     text = text.substr(at, end == std::string::npos ? std::string::npos : end - at);
-    for (char c : text) if (c != '*' && c != '`') out += c;
+    // (sem * e `, e sem emojis: caracteres fora do plano basico, de 4 bytes em UTF-8, que a fonte nao tem; nem o espaco
+    // que vinha depois deles)
+    for (size_t i = 0; i < text.size(); i++) {
+        const unsigned char c = (unsigned char)text[i];
+        if (c >= 0xF0) { i += 3; if (i + 1 < text.size() && text[i + 1] == ' ') i++; continue; }
+        if (c == 0xEF && i + 2 < text.size() && (unsigned char)text[i + 1] == 0xB8 && (unsigned char)text[i + 2] == 0x8F) { i += 2; continue; }   // U+FE0F
+        if (c != '*' && c != '`') out += text[i];
+    }
     while (!out.empty() && (out.back() == '\n' || out.back() == ' ')) out.pop_back();
     while (!out.empty() && out.front() == '\n') out.erase(out.begin());
     return out;
@@ -2570,6 +2577,9 @@ static void port_check_start(int g, bool force = false)
         g_port[g].latest = ver;
         g_port[g].page = page.rfind("https://github.com/", 0) == 0 ? page : std::string();
         g_port[g].notes = release_changes(json_string(body, "body"));
+        const std::string when = json_string(body, "published_at");   // "2026-11-28T12:34:56Z"
+        g_port[g].published = when.size() >= 10 && when[4] == '-' && when[7] == '-'
+                                  ? when.substr(8, 2) + "/" + when.substr(5, 2) + "/" + when.substr(0, 4) : std::string();
         g_port[g].zipUrl = zip.rfind("https://github.com/", 0) == 0 ? zip : std::string();
         g_port[g].sha256 = sha.size() == 64 ? sha : std::string();
         g_port[g].state = ok && !ver.empty() ? 2 : 3;
@@ -2709,9 +2719,14 @@ static void port_check_section(App &a, int g)
         if (small_button("Procurar agora")) port_check_start(g, true);
         ui_tip("Original: \"Check now\". Consulta a última versão publicada do port no GitHub dele.");
     }
-    std::string notes;
-    { std::lock_guard<std::mutex> lock(g_portMutex); notes = g_port[g].notes; }
-    if (st == 2) changes_box("##portnotes", trf("O que mudou na versão {1} (texto do autor do port, em inglês):", { latest }), notes);
+    std::string notes, published;
+    { std::lock_guard<std::mutex> lock(g_portMutex); notes = g_port[g].notes; published = g_port[g].published; }
+    // (sempre que a consulta respondeu, mesmo com o port em dia: o jogador ve o que a versao mais recente trouxe)
+    if (st == 2)
+        changes_box("##portnotes", published.empty()
+                        ? trf("Novidades da versão {1} (em inglês):", { latest })
+                        : trf("Novidades da versão {1}, de {2} (em inglês):", { latest, published }),
+                    notes.empty() ? std::string(tr("O autor não descreveu as mudanças desta versão.")) : notes);
 }
 
 // ETAPA 4.3: as ISOs de uma pasta (e subpastas, ate 4 niveis), identificadas pelo collection_media::Inspect; uma por
@@ -3018,6 +3033,14 @@ void page_draw(App &a, ImVec2 size)
                 ui_section("PORT DESTE JOGO");
                 lamp_line(a.st[g].ready == R_NO_PORT ? 3 : 1, port_credit(a, g));
                 port_check_section(a, g);
+                {   // no lugar do F12 do 2011 (desativado no Collection.exe): a pagina de Issues do GitHub do port
+                    std::string repo = kPortRelease[g].api;   // "/repos/<dono>/<projeto>/releases/latest"
+                    repo = repo.substr(7, repo.find("/releases") - 7);
+                    if (small_button("Relatar um problema do port",
+                                     "Abre no navegador a página de problemas (Issues) do port deste jogo, no GitHub do autor, "
+                                     "para relatar um erro do jogo."))
+                        shell_open("https://github.com/" + repo + "/issues");
+                }
             }
             if (column != 0) {
                 ui_section("DLC");

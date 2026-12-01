@@ -213,16 +213,16 @@ if ($outputItem.Attributes -band [IO.FileAttributes]::ReparsePoint) {
 
 # Releases Windows oficiais dos ports (SHA-256 confirmados na API do GitHub; ver BUILD.md) e a fonte correspondente.
 $portReleases = [ordered]@{
-    '2008' = @{ Sha256 = '5081bf0a76bcb9b59b223cf5fb349ab29939a26eb17d8505babc56924cf5f19e'; Name = 'SVR2008-NATIVE'; Version = 'v2.2.1'
-                Repo = 'https://github.com/nefariousjosiah/WWE-SVR2008-RECOMP'; Commit = '92e93446954e5cbe15ffeb7f46f11f85dbc92dc2'
+    '2008' = @{ Sha256 = 'c0b58b9375e8a5003d34ace3c5d2b7d7de79c7ab2629d2163315023db67f8e5f'; Name = 'SVR2008-NATIVE'; Version = 'v3.0'
+                Repo = 'https://github.com/nefariousjosiah/WWE-SVR2008-RECOMP'; Commit = '72d4aefb63161cc967b1e67db8bb2aea10b59b5d'
                 License = 'GNU General Public License v3.0 (licenses/this project (GPL-3.0).txt)'; Authors = 'nefariousjosiah'
                 Required = @('svr2008.exe', 'svr2008_vulkan.exe', 'rexruntime.dll', 'rexgpu-xenos.dll') }
-    '2009' = @{ Sha256 = '80d981b6dbf8d370f8dedf6e2ea1ee52c4733b1224121169e277d78e3935b471'; Name = 'SVR2009-NATIVE'; Version = 'v3.0'
-                Repo = 'https://github.com/nefariousjosiah/WWE-SVR2009-RECOMP'; Commit = 'cafdb13638ddaa293cfb75cdfea8919ff89f0b51'
+    '2009' = @{ Sha256 = '3c272752e9511eeb2d5895553bd6f1428411629d5cab05724ec0e068a5490707'; Name = 'SVR2009-NATIVE'; Version = 'v4.0'
+                Repo = 'https://github.com/nefariousjosiah/WWE-SVR2009-RECOMP'; Commit = 'b802b3bc94429bfac1e8435c07b22123f5fc5c0e'
                 License = 'GNU General Public License v3.0 (licenses/this project (GPL-3.0).txt)'; Authors = 'nefariousjosiah'
                 Required = @('svr2009.exe', 'svr2009_vulkan.exe', 'rexruntime.dll', 'rexgpu-xenos.dll') }
-    '2010' = @{ Sha256 = '3fd1890fe01560eedc7d7ff90abe521ac91fa0cf4deded8eb165723d27653052'; Name = 'SVR2010-NATIVE'; Version = 'v2.2.1'
-                Repo = 'https://github.com/nefariousjosiah/WWE-SVR2010-RECOMP'; Commit = 'ad9af9c30dfc560076f8d4398729337a4ac5af0c'
+    '2010' = @{ Sha256 = 'f74b5dda8a0e6e14f3f48d19cc21b536ca54165bf7ad200429ea18e28032c82f'; Name = 'SVR2010-NATIVE'; Version = 'v3.0'
+                Repo = 'https://github.com/nefariousjosiah/WWE-SVR2010-RECOMP'; Commit = 'c9474342a96f8d3318826d34cc5885cf9247aca0'
                 License = 'GNU General Public License v3.0 (licenses/this project (GPL-3.0).txt)'; Authors = 'nefariousjosiah'
                 Required = @('svr2010.exe', 'svr2010_vulkan.exe', 'rexruntime.dll', 'rexgpu-xenos.dll') }
     '2011' = @{ Sha256 = 'a36dcff33812471fbb7068d459f86482ab79d781269eeb2480a09332fe8eeb6e'; Name = 'SvR2011-PC'; Version = 'v2.2.6'

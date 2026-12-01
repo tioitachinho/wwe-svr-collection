@@ -421,6 +421,10 @@ bool launch(Ini& settings, const Game& g, Session& session, std::wstring& error,
                 arguments.push_back(L"--" + widen(key) + L"=" + widen(value));
         }
     }
+    // 2011: o F12 do port abre a tela "Report a problem", que manda o relatorio ao servidor do autor do port
+    // (report_page.cpp, cvar bind_report_problem). Decisao do usuario (01/12/2026): desativada; a interface tem o botao
+    // "Relatar um problema do port", que abre a pagina de Issues do GitHub do port.
+    if (g.year == 2011) arguments.push_back(L"--bind_report_problem=None");
     // Overlay da Collection (WWECollection.exe, F1 durante o jogo): o menu F1 do proprio port sai do teclado. O atalho e o
     // cvar bind_svr_settings do SDK (svr<ano>_app.h, 2008-2010); "None" nao corresponde a tecla nenhuma (keybinds.cpp).
     // So quando a interface avisa que o overlay esta ativo, para o Collection.exe usado sozinho manter o F1 do port.

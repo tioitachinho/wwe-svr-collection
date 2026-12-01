@@ -19,7 +19,7 @@ The following components are linked into `WWECollection.exe` or `Collection.exe`
 
 The isolated SDL3 build copy has filename-only `#line` directives in six GPU/render/window source files to prevent machine-specific paths appearing in diagnostic strings. This only changes source-location labels in diagnostics; the upstream SDL tree was not modified. The applicable upstream license remains unchanged.
 
-FFmpeg was disabled in the UI build (`COGBOX_NO_FFMPEG`); the UI binaries contain no FFmpeg, Tracy, libmspack, DXC/DXIL or NVIDIA code. The optional UI action for selecting a user's own DLSS file does not include that file. Windows system libraries are supplied by Windows. The `lang/` translation files come from COGBox (MIT); `lang/pt-BR.txt` has Collection corrections at its end.
+`WWECollection.exe` loads two unmodified FFmpeg 9.0.2 DLLs, `avcodec-63.dll` and `avutil-61.dll` (LGPL-2.1+, built with only the xma1/xma2 decoders, without `--enable-gpl` or `--enable-nonfree`), the same files shipped by COGBox 0.6.9, to decode the menu music from the user's own ISO. They are separate, replaceable DLLs; license and source details are in `licenses/FFmpeg-LGPL-2.1.txt` and `licenses/FFmpeg-NOTICE.txt` (source: https://ffmpeg.org/releases/ffmpeg-9.0.2.tar.xz). For SvR 2011 music the Collection runs the `vgmstream-cli.exe` that the 2011 port itself ships (`ports/2011/Mod Maker Tools/vgmstream`, ISC); the Collection adds no copy of it. The UI binaries contain no Tracy, libmspack, DXC/DXIL or NVIDIA code. The optional UI action for selecting a user's own DLSS file does not include that file. Windows system libraries are supplied by Windows. The `lang/` translation files come from COGBox (MIT); `lang/pt-BR.txt` has Collection corrections at its end, and `lang/en.txt` is the Collection's English translation.
 
 ## Bundled game ports (`ports/`)
 
@@ -27,9 +27,9 @@ The `ports/2008` … `ports/2011` folders are the official Windows releases of f
 
 | Folder | Release | License of the port's own code | Corresponding source |
 | --- | --- | --- | --- |
-| `ports/2008` | SVR2008-NATIVE v2.2.1 (nefariousjosiah) | GPL-3.0, `ports/2008/licenses/this project (GPL-3.0).txt` | https://github.com/nefariousjosiah/WWE-SVR2008-RECOMP, commit `92e93446954e5cbe15ffeb7f46f11f85dbc92dc2` |
-| `ports/2009` | SVR2009-NATIVE v3.0 (nefariousjosiah) | GPL-3.0, `ports/2009/licenses/this project (GPL-3.0).txt` | https://github.com/nefariousjosiah/WWE-SVR2009-RECOMP, commit `cafdb13638ddaa293cfb75cdfea8919ff89f0b51` (tag v3.0) |
-| `ports/2010` | SVR2010-NATIVE v2.2.1 (nefariousjosiah) | GPL-3.0, `ports/2010/licenses/this project (GPL-3.0).txt` | https://github.com/nefariousjosiah/WWE-SVR2010-RECOMP, commit `ad9af9c30dfc560076f8d4398729337a4ac5af0c` |
+| `ports/2008` | SVR2008-NATIVE v3.0 (nefariousjosiah) | GPL-3.0, `ports/2008/licenses/this project (GPL-3.0).txt` | https://github.com/nefariousjosiah/WWE-SVR2008-RECOMP, commit `72d4aefb63161cc967b1e67db8bb2aea10b59b5d` |
+| `ports/2009` | SVR2009-NATIVE v4.0 (nefariousjosiah) | GPL-3.0, `ports/2009/licenses/this project (GPL-3.0).txt` | https://github.com/nefariousjosiah/WWE-SVR2009-RECOMP, commit `b802b3bc94429bfac1e8435c07b22123f5fc5c0e` (tag v4.0) |
+| `ports/2010` | SVR2010-NATIVE v3.0 (nefariousjosiah) | GPL-3.0, `ports/2010/licenses/this project (GPL-3.0).txt` | https://github.com/nefariousjosiah/WWE-SVR2010-RECOMP, commit `c9474342a96f8d3318826d34cc5885cf9247aca0` |
 | `ports/2011` | SvR2011-PC v2.2.6 (KaikoClanworth1 and contributors) | MIT, `ports/2011/LICENSE-SvR2011-port.txt` (copied from the repository at the release commit) | https://github.com/KaikoClanworth1/wwe-svr2011-pc, commit `bc033bc4cff8a5c7bee385f954c78a279d4d2fb6` |
 
 **GPL-3.0 source offer (2008–2010).** The complete corresponding source of each GPL port is published at the repository and exact commit above. The Collection redistributes those binaries unmodified; if a listed source location stops being available, the Collection will provide a copy of the same source, for no more than the cost of physically performing the transfer, to anyone who received this package, for three years from the publication of this version, on request at <<CONTATO-OFERTA-FONTE>>. See `ports/<year>/SOURCE.txt`.
