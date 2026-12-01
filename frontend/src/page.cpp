@@ -2507,14 +2507,31 @@ static std::string json_string(const std::string &json, const char *field, size_
 
 // Updater::Check do port (sem rascunhos nem pre-releases: releases/latest): versao, pagina, ZIP e o SHA-256 que o GitHub
 // publica para o arquivo ("digest").
-static void port_check_start(int g)
+// A resposta fica guardada em .port-update\release-<ano>.json: a abertura reaproveita uma de ate 6 horas, e uma consulta
+// recusada (o GitHub aceita 60 consultas por hora sem conta) usa a ultima guardada em vez de falhar.
+static void port_check_start(int g, bool force = false)
 {
     if (g_port[g].state.load() == 1) return;
     g_port[g].state = 1;
-    std::thread([g] {
+    std::thread([g, force] {
+        const std::string dir = join(exe_dir(), ".port-update");
+        const std::string cache = join(dir, std::string("release-") + game_def(g).key + ".json");
         std::string body;
-        const bool ok = https_get(L"https://api.github.com" + widen(kPortRelease[g].api), &body, {}, nullptr,
-                                  L"Accept: application/vnd.github+json\r\n");
+        bool ok = false;
+        WIN32_FILE_ATTRIBUTE_DATA fa{};
+        const bool haveCache = GetFileAttributesExW(widen(cache).c_str(), GetFileExInfoStandard, &fa) != 0;
+        FILETIME nowFt;
+        GetSystemTimeAsFileTime(&nowFt);
+        const uint64_t now = ((uint64_t)nowFt.dwHighDateTime << 32) | nowFt.dwLowDateTime;
+        const uint64_t then = ((uint64_t)fa.ftLastWriteTime.dwHighDateTime << 32) | fa.ftLastWriteTime.dwLowDateTime;
+        if (!force && haveCache && now > then && (now - then) / 10000000ULL < 6 * 3600) ok = read_file(cache, body, 4u << 20);
+        if (!ok) {
+            body.clear();
+            ok = https_get(L"https://api.github.com" + widen(kPortRelease[g].api), &body, {}, nullptr,
+                           L"Accept: application/vnd.github+json\r\n") && body.find("\"tag_name\"") != std::string::npos;
+            if (ok) { make_dirs(dir); write_file(cache, body); }
+            else if (haveCache) { body.clear(); ok = read_file(cache, body, 4u << 20); }
+        }
         const std::string tag = ok ? json_string(body, "tag_name") : std::string();
         const std::string ver = !tag.empty() && (tag[0] == 'v' || tag[0] == 'V') ? tag.substr(1) : tag;
         std::string zip, sha;
@@ -2664,7 +2681,7 @@ static void port_check_section(App &a, int g)
         if (!page.empty()) { ImGui::SameLine(); if (small_button("Ver o que mudou")) shell_open(page); }
     } else if (st == 2) ui_note("O port está na versão mais recente (" + installed + ").");
     if (st != 1) {
-        if (small_button("Procurar agora")) port_check_start(g);
+        if (small_button("Procurar agora")) port_check_start(g, true);
         ui_tip("Original: \"Check now\". Consulta a última versão publicada do port no GitHub dele.");
     }
     std::string notes;
@@ -2757,7 +2774,7 @@ void page_draw(App &a, ImVec2 size)
     const float ty = p0.y + hh, tabH = T(30);
     ImGui::SetCursorScreenPos(ImVec2(p0.x + S(24), ty));
     const char *tabs[] = { "EXIBIÇÃO", "GRÁFICOS", "CONTROLES", "JOGABILIDADE",
-                           "ÁUDIO", "PERFIS E SAVES", "CONTEÚDO", "SOBRE" };
+                           "ÁUDIO", "PERFIS E SAVES", "CONTEÚDO", "PORT", "SOBRE" };
     const int tabCount = static_cast<int>(std::size(tabs));
     a.tab = std::clamp(a.tab, 0, tabCount - 1);
     const bool modal = a.modal.open || ImGui::IsPopupOpen("", ImGuiPopupFlags_AnyPopupId);
@@ -2855,7 +2872,6 @@ void page_draw(App &a, ImVec2 size)
                                      : "Copia as teclas definidas no port (F4 no jogo) para o perfil ativo da coleção.");
             }
             if (a.tab == 2 && g != G_GEARS1) wwe_keys_section(a, g, (idle || a.overlay) && a.st[g].ready != R_NO_PORT);
-            if (a.tab == 3) port_check_section(a, g);
             if (a.tab == 3 && g == G_GEARS1) {
                 ui_section("LAUNCHER NATIVO");
                 ui_note("Mods, músicas, elenco e opções online do SvR 2011 ficam no launcher do port.");
@@ -2965,14 +2981,6 @@ void page_draw(App &a, ImVec2 size)
                     if (scan && *scan && !shotScanned) { shotScanned = true; scan_media_folder(a, scan); }
                 }
                 ui_tip("Procura nesta pasta e nas subpastas as ISOs dos quatro jogos e cadastra as que ainda não estão na coleção.");
-                ui_section("PORT");
-                if (small_button("Abrir pasta do port") && st.ready != R_NO_PORT) open_folder(a, portDir);
-                ImGui::SameLine();
-                if (small_button("Usar outra pasta do port...") && idle) {
-                    const auto path = pick_folder(L"Selecione uma cópia privada do port");
-                    if (!path.empty()) collection_run_action(a, g, L"--set-port", "Cadastro do port", path);
-                }
-                ui_tip("Os ports já vêm na pasta ports da coleção. Use esta opção só para uma cópia própria.");
             }
             if (column != 0) {
                 ui_section("DLC");
@@ -2998,27 +3006,44 @@ void page_draw(App &a, ImVec2 size)
             }
         });
     }
+    // PORT: tudo o que e do port deste jogo num lugar so - qual e, a versao, a atualizacao (com o que mudou), a pasta e a
+    // recuperacao de uma troca de programas.
     if (a.tab == 7) {
         ui_columns([&](int column) {
             if (column <= 0) {
-                ui_section("WWE SMACKDOWN VS. RAW COLLECTION");
-                lamp_line(1, "WWE SmackDown vs. Raw Collection " COLLECTION_VERSION " Early Access");
-                lamp_line(1, "Port: " + port_credit(a, g));
-                ui_note("Feita por TioItachinho, licença MIT. Interface baseada no COGBox, de Shagg (MIT).");
-                ui_note("Não inclui jogos: use a sua própria cópia. Projeto de fãs, sem vínculo com a WWE, THQ ou Yuke's.");
-                ui_section("ATUALIZAÇÃO DOS PORTS");
+                ui_section("PORT DESTE JOGO");
+                lamp_line(a.st[g].ready == R_NO_PORT ? 3 : 1, port_credit(a, g));
+                lamp_line(1, wwe_port_dir(a, g) == game_root(g) ? "Port incluído na coleção, em ports\\" + std::string(d.key)
+                                                                 : "Port de uma pasta associada: " + wwe_port_dir(a, g));
+                port_check_section(a, g);
+            }
+            if (column != 0) {
+                ui_section("PASTA DO PORT");
+                if (small_button("Abrir pasta do port") && a.st[g].ready != R_NO_PORT) open_folder(a, portDir);
+                ImGui::SameLine();
+                if (small_button("Usar outra pasta do port...") && idle) {
+                    const auto path = pick_folder(L"Selecione uma cópia privada do port");
+                    if (!path.empty()) collection_run_action(a, g, L"--set-port", "Cadastro do port", path);
+                }
+                ui_tip("Os ports já vêm na pasta ports da coleção. Use esta opção só para uma cópia própria.");
+                if (g == G_GEARS1) {
+                    ImGui::SameLine();
+                    if (small_button("Abrir launcher nativo") && idle && !a.st[g].portExeDisc.empty()) collection_open_native_2011(a);
+                    ui_tip("DLSS, pacotes de texturas, mods, músicas, elenco e opções online do SvR 2011.");
+                }
+                ui_section("TROCA DE PROGRAMAS DO PORT (AVANÇADO)");
                 if (small_button("Aplicar plano JSON...") && idle) {
                     const auto path = pick_file(L"Selecione o plano de atualização", L"Plano JSON\0*.json\0");
                     if (!path.empty()) collection_update_ports(a, g, PortUpdate::Apply, path);
                 }
                 ImGui::SameLine();
-                if (small_button("Recuperar atualização") && idle) collection_update_ports(a, g, PortUpdate::Recover);
+                if (small_button("Concluir troca interrompida") && idle) collection_update_ports(a, g, PortUpdate::Recover);
                 ImGui::SameLine();
-                if (small_button("Reverter atualização...") && idle)
-                    ImGui::OpenPopup("Reverter atualização?");
-                if (ImGui::BeginPopupModal("Reverter atualização?", nullptr, ImGuiWindowFlags_AlwaysAutoResize)) {
-                    ImGui::TextUnformatted("Restaurar o lote anterior de binários desta montagem?");
-                    if (ImGui::Button("Reverter")) {
+                if (small_button("Voltar ao port anterior...") && idle)
+                    ImGui::OpenPopup("Voltar ao port anterior?");
+                if (ImGui::BeginPopupModal("Voltar ao port anterior?", nullptr, ImGuiWindowFlags_AlwaysAutoResize)) {
+                    ImGui::TextUnformatted("Voltar os programas do port para os de antes da última troca?");
+                    if (ImGui::Button("Voltar")) {
                         collection_update_ports(a, g, PortUpdate::Rollback);
                         ImGui::CloseCurrentPopup();
                     }
@@ -3026,6 +3051,18 @@ void page_draw(App &a, ImVec2 size)
                     if (ImGui::Button("Cancelar")) ImGui::CloseCurrentPopup();
                     ImGui::EndPopup();
                 }
+                ui_tip("Concluir: termina uma troca que parou no meio (PC desligado). Sem troca interrompida, nada muda. Voltar: "
+                       "desfaz a última troca de programas, inclusive a do botão Atualizar port.");
+            }
+        });
+    }
+    if (a.tab == 8) {
+        ui_columns([&](int column) {
+            if (column <= 0) {
+                ui_section("WWE SMACKDOWN VS. RAW COLLECTION");
+                lamp_line(1, "WWE SmackDown vs. Raw Collection " COLLECTION_VERSION " Early Access");
+                ui_note("Feita por TioItachinho, licença MIT. Interface baseada no COGBox, de Shagg (MIT).");
+                ui_note("Não inclui jogos: use a sua própria cópia. Projeto de fãs, sem vínculo com a WWE, THQ ou Yuke's.");
                 // ETAPA 4.3: a atualizacao da propria colecao sem PowerShell (Update-Collection.ps1 pelo Apply-CollectionUpdate.ps1,
                 // que espera esta janela fechar, aplica, mostra o resultado e abre a colecao de novo).
                 ui_section("ATUALIZAÇÃO DA COLEÇÃO");

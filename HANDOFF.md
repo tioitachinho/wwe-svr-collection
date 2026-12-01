@@ -12,6 +12,10 @@
 - Música do COGBox explicada ao usuário (lê a onda XMA do pacote UE3 do menu na cópia do jogador; nada é importado). Ofereci pesquisar ler a música dos WWE direto da ISO.
 - Pacote de teste `out/Collection-Windows-x64-v0_2_0-teste-r6.zip`.
 - [x] **Back + Start (Share + Options) abre o painel da coleção (2008–2010).** O atalho do controle do port é fixo (`settings_menu.h`, `ReadPad`, sem cvar). `overlay_poll` (play.cpp) lê Back+Start pelo SDL (com eventos em segundo plano), manda um Esc ao jogo (fecha o menu do port, que abriu com o mesmo toque) e abre o painel; ao fechar pelo controle, manda outro Esc depois de devolver o jogo. Navegação pelo controle ligada no painel. **Não testado:** precisa de um controle físico; pedir ao usuário. Pacote `out/Collection-Windows-x64-v0_2_0-teste-r7.zip`.
+- [x] **Aba PORT (pedido do usuário após o teste do r7).** Tudo do port num lugar só, entre CONTEÚDO e SOBRE (índice 7; SOBRE virou 8): qual port e versão, atualização com a caixa do que mudou, pasta do port, launcher nativo (2011) e a troca avançada de programas, com nomes claros ("Concluir troca interrompida", "Voltar ao port anterior..."). Saiu da Jogabilidade, do Conteúdo e do Sobre.
+- [x] **Por que "a atualização dos ports não funcionou" no teste do r7:** o GitHub limita a 60 consultas por hora sem conta, e os meus testes esgotaram o limite (API respondeu `remaining: 0`), então a tela mostrava "Não foi possível consultar" e não havia botão. Na pasta de teste do usuário (`Downloads\Collection-Windows-x64-v0_2_0-teste-r7`) não há download nem `[Ports]`: só os botões Recuperar/Reverter foram usados, que não fazem nada sem uma troca anterior. Correção: a resposta fica guardada em `.port-updateelease-<ano>.json` (reusada por 6 horas na abertura e usada quando a consulta é recusada).
+- [x] **Barra de tarefas:** o overlay agora desmaximiza a janela do launcher antes de cobrir o monitor (uma janela maximizada deixava a barra aparecer). Não testado com o jogo aberto (precisa do "pode" do usuário).
+- Pacote `out/Collection-Windows-x64-v0_2_0-teste-r8.zip`.
 
 ## ETAPA 4.3 (30/11/2026, noite) — começou após a 4.2
 

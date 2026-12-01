@@ -606,8 +606,10 @@ static void overlay_open(App &a, HWND game)
     // A janela cobre a do jogo inteira (uma janela menor na frente faz o Windows mostrar a barra de tarefas por cima do
     // jogo); atras do painel fica a imagem do jogo naquele instante, escurecida (main.cpp draw_ui).
     overlay_capture(a, gr);
+    // (uma janela maximizada nao cobre a barra de tarefas: volta ao estado normal antes de cobrir o monitor)
+    if (IsZoomed(h)) ShowWindow(h, SW_SHOWNORMAL);
     SDL_SetWindowBordered(a.win, false);
-    SetWindowPos(h, HWND_TOPMOST, gr.left, gr.top, gw, gh, SWP_SHOWWINDOW);
+    SetWindowPos(h, HWND_TOPMOST, gr.left, gr.top, gw, gh, SWP_SHOWWINDOW | SWP_FRAMECHANGED);
     launcher_to_front(a);
     SetWindowPos(h, HWND_TOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_SHOWWINDOW);
 }
