@@ -13,7 +13,16 @@ The Collection brings the PC ports of WWE SmackDown vs. Raw 2008, 2009, 2010 and
    - **2011** needs a one-time extraction: after dropping the ISO, confirm **Instalar**. The port's own installer copies the disc (about 5.3 GB) into `ports/2011`. After that the ISO is no longer needed.
 4. Press **Jogar** (Play) when the title shows as ready.
 
-The Collection identifies the game from the ISO and refuses titles or editions the ports don't accept (USA/Europe edition). Three Visual C++ runtime DLLs ship next to the executables, under the Microsoft redistribution terms listed in `THIRD_PARTY_NOTICES.md`.
+The Collection identifies the game from the ISO and refuses titles or editions the ports don't accept. Use only the Xbox 360 USA/Europe edition, made from your own copy; other editions, regions and platforms do not work:
+
+| Game | Edition | Title ID | Media ID | Size |
+|---|---|---|---|---|
+| SmackDown vs. Raw 2008 | Xbox 360, USA/Europe | `5451080B` | `5E35F037` | about 7.8 GB |
+| SmackDown vs. Raw 2009 | Xbox 360, USA/Europe | `54510826` | `7AFA4596` | about 7.3 GB |
+| SmackDown vs. Raw 2010 | Xbox 360, USA/Europe | `54510844` | `518DE415` | about 7.3 GB |
+| SmackDown vs. Raw 2011 | Xbox 360, USA/Europe | `5451085D` | not stated by the port | not stated by the port |
+
+Details in [Which ISO to use](README.md#qual-iso-usar--which-iso-to-use). Three Visual C++ runtime DLLs ship next to the executables, under the Microsoft redistribution terms listed in `THIRD_PARTY_NOTICES.md`.
 
 ## Interface and settings
 

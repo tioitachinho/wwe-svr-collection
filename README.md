@@ -8,6 +8,26 @@ Esta coleção foi feita por um fã dos jogos, **sem formação nem experiência
 
 This Collection was made by a fan of the games **with no programming training or prior experience**, with the help of AI tools (ChatGPT, OpenAI Codex and Claude). The creator set the goals, tested and approved every change, but did not personally write all the code. It is a non-profit Early Access project and may have bugs, so back up your saves. The game ports are the work of their own authors (nefariousjosiah and KaikoClanworth1); this Collection only brings them together in an interface based on COGBox by Shagg. Problems and suggestions: [Issues](https://github.com/tioitachinho/wwe-svr-collection/issues).
 
+## Qual ISO usar / Which ISO to use
+
+Os ports só funcionam com a edição **Xbox 360 EUA/Europa** de cada jogo. Outras edições ou regiões e as versões de outras plataformas (PS3, Wii, PS2, PSP) não funcionam. A ISO deve ser feita da sua própria cópia do jogo; a Collection não fornece ISOs nem links. Os ports não publicam hash da ISO; os dados abaixo vêm dos READMEs dos ports de 2008–2010 e do instalador do port de 2011.
+
+| Jogo | Edição | Title ID | Media ID | Tamanho |
+|---|---|---|---|---|
+| SmackDown vs. Raw 2008 | Xbox 360, EUA/Europa | `5451080B` | `5E35F037` | cerca de 7,8 GB |
+| SmackDown vs. Raw 2009 | Xbox 360, EUA/Europa | `54510826` | `7AFA4596` | cerca de 7,3 GB |
+| SmackDown vs. Raw 2010 | Xbox 360, EUA/Europa | `54510844` | `518DE415` | cerca de 7,3 GB |
+| SmackDown vs. Raw 2011 | Xbox 360, EUA/Europa | `5451085D` | não informado pelo port | não informado pelo port |
+
+The ports only work with the **Xbox 360 USA/Europe** edition of each game. Other editions or regions and the versions for other platforms (PS3, Wii, PS2, PSP) do not work. The ISO must be made from your own copy of the game; the Collection provides no ISOs or links. The ports publish no ISO hash; the data below comes from the 2008–2010 ports' READMEs and the 2011 port's installer.
+
+| Game | Edition | Title ID | Media ID | Size |
+|---|---|---|---|---|
+| SmackDown vs. Raw 2008 | Xbox 360, USA/Europe | `5451080B` | `5E35F037` | about 7.8 GB |
+| SmackDown vs. Raw 2009 | Xbox 360, USA/Europe | `54510826` | `7AFA4596` | about 7.3 GB |
+| SmackDown vs. Raw 2010 | Xbox 360, USA/Europe | `54510844` | `518DE415` | about 7.3 GB |
+| SmackDown vs. Raw 2011 | Xbox 360, USA/Europe | `5451085D` | not stated by the port | not stated by the port |
+
 ## Leia mais / Read more
 
 - Português (Brasil): [README.pt-BR.md](README.pt-BR.md)
