@@ -470,12 +470,7 @@ Request request_for(const App &a, int g)
         r.copies.push_back("game:" + a.st[g].dataDir);
         return r;
     }
-    // (chamado a cada quadro: a pasta e relida no maximo a cada 2 s)
-    static std::map<int, std::pair<Uint64, bool>> seen;
-    auto &c = seen[g];
-    const std::string dir = music_dir(g);
-    if (!c.first || SDL_GetTicks() - c.first > 2000) c = { SDL_GetTicks(), !music_files(dir).empty() };
-    if (c.second) r.copies.push_back(dir);   // a chave muda so quando a pasta aparece ou some
+    // (Colecao: so a copia do jogo; a pasta musicas nao e mais usada - pedido do usuario, 01/12/2026)
     if (r.copies.empty()) r.game = -1;
     return r;
 }
