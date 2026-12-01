@@ -58,7 +58,7 @@ if ($FullUi) {
     if (-not $ReleaseStaging) {
         $ReleaseStaging = Join-Path $root 'out\publication-full-ui-0.1.0\release-staging'
     }
-    if (-not $Name) { $Name = 'Collection-Windows-x64-v0_1_0-full-ui-r2' }
+    if (-not $Name) { $Name = 'wwe-svr-collection-0.1.0' }
 }
 if (-not $LauncherExe) {
     $LauncherExe = Join-Path $root 'out\launcher\Release\Collection.exe'

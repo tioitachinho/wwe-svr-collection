@@ -86,7 +86,7 @@ std::string replace_pieces(const std::string &text)
 // vem de lang\en.txt ("texto em portugues = texto em ingles"). O lang\pt-BR.txt do COGBox traduz os textos herdados dele.
 const std::vector<Language> &languages()
 {
-    static const std::vector<Language> v = { { "pt-BR", "PortuguÃªs (Brasil)" }, { "en", "English" } };
+    static const std::vector<Language> v = { { "pt-BR", "Português (Brasil)" }, { "en", "English" } };
     return v;
 }
 

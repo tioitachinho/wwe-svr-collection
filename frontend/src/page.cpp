@@ -2662,16 +2662,17 @@ struct CollectionUpdate {
     std::atomic<int> state{0};     // 0 parado, 1 consultando, 2 respondeu, 3 falhou
     std::atomic<int> install{0};   // 0 parado, 1 baixando, 2 pronto para aplicar, 4 falhou
     std::atomic<int> percent{0};
-    std::string latest, zipUrl, sha256, error;
+    std::string latest, zipUrl, sha256, error, notes, published, page;
 };
 static CollectionUpdate g_col;
+static const char kCollectionRepo[] = "https://github.com/tioitachinho/wwe-svr-collection";
 static std::mutex g_colMutex;
 
-static void collection_check_start()
+static void collection_check_start(bool force = false)
 {
     if (g_col.state.load() == 1) return;
     g_col.state = 1;
-    std::thread([] {
+    std::thread([force] {
         const std::string dir = join(exe_dir(), ".port-update");
         const std::string cache = join(dir, "release-colecao.json");
         std::string body;
@@ -2682,7 +2683,7 @@ static void collection_check_start()
         GetSystemTimeAsFileTime(&nowFt);
         const uint64_t now = ((uint64_t)nowFt.dwHighDateTime << 32) | nowFt.dwLowDateTime;
         const uint64_t then = ((uint64_t)fa.ftLastWriteTime.dwHighDateTime << 32) | fa.ftLastWriteTime.dwLowDateTime;
-        if (haveCache && now > then && (now - then) / 10000000ULL < 6 * 3600) ok = read_file(cache, body, 4u << 20);
+        if (!force && haveCache && now > then && (now - then) / 10000000ULL < 6 * 3600) ok = read_file(cache, body, 4u << 20);
         if (!ok) {
             body.clear();
             ok = https_get(kCollectionReleases, &body, {}, nullptr, L"Accept: application/vnd.github+json\r\n") &&
@@ -2691,7 +2692,7 @@ static void collection_check_start()
             else if (haveCache) { body.clear(); ok = read_file(cache, body, 4u << 20); }
         }
         // Cada release da lista vai de um "tag_name" ao seguinte (draft, prerelease e assets vem depois do tag_name).
-        std::string best, bestZip, bestSha;
+        std::string best, bestZip, bestSha, bestNotes, bestDate, bestTag;
         for (size_t at = ok ? body.find("\"tag_name\"") : std::string::npos; at != std::string::npos; ) {
             const size_t next = body.find("\"tag_name\"", at + 1);
             const std::string rel = body.substr(at, next == std::string::npos ? std::string::npos : next - at);
@@ -2715,12 +2716,19 @@ static void collection_check_start()
             }
             if (sha.rfind("sha256:", 0) == 0) sha = sha.substr(7); else sha.clear();
             if (zip.rfind("https://github.com/", 0) != 0 || sha.size() != 64) continue;
-            best = ver; bestZip = zip; bestSha = sha;
+            best = ver; bestZip = zip; bestSha = sha; bestTag = tag;
+            bestNotes = release_changes(json_string(rel, "body"));
+            const std::string when = json_string(rel, "published_at");
+            bestDate = when.size() >= 10 && when[4] == '-' && when[7] == '-'
+                           ? when.substr(8, 2) + "/" + when.substr(5, 2) + "/" + when.substr(0, 4) : std::string();
         }
         std::lock_guard<std::mutex> lock(g_colMutex);
         g_col.latest = best;
         g_col.zipUrl = bestZip;
         g_col.sha256 = bestSha;
+        g_col.notes = bestNotes;
+        g_col.published = bestDate;
+        g_col.page = bestTag.empty() ? std::string() : std::string(kCollectionRepo) + "/releases/tag/" + bestTag;
         g_col.state = ok ? 2 : 3;
     }).detach();
 }
@@ -3267,19 +3275,50 @@ void page_draw(App &a, ImVec2 size)
                 // ETAPA 4.3: a atualizacao da propria colecao sem PowerShell (Update-Collection.ps1 pelo Apply-CollectionUpdate.ps1,
                 // que espera esta janela fechar, aplica, mostra o resultado e abre a colecao de novo).
                 ui_section("ATUALIZAÇÃO DA COLEÇÃO");
-                lamp_line(1, trf("Versão instalada: {1} (compilada em {2})", { COLLECTION_VERSION, std::string(__DATE__) + ", " + __TIME__ }));
-                {   // NOVIDADES.txt da instalacao: a primeira secao (a versao instalada)
-                    static std::string novidades;
-                    static bool lido = false;
-                    if (!lido) {
-                        lido = true;
-                        std::string t;
-                        if (read_file(join(exe_dir(), "NOVIDADES.txt"), t, 1u << 20)) {
-                            const size_t a0 = t.find("## "), a1 = a0 == std::string::npos ? a0 : t.find("\n## ", a0 + 3);
-                            novidades = a0 == std::string::npos ? t : t.substr(a0 + 3, a1 == std::string::npos ? std::string::npos : a1 - a0 - 3);
-                        }
+                // (como a ATUALIZACAO DO PORT da aba Conteudo: a versao, a consulta ao GitHub da colecao, o botao e as novidades
+                // da versao mais recente com a data; sem release publicada, as novidades da versao instalada, do NOVIDADES.txt)
+                lamp_line(1, trf("Versão instalada: {1}", { COLLECTION_VERSION }));
+                {
+                    const int cst = g_col.state.load(), cins = g_col.install.load();
+                    std::string clatest, cnotes, cdate, cpage;
+                    { std::lock_guard<std::mutex> lock(g_colMutex); clatest = g_col.latest; cnotes = g_col.notes; cdate = g_col.published; cpage = g_col.page; }
+                    const std::string cnewer = collection_update_newer();
+                    if (cins == 1) ui_note(trf("Baixando a versão {1}... {2}%", { clatest, std::to_string(g_col.percent.load()) }));
+                    else if (cins == 2) ui_note(trf("Instalando a versão {1}...", { clatest }));
+                    else if (cst == 1) ui_note("Procurando versão nova...");
+                    else if (cst == 3) ui_note("Não foi possível consultar o GitHub da coleção agora.");
+                    else if (cst == 2 && !cnewer.empty()) {
+                        ui_note(trf("Versão {1} disponível (instalada: {2}).", { cnewer, COLLECTION_VERSION }), col::amber);
+                        const bool can = !a.run.proc && !a.overlay && idle;
+                        if (!can) ImGui::BeginDisabled();
+                        if (small_button(trf("Atualizar a coleção para a {1}", { cnewer }).c_str())) collection_update_start();
+                        if (!can) ImGui::EndDisabled();
+                        ui_tip("Baixa a versão nova do GitHub da coleção, confere o arquivo, fecha a coleção, troca os programas e abre "
+                               "de novo. Saves, perfis, configurações, capas, músicas e as ISOs ficam. Feche o jogo antes.");
+                        if (!cpage.empty()) { ImGui::SameLine(); if (small_button("Ver o que mudou##col", "Abre no navegador a página da versão nova da coleção, no GitHub.")) shell_open(cpage); }
+                    } else if (cst == 2) ui_note(trf("A coleção está na versão mais recente ({1}).", { COLLECTION_VERSION }));
+                    if (cst != 1 && cins != 1 && cins != 2) {
+                        if (small_button("Procurar agora##col")) collection_check_start(true);
+                        ui_tip("Consulta a última versão publicada da coleção no GitHub dela.");
                     }
-                    changes_box("##colnotes", "O que mudou nesta versão da coleção:", novidades);
+                    if (cst == 2 && !clatest.empty() && !cnotes.empty()) {
+                        changes_box("##colnotes", cdate.empty() ? trf("Novidades da versão {1}:", { clatest })
+                                                                : trf("Novidades da versão {1}, de {2}:", { clatest, cdate }), cnotes);
+                    } else {   // NOVIDADES.txt da instalacao: a primeira secao (a versao instalada)
+                        static std::string novidades;
+                        static bool lido = false;
+                        if (!lido) {
+                            lido = true;
+                            std::string t;
+                            if (read_file(join(exe_dir(), "NOVIDADES.txt"), t, 1u << 20)) {
+                                const size_t a0 = t.find("## "), a1 = a0 == std::string::npos ? a0 : t.find("\n## ", a0 + 3);
+                                novidades = a0 == std::string::npos ? t : t.substr(a0 + 3, a1 == std::string::npos ? std::string::npos : a1 - a0 - 3);
+                                const size_t nl = novidades.find('\n');   // (a linha do titulo vira o titulo da caixa)
+                                if (nl != std::string::npos) novidades = novidades.substr(nl + 1);
+                            }
+                        }
+                        changes_box("##colnotes", trf("Novidades da versão {1} (instalada):", { COLLECTION_VERSION }), novidades);
+                    }
                 }
                 auto apply = [&](const std::wstring &args) { collection_apply(a, args); };
                 if (small_button("Atualizar com um pacote baixado...") && idle) {
@@ -3297,6 +3336,9 @@ void page_draw(App &a, ImVec2 size)
                     if (ImGui::Button(tr("Cancelar"))) ImGui::CloseCurrentPopup();
                     ImGui::EndPopup();
                 }
+                if (small_button("Relatar um problema do launcher",
+                                 "Abre no navegador a página de problemas (Issues) da coleção, no GitHub, para relatar um erro do launcher."))
+                    shell_open(std::string(kCollectionRepo) + "/issues");
             }
             if (column != 0) {
                 ui_section("PASTAS");
