@@ -17,6 +17,8 @@
 #include "collection_media.h"   // ETAPA 4.3: identificar as ISOs de uma pasta
 #include "update_logic.h"   // version_newer (verificacao dos ports)
 #include <winhttp.h>
+#include <bcrypt.h>
+#pragma comment(lib, "bcrypt.lib")
 #include <atomic>
 #include <mutex>
 #include <thread>
@@ -2339,7 +2341,7 @@ static const PortRelease kPortRelease[G_COUNT] = {   // (as versoes padrao: as q
 };
 struct PortCheck {
     std::atomic<int> state{0};     // 0 parado, 1 consultando, 2 respondeu, 3 falhou
-    std::string latest, page, zipUrl, sha256;
+    std::string latest, page, zipUrl, sha256, notes;
     std::atomic<int> install{0};   // 0 parado, 1 baixando, 2 instalando, 3 pronto, 4 falhou
     std::atomic<int> percent{0};
     std::string installError;
@@ -2348,10 +2350,105 @@ static PortCheck g_port[G_COUNT];
 static std::mutex g_portMutex;
 
 // A versao instalada: a que a colecao trouxe ou a ultima que o botao instalou (WWECollection.ini [Ports]).
+// SHA-256 de um arquivo (BCrypt), em maiusculas; vazio se nao der para ler.
+static std::string file_sha256(const std::string &path)
+{
+    FILE *f = nullptr;
+    if (_wfopen_s(&f, widen(path).c_str(), L"rb") || !f) return {};
+    BCRYPT_ALG_HANDLE alg = nullptr;
+    BCRYPT_HASH_HANDLE h = nullptr;
+    std::string out;
+    if (BCryptOpenAlgorithmProvider(&alg, BCRYPT_SHA256_ALGORITHM, nullptr, 0) == 0 &&
+        BCryptCreateHash(alg, &h, nullptr, 0, nullptr, 0, 0) == 0) {
+        std::vector<unsigned char> buf(1 << 20);
+        size_t n;
+        bool ok = true;
+        while ((n = fread(buf.data(), 1, buf.size(), f)) > 0) ok &= BCryptHashData(h, buf.data(), (ULONG)n, 0) == 0;
+        unsigned char digest[32];
+        if (ok && BCryptFinishHash(h, digest, 32, 0) == 0) {
+            static const char *hex = "0123456789ABCDEF";
+            for (unsigned char c : digest) { out += hex[c >> 4]; out += hex[c & 15]; }
+        }
+    }
+    if (h) BCryptDestroyHash(h);
+    if (alg) BCryptCloseAlgorithmProvider(alg, 0);
+    fclose(f);
+    return out;
+}
+
+// A versao do port realmente instalada, pelo SHA-256 do svr<ano>.exe (relido so quando o arquivo muda): a que o botao
+// "Atualizar port" instalou (WWECollection.ini [Ports] <ano> e <ano>.sha256), a que o pacote da colecao trouxe
+// (SHA256SUMS.csv da instalacao) ou "desconhecida" quando o programa foi trocado por fora (o Reverter, outra copia).
 static std::string port_installed(App &a, int g)
 {
-    const std::string v = a.ini.get("Ports", game_def(g).key);
-    return v.empty() ? kPortRelease[g].defaultVersion : v;
+    struct Cache { uint64_t stamp = 0; std::string sha; };
+    static Cache cache[G_COUNT];
+    const std::string key = game_def(g).key;
+    const std::string exe = join(join(join(exe_dir(), "ports"), key), "svr" + key + ".exe");
+    WIN32_FILE_ATTRIBUTE_DATA fa{};
+    if (!GetFileAttributesExW(widen(exe).c_str(), GetFileExInfoStandard, &fa)) return kPortRelease[g].defaultVersion;
+    const uint64_t stamp = ((uint64_t)fa.ftLastWriteTime.dwHighDateTime << 32 | fa.ftLastWriteTime.dwLowDateTime) ^ fa.nFileSizeLow;
+    if (cache[g].stamp != stamp) { cache[g].stamp = stamp; cache[g].sha = file_sha256(exe); }
+    const std::string &sha = cache[g].sha;
+    const std::string v = a.ini.get("Ports", key), vsha = a.ini.get("Ports", key + ".sha256");
+    if (!v.empty() && !vsha.empty() && _stricmp(vsha.c_str(), sha.c_str()) == 0) return v;
+    static std::string sums;
+    static bool sumsRead = false;
+    if (!sumsRead) { sumsRead = true; read_file(join(exe_dir(), "SHA256SUMS.csv"), sums, 1u << 20); }
+    std::string lower = sha;
+    for (char &c : lower) c = (char)tolower((unsigned char)c);
+    if (!sha.empty() && (sums.find(lower) != std::string::npos || sums.find(sha) != std::string::npos)) return kPortRelease[g].defaultVersion;
+    if (!v.empty() && vsha.empty()) return v;   // (instalada por uma versao anterior deste botao, sem o SHA-256)
+    return v.empty() ? kPortRelease[g].defaultVersion : "desconhecida";
+}
+
+// O texto de uma string JSON (\n, \", \\, \uXXXX) - as notas da release do port.
+static std::string json_unescape(const std::string &s)
+{
+    std::string out;
+    for (size_t i = 0; i < s.size(); i++) {
+        if (s[i] != '\\' || i + 1 >= s.size()) { out += s[i]; continue; }
+        const char c = s[++i];
+        if (c == 'n') out += '\n'; else if (c == 'r') {} else if (c == 't') out += ' ';
+        else if (c == 'u' && i + 4 < s.size()) {
+            const unsigned cp = (unsigned)strtoul(s.substr(i + 1, 4).c_str(), nullptr, 16);
+            i += 4;
+            if (cp < 0x80) out += (char)cp;
+            else if (cp < 0x800) { out += (char)(0xC0 | (cp >> 6)); out += (char)(0x80 | (cp & 0x3F)); }
+            else { out += (char)(0xE0 | (cp >> 12)); out += (char)(0x80 | ((cp >> 6) & 0x3F)); out += (char)(0x80 | (cp & 0x3F)); }
+        } else out += c;
+    }
+    return out;
+}
+
+// "## vX" ate o proximo titulo: o que mudou nesta versao (sem os ** e ` do markdown).
+static std::string release_changes(const std::string &body)
+{
+    std::string text = json_unescape(body), out;
+    size_t at = text.find("\n## ");
+    if (at == std::string::npos) at = 0; else at = text.find('\n', at + 1) + 1;
+    size_t end = text.find("\n**Updating", at);
+    if (end == std::string::npos) end = text.find("\n## ", at);
+    if (end == std::string::npos) end = text.find("\n### ", at);
+    text = text.substr(at, end == std::string::npos ? std::string::npos : end - at);
+    for (char c : text) if (c != '*' && c != '`') out += c;
+    while (!out.empty() && (out.back() == '\n' || out.back() == ' ')) out.pop_back();
+    while (!out.empty() && out.front() == '\n') out.erase(out.begin());
+    return out;
+}
+
+// Uma caixa de texto com rolagem, no mesmo campo dos botoes de atualizar ("O que mudou").
+static void changes_box(const char *id, const std::string &title, const std::string &text)
+{
+    if (text.empty()) return;
+    ImGui::TextDisabled("%s", title.c_str());
+    ImGui::PushStyleColor(ImGuiCol_ChildBg, ImVec4(0, 0, 0, 0.35f));
+    ImGui::BeginChild(id, ImVec2(0, S(150)), ImGuiChildFlags_Borders);
+    ImGui::PushTextWrapPos(0);
+    ImGui::TextUnformatted(text.c_str());
+    ImGui::PopTextWrapPos();
+    ImGui::EndChild();
+    ImGui::PopStyleColor();
 }
 
 static bool https_get(const std::wstring &url, std::string *out, const std::string &file, std::atomic<int> *percent,
@@ -2436,6 +2533,7 @@ static void port_check_start(int g)
         std::lock_guard<std::mutex> lock(g_portMutex);
         g_port[g].latest = ver;
         g_port[g].page = page.rfind("https://github.com/", 0) == 0 ? page : std::string();
+        g_port[g].notes = release_changes(json_string(body, "body"));
         g_port[g].zipUrl = zip.rfind("https://github.com/", 0) == 0 ? zip : std::string();
         g_port[g].sha256 = sha.size() == 64 ? sha : std::string();
         g_port[g].state = ok && !ver.empty() ? 2 : 3;
@@ -2517,7 +2615,9 @@ void port_updates_poll(App &a)
         { std::lock_guard<std::mutex> lock(g_portMutex); ver = g_port[g].latest; e = g_port[g].installError; }
         g_port[g].install = 0;
         if (ins == 3) {   // instalado: grava a versao e avisa
-            a.ini.set("Ports", game_def(g).key, ver);
+            const std::string key = game_def(g).key;
+            a.ini.set("Ports", key, ver);
+            a.ini.set("Ports", key + ".sha256", file_sha256(join(join(join(exe_dir(), "ports"), key), "svr" + key + ".exe")));
             a.ini.save();
             set_message(a, std::string(game_def(g).shortName) + ": port atualizado para a versão " + ver + ".", false);
         } else set_message(a, std::string(game_def(g).shortName) + ": " + e, true);
@@ -2567,6 +2667,9 @@ static void port_check_section(App &a, int g)
         if (small_button("Procurar agora")) port_check_start(g);
         ui_tip("Original: \"Check now\". Consulta a última versão publicada do port no GitHub dele.");
     }
+    std::string notes;
+    { std::lock_guard<std::mutex> lock(g_portMutex); notes = g_port[g].notes; }
+    if (st == 2) changes_box("##portnotes", "O que mudou na versão " + latest + " (texto do autor do port, em inglês):", notes);
 }
 
 // ETAPA 4.3: as ISOs de uma pasta (e subpastas, ate 4 niveis), identificadas pelo collection_media::Inspect; uma por
@@ -2926,6 +3029,20 @@ void page_draw(App &a, ImVec2 size)
                 // ETAPA 4.3: a atualizacao da propria colecao sem PowerShell (Update-Collection.ps1 pelo Apply-CollectionUpdate.ps1,
                 // que espera esta janela fechar, aplica, mostra o resultado e abre a colecao de novo).
                 ui_section("ATUALIZAÇÃO DA COLEÇÃO");
+                lamp_line(1, std::string("Versão instalada: ") + COLLECTION_VERSION + " (compilada em " + __DATE__ + ", " + __TIME__ + ")");
+                {   // NOVIDADES.txt da instalacao: a primeira secao (a versao instalada)
+                    static std::string novidades;
+                    static bool lido = false;
+                    if (!lido) {
+                        lido = true;
+                        std::string t;
+                        if (read_file(join(exe_dir(), "NOVIDADES.txt"), t, 1u << 20)) {
+                            const size_t a0 = t.find("## "), a1 = a0 == std::string::npos ? a0 : t.find("\n## ", a0 + 3);
+                            novidades = a0 == std::string::npos ? t : t.substr(a0 + 3, a1 == std::string::npos ? std::string::npos : a1 - a0 - 3);
+                        }
+                    }
+                    changes_box("##colnotes", "O que mudou nesta versão da coleção:", novidades);
+                }
                 auto apply = [&](const std::wstring &args) {
                     const std::wstring ps = L"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe";
                     std::wstring cmd = L"\"" + ps + L"\" -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File \"" +

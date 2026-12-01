@@ -5,6 +5,13 @@
 
 - [ ] **F12 do 2011 ("Report a problem").** O usuário decidiu (30/11, 22:35) que essa tela também será desativada, mas não agora: ficou registrada na ETAPA 4.2 do ROADMAP. Caminho provável: `--bind_report_problem=None` no Collection.exe quando o overlay está ativo (conferir se a tela também abre pelo menu do jogo). **Aguardar novas instruções do usuário.**
 
+## Ajustes após o teste do next-r5 (01/12/2026)
+
+- [x] **Versão na tela reflete o instalado.** Port: `port_installed` (page.cpp) compara o SHA-256 do `svr<ano>.exe` com o gravado pelo botão (`[Ports] <ano>.sha256`) e com o `SHA256SUMS.csv` da instalação; depois de "Reverter" volta a mostrar 2.2.1 e oferece a 3.0 de novo (capturas `out/next-0.2/capturas/versao-*.png`). Coleção: `COLLECTION_VERSION` = `0.2.0-teste` nos pacotes de teste (o número final é decisão do usuário) e a aba Sobre mostra a data da compilação.
+- [x] **Caixa "O que mudou".** Ports: as notas da release do autor (campo `body` do GitHub, seção da versão, em inglês) no campo de atualização. Coleção: `NOVIDADES.txt` (novo, pt-BR, vai no pacote), primeira seção, na aba Sobre.
+- Música do COGBox explicada ao usuário (lê a onda XMA do pacote UE3 do menu na cópia do jogador; nada é importado). Ofereci pesquisar ler a música dos WWE direto da ISO.
+- Pacote de teste `out/Collection-Windows-x64-v0_2_0-teste-r6.zip`.
+
 ## ETAPA 4.3 (30/11/2026, noite) — começou após a 4.2
 
 - [x] **Ports atualizados pelo jogador ficam numa atualização da coleção.** `Update-Collection.ps1` preserva `ports/<ano>/*.exe|dll` quando `WWECollection.ini [Ports] <ano>` existe.

@@ -269,6 +269,7 @@ if ($FullUi) {
         'LICENSE'                = Join-Path $root 'LICENSE'
         'LEGAL.md'               = Join-Path $root 'LEGAL.md'
         'CHANGELOG.md'           = Join-Path $root 'CHANGELOG.md'
+        'NOVIDADES.txt'          = Join-Path $root 'NOVIDADES.txt'
         'THIRD_PARTY_NOTICES.md' = Join-Path $root 'THIRD_PARTY_NOTICES.md'
         'README.pt-BR.md'        = Join-Path $root 'README.pt-BR.md'
         'README.en.md'           = Join-Path $root 'README.en.md'
