@@ -2650,9 +2650,166 @@ static void port_install_start(int g)
     }).detach();
 }
 
+
+// ---- A atualizacao da propria colecao (botao vermelho ATUALIZAR PARA, como o do COGBox, #445) --------------------------
+// COGBox (update.cpp, MIT): consulta a ultima release, mostra ATUALIZAR PARA <versao> no alto da biblioteca, baixa, confere
+// e instala, reiniciando sozinho. Adaptacao WWE: as releases do repositorio da Colecao no GitHub (tags vX.Y.Z; a release
+// "artes" das capas e ignorada), o pacote Collection-Windows-x64-*.zip conferido pelo SHA-256 que o GitHub publica
+// (digest), e a instalacao pelo Apply-CollectionUpdate.ps1 (Update-Collection.ps1: confere o pacote pelo SHA256SUMS.csv
+// dele, guarda copia do que troca, preserva saves, perfis, configuracoes, capas, musicas e ISOs, e reabre a colecao).
+static const wchar_t kCollectionReleases[] = L"https://api.github.com/repos/tioitachinho/wwe-svr-collection/releases?per_page=10";
+struct CollectionUpdate {
+    std::atomic<int> state{0};     // 0 parado, 1 consultando, 2 respondeu, 3 falhou
+    std::atomic<int> install{0};   // 0 parado, 1 baixando, 2 pronto para aplicar, 4 falhou
+    std::atomic<int> percent{0};
+    std::string latest, zipUrl, sha256, error;
+};
+static CollectionUpdate g_col;
+static std::mutex g_colMutex;
+
+static void collection_check_start()
+{
+    if (g_col.state.load() == 1) return;
+    g_col.state = 1;
+    std::thread([] {
+        const std::string dir = join(exe_dir(), ".port-update");
+        const std::string cache = join(dir, "release-colecao.json");
+        std::string body;
+        bool ok = false;
+        WIN32_FILE_ATTRIBUTE_DATA fa{};
+        const bool haveCache = GetFileAttributesExW(widen(cache).c_str(), GetFileExInfoStandard, &fa) != 0;
+        FILETIME nowFt;
+        GetSystemTimeAsFileTime(&nowFt);
+        const uint64_t now = ((uint64_t)nowFt.dwHighDateTime << 32) | nowFt.dwLowDateTime;
+        const uint64_t then = ((uint64_t)fa.ftLastWriteTime.dwHighDateTime << 32) | fa.ftLastWriteTime.dwLowDateTime;
+        if (haveCache && now > then && (now - then) / 10000000ULL < 6 * 3600) ok = read_file(cache, body, 4u << 20);
+        if (!ok) {
+            body.clear();
+            ok = https_get(kCollectionReleases, &body, {}, nullptr, L"Accept: application/vnd.github+json\r\n") &&
+                 !body.empty() && body[0] == '[';
+            if (ok) { make_dirs(dir); write_file(cache, body); }
+            else if (haveCache) { body.clear(); ok = read_file(cache, body, 4u << 20); }
+        }
+        // Cada release da lista vai de um "tag_name" ao seguinte (draft, prerelease e assets vem depois do tag_name).
+        std::string best, bestZip, bestSha;
+        for (size_t at = ok ? body.find("\"tag_name\"") : std::string::npos; at != std::string::npos; ) {
+            const size_t next = body.find("\"tag_name\"", at + 1);
+            const std::string rel = body.substr(at, next == std::string::npos ? std::string::npos : next - at);
+            at = next;
+            const std::string tag = json_string(rel, "tag_name");
+            if (tag.size() < 2 || (tag[0] != 'v' && tag[0] != 'V')) continue;   // (a release "artes" e outras)
+            if (rel.find("\"draft\": true") != std::string::npos || rel.find("\"draft\":true") != std::string::npos ||
+                rel.find("\"prerelease\": true") != std::string::npos || rel.find("\"prerelease\":true") != std::string::npos) continue;
+            const std::string ver = tag.substr(1);
+            if (!best.empty() && !cogbox_update::version_newer(ver, best)) continue;
+            std::string zip, sha;
+            for (size_t n = rel.find("\"assets\""); n != std::string::npos; ) {
+                n = rel.find("\"name\"", n + 1);
+                if (n == std::string::npos) break;
+                const std::string name = json_string(rel, "name", n);
+                if (name.rfind("Collection-Windows-x64", 0) == 0 && name.size() > 4 && name.compare(name.size() - 4, 4, ".zip") == 0) {
+                    sha = json_string(rel, "digest", n);
+                    zip = json_string(rel, "browser_download_url", n);
+                    break;
+                }
+            }
+            if (sha.rfind("sha256:", 0) == 0) sha = sha.substr(7); else sha.clear();
+            if (zip.rfind("https://github.com/", 0) != 0 || sha.size() != 64) continue;
+            best = ver; bestZip = zip; bestSha = sha;
+        }
+        std::lock_guard<std::mutex> lock(g_colMutex);
+        g_col.latest = best;
+        g_col.zipUrl = bestZip;
+        g_col.sha256 = bestSha;
+        g_col.state = ok ? 2 : 3;
+    }).detach();
+}
+
+std::string collection_update_newer()
+{
+    if (const char *t = getenv("WWE_SHOW_UPDATE")) if (*t) return t;   // (teste das capturas, como o COGBOX_SHOW_UPDATE)
+    if (g_col.state.load() != 2) return {};
+    std::lock_guard<std::mutex> lock(g_colMutex);
+    return !g_col.latest.empty() && cogbox_update::version_newer(g_col.latest, COLLECTION_VERSION) ? g_col.latest : std::string();
+}
+
+int collection_update_state(int *percent, std::string *error)
+{
+    if (percent) *percent = g_col.percent.load();
+    if (error) { std::lock_guard<std::mutex> lock(g_colMutex); *error = g_col.error; }
+    return g_col.install.load();
+}
+
+// Abre o Apply-CollectionUpdate.ps1 (espera esta janela fechar) e fecha a colecao. args: -Package "<zip>" ou -Rollback.
+bool collection_apply(App &a, const std::wstring &args)
+{
+    const std::wstring ps = L"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe";
+    std::wstring cmd = L"\"" + ps + L"\" -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File \"" +
+                       widen(join(exe_dir(), "Apply-CollectionUpdate.ps1")) + L"\" -WaitPid " +
+                       std::to_wstring(GetCurrentProcessId()) + L" " + args;
+    STARTUPINFOW si{};
+    si.cb = sizeof si;
+    PROCESS_INFORMATION pi{};
+    if (!file_exists(join(exe_dir(), "Apply-CollectionUpdate.ps1")) ||
+        !CreateProcessW(ps.c_str(), cmd.data(), nullptr, nullptr, FALSE, CREATE_NO_WINDOW, nullptr,
+                        widen(exe_dir()).c_str(), &si, &pi)) {
+        set_message(a, "Não foi possível iniciar a atualização da coleção.", true);
+        return false;
+    }
+    CloseHandle(pi.hThread);
+    CloseHandle(pi.hProcess);
+    if (wwe::any_dirty()) wwe_save_all(a);
+    a.quit = true;   // o atualizador espera esta janela fechar
+    return true;
+}
+
+// O clique no botao: baixa o pacote para .port-update\downloads e confere o SHA-256; o poll aplica.
+void collection_update_start()
+{
+    const int st = g_col.install.load();
+    if (st == 1 || st == 2) return;
+    std::string url, sha, ver;
+    { std::lock_guard<std::mutex> lock(g_colMutex); url = g_col.zipUrl; sha = g_col.sha256; ver = g_col.latest; g_col.error.clear(); }
+    g_col.percent = 0;
+    g_col.install = 1;
+    std::thread([url, sha, ver] {
+        std::string error;
+        const std::string dir = join(join(exe_dir(), ".port-update"), "downloads");
+        make_dirs(dir);
+        const std::string zip = join(dir, "colecao-" + ver + ".zip");
+        if (url.empty() || sha.size() != 64) error = "A versão nova não traz o pacote ou o código de conferência.";
+        else if (!https_get(widen(url), nullptr, zip, &g_col.percent)) error = "Não foi possível baixar a versão nova.";
+        else if (_stricmp(file_sha256(zip).c_str(), sha.c_str()) != 0) { error = "O pacote baixado não confere. Nada foi trocado."; DeleteFileW(widen(zip).c_str()); }
+        std::lock_guard<std::mutex> lock(g_colMutex);
+        g_col.error = error;
+        if (error.empty()) g_col.zipUrl = zip;   // (daqui em diante: o arquivo baixado)
+        g_col.install = error.empty() ? 2 : 4;
+    }).detach();
+}
+
+// Uma vez por quadro (main.cpp, pelo port_updates_poll): a consulta na abertura e a aplicacao depois do download.
+static void collection_update_poll(App &a)
+{
+    static bool started = false;
+    if (!started) { started = true; collection_check_start(); }
+    if (g_col.install.load() == 2) {
+        std::string zip;
+        { std::lock_guard<std::mutex> lock(g_colMutex); zip = g_col.zipUrl; }
+        g_col.install = 0;
+        if (a.run.proc) { set_message(a, "Feche o jogo primeiro.", true); return; }
+        collection_apply(a, L"-Package \"" + widen(zip) + L"\"");
+    } else if (g_col.install.load() == 4) {
+        std::string e;
+        { std::lock_guard<std::mutex> lock(g_colMutex); e = g_col.error; }
+        g_col.install = 0;
+        set_message(a, e, true);
+    }
+}
+
 // Uma vez por abertura: consulta os quatro ports e avisa na biblioteca se algum tem versao nova (main.cpp).
 void port_updates_poll(App &a)
 {
+    collection_update_poll(a);
     static bool started = false, told = false;
     if (!started) { started = true; for (int g = 0; g < G_COUNT; g++) port_check_start(g); }
     for (int g = 0; g < G_COUNT; g++) {
@@ -3124,25 +3281,7 @@ void page_draw(App &a, ImVec2 size)
                     }
                     changes_box("##colnotes", "O que mudou nesta versão da coleção:", novidades);
                 }
-                auto apply = [&](const std::wstring &args) {
-                    const std::wstring ps = L"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe";
-                    std::wstring cmd = L"\"" + ps + L"\" -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File \"" +
-                                       widen(join(exe_dir(), "Apply-CollectionUpdate.ps1")) + L"\" -WaitPid " +
-                                       std::to_wstring(GetCurrentProcessId()) + L" " + args;
-                    STARTUPINFOW si{};
-                    si.cb = sizeof si;
-                    PROCESS_INFORMATION pi{};
-                    if (!file_exists(join(exe_dir(), "Apply-CollectionUpdate.ps1")) ||
-                        !CreateProcessW(ps.c_str(), cmd.data(), nullptr, nullptr, FALSE, CREATE_NO_WINDOW, nullptr,
-                                        widen(exe_dir()).c_str(), &si, &pi)) {
-                        set_message(a, "Não foi possível iniciar a atualização da coleção.", true);
-                        return;
-                    }
-                    CloseHandle(pi.hThread);
-                    CloseHandle(pi.hProcess);
-                    if (wwe::any_dirty()) wwe_save_all(a);
-                    a.quit = true;   // o atualizador espera esta janela fechar
-                };
+                auto apply = [&](const std::wstring &args) { collection_apply(a, args); };
                 if (small_button("Atualizar com um pacote baixado...") && idle) {
                     const auto zip = pick_file(L"Selecione o pacote ZIP da coleção", L"Pacote da coleção\0Collection-Windows-x64-*.zip\0ZIP\0*.zip\0");
                     if (!zip.empty()) apply(L"-Package \"" + widen(zip) + L"\"");

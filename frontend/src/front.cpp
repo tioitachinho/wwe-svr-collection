@@ -799,10 +799,22 @@ void front_draw(App &a, ImVec2 size)
         const bool right = ImGui::IsKeyPressed(ImGuiKey_RightArrow) || ImGui::IsKeyPressed(ImGuiKey_GamepadDpadRight) || ImGui::IsKeyPressed(ImGuiKey_GamepadLStickRight);
         const bool up = ImGui::IsKeyPressed(ImGuiKey_GamepadDpadUp, false) || ImGui::IsKeyPressed(ImGuiKey_GamepadLStickUp, false);
         const bool down = ImGui::IsKeyPressed(ImGuiKey_GamepadDpadDown, false) || ImGui::IsKeyPressed(ImGuiKey_GamepadLStickDown, false);
+        // #445 (COGBox 0.6.9): o botao vermelho ATUALIZAR PARA e o frontSel 14, entre JOGADOR e MUSICA (o lugar dele na tela)
+        const bool updateItem = !collection_update_newer().empty();
+        auto topStep = [&](int dir) {
+            std::vector<int> row{ 10 };
+            if (updateItem) row.push_back(14);
+            row.push_back(11); row.push_back(12); row.push_back(13);
+            size_t i = 0; while (i < row.size() && row[i] != a.frontSel) ++i;
+            if (i == row.size()) i = 0;
+            const int j = std::max(0, std::min(int(row.size()) - 1, int(i) + dir));
+            a.frontSel = row[j];
+        };
         if (a.frontSel >= 10) {
-            // na tela, da esquerda para a direita: JOGADOR (10), MUSICA (11), BAIXAR CAPAS (12), SAIR (13)
-            if (left || ImGui::IsKeyPressed(ImGuiKey_GamepadL1, false)) a.frontSel = std::max(10, a.frontSel - 1);
-            if (right || ImGui::IsKeyPressed(ImGuiKey_GamepadR1, false)) a.frontSel = std::min(13, a.frontSel + 1);
+            // na tela, da esquerda para a direita: JOGADOR (10), ATUALIZAR PARA (14), MUSICA (11), BAIXAR CAPAS (12), SAIR (13)
+            if (!updateItem && a.frontSel == 14) a.frontSel = 10;
+            if (left || ImGui::IsKeyPressed(ImGuiKey_GamepadL1, false)) topStep(-1);
+            if (right || ImGui::IsKeyPressed(ImGuiKey_GamepadR1, false)) topStep(1);
             if (down) a.frontSel = 0;
         } else {
             if (left) turn(a, -1);
@@ -1028,6 +1040,32 @@ void front_draw(App &a, ImVec2 size)
                                                  "como no COGBox. A tecla M também liga e desliga."
                                                : "Liga e desliga a música do menu dos jogos. A música só toca depois que você adicionar "
                                                  "a cópia (ISO) do jogo; até lá o botão não toca nada. A tecla M também liga e desliga."));
+        }
+        // COGBox #445 (0.6.9): uma versao nova da colecao publicada - ATUALIZAR PARA <versao>, vermelho, a esquerda de MUSICA;
+        // um clique baixa, confere e instala (a colecao fecha e abre de novo sozinha). WWE_SHOW_UPDATE=<versao>: so o teste.
+        {
+            const std::string newer = collection_update_newer();
+            if (!newer.empty()) {
+                int pct = 0;
+                std::string uerr;
+                const int us = collection_update_state(&pct, &uerr);
+                const std::string lbl = us == 1 ? std::string(tr("BAIXANDO")) + " " + std::to_string(pct) + "%"
+                                      : us == 2 ? std::string(tr("INSTALANDO")) + "..."
+                                                : std::string(tr("ATUALIZAR PARA")) + " " + newer;
+                ImVec2 ub(F_BOLD->CalcTextSizeA(FS(F_BOLD), FLT_MAX, 0, lbl.c_str()).x + S(36), bh);
+                place(ub.x);
+                const bool idle = us != 1 && us != 2;
+                const bool usel = a.padConnected && a.frontSel == 14;
+                const bool padPress = nav && usel && ImGui::IsKeyPressed(ImGuiKey_GamepadFaceDown, false);
+                if ((th_button_red((lbl + "##colupdate").c_str(), ub, idle, F_BOLD, usel) || padPress) && idle) {
+                    if (a.run.proc) set_message(a, "Feche o jogo primeiro, depois atualize.", true);
+                    else if (getenv("WWE_SHOW_UPDATE")) set_message(a, "Teste: nenhuma versão nova publicada.", false);
+                    else { collection_update_start(); set_message(a, "Atualizando a coleção. Ela fecha e abre de novo sozinha.", false); }
+                }
+                if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled | ImGuiHoveredFlags_DelayNormal))
+                    ImGui::SetTooltip("%s", trf("A versão {1} da coleção foi lançada. Clique para baixar e instalar: a coleção fecha e "
+                                                "abre de novo sozinha. Saves, perfis, configurações, capas e ISOs ficam.", { newer }).c_str());
+            }
         }
     }
     // L-4: COGBox or a game's files inside a cloud-synced folder (OneDrive, Dropbox, Google Drive, iCloud) - a short

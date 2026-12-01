@@ -5,6 +5,6 @@ WWE SmackDown vs. Raw Collection - o que mudou em cada versão (a primeira seç�
 - F1 durante o jogo abre o painel de configurações da coleção por cima do jogo, nos quatro títulos (Back + Start no controle no 2008-2010). No 2011, o menu Online do port passou para o F3 e o F12 ("Report a problem") foi desativado: use "Relatar um problema do port" na aba Conteúdo.
 - Configurações: as opções do launcher nativo do SvR 2011 e as teclas do F4 na tela da coleção; uma dica por botão; painel transparente fora do jogo.
 - Atualizar port: o launcher avisa quando sai versão nova de um port, instala pelo botão na aba Conteúdo e mostra sempre as novidades da versão mais recente, com a data de lançamento.
-- Interface em português ou inglês (aba Sobre). Atualizar a coleção com um pacote baixado e desfazer a última atualização (aba Sobre).
+- Interface em português ou inglês (aba Sobre). Quando sair uma versão nova da coleção, o botão vermelho ATUALIZAR PARA aparece no alto da biblioteca e atualiza com um clique; na aba Sobre também dá para atualizar com um pacote baixado e desfazer a última atualização.
 - Botão MÚSICA: toca a música do menu lida da sua cópia de cada jogo, como no COGBox.
 - Capas e fundos baixados ao abrir. Procurar as ISOs numa pasta; a coleção continua funcionando se a pasta mudar de lugar.

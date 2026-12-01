@@ -57,7 +57,7 @@ A versão 1.0 deve atingir a máxima equivalência funcional, visual e estrutura
 | --- | --- |
 | **4.1 — Interface e organização visual** | **Concluída em 30/11/2026.** Interface aprovada pelo usuário e consolidada em `out/stage4.1/marco-estavel-etapa-4.1.zip`. Validações e restauração em TESTS.md e BUILD.md. |
 | **4.2 — Máxima paridade funcional** | **Concluída em 01/12/2026. Paridade por título em TESTS.md.** Implementar todos os fluxos equivalentes aplicáveis e tecnicamente viáveis. Registrar por recurso o suporte por título, a prova de aceite e os limites específicos de runtime, mídia e entrada. **Especificação do usuário (30/11/2026):** botão na tela de configuração para atualizar os ports quando o autor lança versão nova, com o launcher detectando a versão e avisando. **Feito:** aviso na abertura e botão "Atualizar port" na aba Jogabilidade (2008–2010 pelo `Install-PortRelease.ps1` + `Update-Ports.ps1`, transacional; 2011 pelo `SvR2011 Updater.exe --update`). **F12 do 2011 (decisão do usuário, 01/12/2026): feito.** O Collection.exe desativa o F12 (`--bind_report_problem=None`) e a aba Conteúdo tem "Relatar um problema do port" (Issues do GitHub do port), nos quatro jogos. |
-| **4.3 — Instalação, atualização e recuperação** | **Concluída em 30/11/2026, exceto a consulta automática de versão nova da coleção, que depende do repositório público.** Busca de ISOs numa pasta, caminhos refeitos ao mover a coleção, atualização e reversão da coleção e dos ports pela interface, migração r7 → nova testada com preservação de saves, perfis e configurações (TESTS.md). Automatizar identificação e instalação a partir de cópias locais. Verificar migração, recuperação e rollback com preservação de perfis, configurações e saves. |
+| **4.3 — Instalação, atualização e recuperação** | **Concluída em 01/12/2026.** A consulta automática da coleção (botão vermelho ATUALIZAR PARA, como no COGBox) está pronta e passa a funcionar quando o repositório for público. Busca de ISOs numa pasta, caminhos refeitos ao mover a coleção, atualização e reversão da coleção e dos ports pela interface, migração r7 → nova testada com preservação de saves, perfis e configurações (TESTS.md). Automatizar identificação e instalação a partir de cópias locais. Verificar migração, recuperação e rollback com preservação de perfis, configurações e saves. |
 | **4.4 — Distribuição reproduzível** | **Não iniciada.** Produzir pacote Windows x64 inferior a 1 GB, excluindo jogos, DLCs e caches gerados. Fixar inventário, SHA-256, instruções, créditos e licenças. Distribuir somente componentes com direito de redistribuição estabelecido. |
 | **4.5 — Validação final** | **Não iniciada.** Validar o artefato em Windows x64 limpo e registrar por título a cobertura manual e automatizada de paridade, instalação, atualização, recuperação e regressões. |
 | **4.6 — Lançamento 1.0** | **Não iniciada.** Publicar depois do aceite das subetapas, com documentação, checksums e limitações técnicas comprovadas. |
@@ -72,7 +72,7 @@ A autorização para a 4.1 foi cumprida. As demais subetapas aguardam autorizaç
 - ETAPA 3 — CONCLUÍDA.
 - ETAPA 4.1 — CONCLUÍDA.
 - ETAPA 4.2 — CONCLUÍDA.
-- ETAPA 4.3 — CONCLUÍDA (a consulta automática da coleção depende do repositório público).
+- ETAPA 4.3 — CONCLUÍDA.
 - ETAPA 4.4 — NÃO INICIADA.
 - ETAPA 4.5 — NÃO INICIADA.
 - ETAPA 4.6 — NÃO INICIADA.
