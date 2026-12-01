@@ -2376,19 +2376,28 @@ static std::string file_sha256(const std::string &path)
     return out;
 }
 
+static int g_portVersionEpoch = 0;
+void port_version_refresh() { ++g_portVersionEpoch; }   // (play.cpp, ao fim de uma troca de programas)
+
 // A versao do port realmente instalada, pelo SHA-256 do svr<ano>.exe (relido so quando o arquivo muda): a que o botao
 // "Atualizar port" instalou (WWECollection.ini [Ports] <ano> e <ano>.sha256), a que o pacote da colecao trouxe
 // (SHA256SUMS.csv da instalacao) ou "desconhecida" quando o programa foi trocado por fora (o Reverter, outra copia).
 static std::string port_installed(App &a, int g)
 {
-    struct Cache { uint64_t stamp = 0; std::string sha; };
+    struct Cache { uint64_t stamp = 0; std::string sha; int epoch = -1; };
     static Cache cache[G_COUNT];
     const std::string key = game_def(g).key;
     const std::string exe = join(join(join(exe_dir(), "ports"), key), "svr" + key + ".exe");
     WIN32_FILE_ATTRIBUTE_DATA fa{};
     if (!GetFileAttributesExW(widen(exe).c_str(), GetFileExInfoStandard, &fa)) return kPortRelease[g].defaultVersion;
     const uint64_t stamp = ((uint64_t)fa.ftLastWriteTime.dwHighDateTime << 32 | fa.ftLastWriteTime.dwLowDateTime) ^ fa.nFileSizeLow;
-    if (cache[g].stamp != stamp) { cache[g].stamp = stamp; cache[g].sha = file_sha256(exe); }
+    // (relido quando o arquivo muda e depois de cada troca de programas: port_version_refresh; um SHA-256 lido no meio de
+    // uma troca nao fica guardado)
+    if (cache[g].stamp != stamp || cache[g].epoch != g_portVersionEpoch) {
+        cache[g].sha = file_sha256(exe);
+        cache[g].stamp = cache[g].sha.empty() ? 0 : stamp;
+        cache[g].epoch = g_portVersionEpoch;
+    }
     const std::string &sha = cache[g].sha;
     const std::string v = a.ini.get("Ports", key), vsha = a.ini.get("Ports", key + ".sha256");
     if (!v.empty() && !vsha.empty() && _stricmp(vsha.c_str(), sha.c_str()) == 0) return v;
@@ -2561,7 +2570,8 @@ static bool port_newer(App &a, int g)
 {
     std::string latest;
     { std::lock_guard<std::mutex> lock(g_portMutex); latest = g_port[g].latest; }
-    return g_port[g].state.load() == 2 && cogbox_update::version_newer(latest, port_installed(a, g));
+    const std::string installed = port_installed(a, g);
+    return g_port[g].state.load() == 2 && (installed == "desconhecida" || cogbox_update::version_newer(latest, installed));
 }
 
 static int run_wait(const std::wstring &exe, const std::wstring &args, const std::wstring &dir)
@@ -2631,6 +2641,7 @@ void port_updates_poll(App &a)
         std::string ver, e;
         { std::lock_guard<std::mutex> lock(g_portMutex); ver = g_port[g].latest; e = g_port[g].installError; }
         g_port[g].install = 0;
+        port_version_refresh();
         if (ins == 3) {   // instalado: grava a versao e avisa
             const std::string key = game_def(g).key;
             a.ini.set("Ports", key, ver);
@@ -2726,7 +2737,8 @@ static std::string port_credit(App &a, int g)
     static const char *const kName[G_COUNT] = { "SVR2008-NATIVE", "SVR2009-NATIVE", "SVR2010-NATIVE", "SvR2011-PC" };
     static const char *const kBy[G_COUNT] = { "nefariousjosiah · GPL-3.0", "nefariousjosiah · GPL-3.0", "nefariousjosiah · GPL-3.0",
                                               "KaikoClanworth1 · MIT (componentes LGPL)" };
-    return std::string(kName[g]) + " v" + port_installed(a, g) + " · " + kBy[g];
+    const std::string v = port_installed(a, g);
+    return std::string(kName[g]) + (v == "desconhecida" ? " (versão desconhecida)" : " v" + v) + " · " + kBy[g];
 }
 
 void page_draw(App &a, ImVec2 size)

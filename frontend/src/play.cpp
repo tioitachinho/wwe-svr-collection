@@ -710,6 +710,7 @@ void play_poll(App &a)
     CloseHandle(a.run.proc);
     a.run.proc = nullptr;
     if (!a.run.collectionAction.empty()) {
+        port_version_refresh();   // (uma troca de programas do port pode ter terminado)
         const bool accepted = known && code == 0;
         if (accepted) refresh_games(a, false);
         const auto message = a.run.collectionAction +
