@@ -2765,10 +2765,15 @@ void page_draw(App &a, ImVec2 size)
     float pw = std::min(size.x - S(100), S(1540)), ph = std::min(size.y - S(40), S(940));
     if (a.overlay) { pw = std::min(size.x * 0.76f, S(1420)); ph = std::min(size.y * 0.82f, S(880)); }   // overlay: painel no meio do jogo
     ImVec2 p0((size.x - pw) * 0.5f, (size.y - ph) * 0.5f), p1(p0.x + pw, p0.y + ph);
-    // COGBox (Shagg 18:41) draws this plate at 0.45 over its own dark backdrop, so its page reads as a solid dark panel.
-    // The Collection's backdrops are bright box art: the same plate, opaque, keeps that look (refino 0.1.0, B2).
-    th_plate(dl, p0, p1, S(18), false, 0.97f);
-    th_plate_fill(dl, ImVec2(p0.x + S(6), p0.y + S(6)), ImVec2(p1.x - S(6), p1.y - S(6)), S(14), U(ImVec4(0.02f, 0.025f, 0.03f, 0.55f)));
+    // COGBox (Shagg 18:41): see-through, so the game's art shows behind the settings (pedido do usuario, 01/12/2026:
+    // transparente como no COGBox fora do jogo). Dentro do jogo (overlay), o painel continua escuro para ler sobre a partida.
+    if (a.overlay) {
+        th_plate(dl, p0, p1, S(18), false, 0.97f);
+        th_plate_fill(dl, ImVec2(p0.x + S(6), p0.y + S(6)), ImVec2(p1.x - S(6), p1.y - S(6)), S(14), U(ImVec4(0.02f, 0.025f, 0.03f, 0.55f)));
+    } else {
+        th_plate(dl, p0, p1, S(18), false, 0.45f);
+        th_plate_fill(dl, ImVec2(p0.x + S(6), p0.y + S(6)), ImVec2(p1.x - S(6), p1.y - S(6)), S(14), U(ImVec4(0.02f, 0.025f, 0.03f, 0.30f)));
+    }
 
     // header: the box, the name, the lamps
     float hh = std::max(S(108), S(22) + FS(F_TITLE) + FS(F_BODY) + S(16));
