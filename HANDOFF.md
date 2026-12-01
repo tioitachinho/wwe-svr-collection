@@ -5,6 +5,17 @@
 
 - [ ] **F12 do 2011 ("Report a problem").** O usuário decidiu (30/11, 22:35) que essa tela também será desativada, mas não agora: ficou registrada na ETAPA 4.2 do ROADMAP. Caminho provável: `--bind_report_problem=None` no Collection.exe quando o overlay está ativo (conferir se a tela também abre pelo menu do jogo). **Aguardar novas instruções do usuário.**
 
+## Idiomas, dicas, transparência e música (01/12/2026, pedido do usuário)
+
+- [x] **Idiomas (tudo muda).** `i18n.cpp`: pt-BR é a língua base (os textos do código são as chaves) e `lang/en.txt` (novo, ~560 linhas) traz o inglês; escolha "Idioma" na aba Sobre (Automático, Português, English), muda na hora. Mensagens com valores usam `trf` com {1}. `WWE_TR_DUMP=<arquivo>` grava os textos sem tradução (usado para conferir: nenhum texto em português sobrou nas telas, em inglês).
+- [x] **Uma dica por botão.** Sobrecarga `small_button(label, tip)` em `page.cpp`; dicas separadas nos botões que dividiam uma só; botões da barra, da biblioteca e do launcher nativo com dica própria.
+- [x] **Painel transparente fora do jogo**, como no COGBox (placa 0.45 + 0.30); no painel do F1 continua escuro. Conferido com as artes aprovadas (cópias em `out/next-0.2/lang-test/covers`).
+- [ ] **Música igual ao COGBox (pesquisa feita, implementação aguardando).**
+  - 2008–2010: a música está em `sound/music.yaf` (2008) e `sound/music1.yaf`/`music2.yaf` (2009, 2010) da ISO: contêiner "SFAY" (tabela de entradas id, tamanho, posição) com arquivos RIFF WAVE em XMA (formato 0x0165, 48 kHz). O decodificador XMA do COGBox (`gamesound.cpp`, FFmpeg) serve.
+  - FFmpeg: as DLLs exatas do COGBox (`avcodec-63.dll`, `avutil-61.dll`, FFmpeg 9.0.2 LGPL) estão na instalação do usuário `Downloads\COGBox-0.6.9`, com os SHA-256 conferidos contra o `SHA256SUMS.txt` dele. Falta o código-fonte/cabeçalhos do FFmpeg 9.0.2 para compilar sem `COGBOX_NO_FFMPEG` (download pedido ao usuário).
+  - 2011: `sound/Music.pck` da instalação é um pacote Wwise (AKPK) com RIFX em "Wwise Vorbis" (codec 0xFFFF + chunk `vorb`), que o FFmpeg não decodifica; precisaria de outro decodificador (ex.: ww2ogg + Vorbis).
+  - Qual faixa é a do menu: as entradas não têm nome; escolher a faixa exige ouvir ou outra pista.
+
 ## Ajustes após o teste do next-r5 (01/12/2026)
 
 - [x] **Versão na tela reflete o instalado.** Port: `port_installed` (page.cpp) compara o SHA-256 do `svr<ano>.exe` com o gravado pelo botão (`[Ports] <ano>.sha256`) e com o `SHA256SUMS.csv` da instalação; depois de "Reverter" volta a mostrar 2.2.1 e oferece a 3.0 de novo (capturas `out/next-0.2/capturas/versao-*.png`). Coleção: `COLLECTION_VERSION` = `0.2.0-teste` nos pacotes de teste (o número final é decisão do usuário) e a aba Sobre mostra a data da compilação.
