@@ -82,35 +82,17 @@ std::string replace_pieces(const std::string &text)
 }
 }  // namespace
 
+// Colecao: a interface WWE e escrita em portugues (pt-BR e a lingua base: os textos do codigo sao as chaves); o ingles
+// vem de lang\en.txt ("texto em portugues = texto em ingles"). O lang\pt-BR.txt do COGBox traduz os textos herdados dele.
 const std::vector<Language> &languages()
 {
-    static const std::vector<Language> v = {
-        { "en", "English" }, { "es", "Espa\xC3\xB1ol" }, { "fr", "Fran\xC3\xA7" "ais" }, { "de", "Deutsch" },
-        { "it", "Italiano" }, { "pt-BR", "Portugu\xC3\xAAs (Brasil)" }, { "pl", "Polski" }, { "hu", "Magyar" },
-        { "ru", "\xD0\xA0\xD1\x83\xD1\x81\xD1\x81\xD0\xBA\xD0\xB8\xD0\xB9" },
-        { "ja", "\xE6\x97\xA5\xE6\x9C\xAC\xE8\xAA\x9E" }, { "zh-Hans", "\xE7\xAE\x80\xE4\xBD\x93\xE4\xB8\xAD\xE6\x96\x87" },
-        { "ko", "\xED\x95\x9C\xEA\xB5\xAD\xEC\x96\xB4" },
-    };
+    static const std::vector<Language> v = { { "pt-BR", "PortuguÃªs (Brasil)" }, { "en", "English" } };
     return v;
 }
 
 std::string i18n_auto_code()
 {
-    const LANGID id = GetUserDefaultUILanguage();
-    switch (PRIMARYLANGID(id)) {
-    case LANG_SPANISH: return "es";
-    case LANG_FRENCH: return "fr";
-    case LANG_GERMAN: return "de";
-    case LANG_ITALIAN: return "it";
-    case LANG_PORTUGUESE: return "pt-BR";
-    case LANG_POLISH: return "pl";
-    case LANG_HUNGARIAN: return "hu";
-    case LANG_RUSSIAN: return "ru";
-    case LANG_JAPANESE: return "ja";
-    case LANG_CHINESE: return "zh-Hans";
-    case LANG_KOREAN: return "ko";
-    default: return "en";
-    }
+    return PRIMARYLANGID(GetUserDefaultUILanguage()) == LANG_PORTUGUESE ? "pt-BR" : "en";
 }
 
 void i18n_load(const std::string &choice)
@@ -120,7 +102,6 @@ void i18n_load(const std::string &choice)
     g_strCache.clear();
     g_pieces.clear();
     g_code = choice == "auto" || choice.empty() ? i18n_auto_code() : choice;
-    if (g_code == "en") return;
     std::string text;
     if (!read_file(join(join(exe_dir(), "lang"), g_code + ".txt"), text, 8u << 20)) return;
     size_t at = 0;
@@ -153,6 +134,16 @@ std::string tr(const std::string &english)
     auto it = g_map.find(text);
     if (it != g_map.end()) done = it->second;
     else {
+        // (WWE_TR_DUMP=<arquivo>: cada texto sem traducao no idioma atual, uma vez, para completar o lang\<codigo>.txt)
+        static const char *dump = getenv("WWE_TR_DUMP");
+        static std::unordered_map<std::string, bool> dumped;
+        if (dump && *dump && !dumped[text]) {
+            dumped[text] = true;
+            std::string e;
+            for (char ch : text) { if (ch == '\n') e += "\\n"; else e += ch; }
+            FILE *f = nullptr;
+            if (!fopen_s(&f, dump, "ab") && f) { fprintf(f, "%s\n", e.c_str()); fclose(f); }
+        }
         size_t a = text.find_first_not_of(" "), b = text.find_last_not_of(" ");
         auto t2 = a == std::string::npos ? g_map.end() : g_map.find(text.substr(a, b - a + 1));
         done = t2 != g_map.end() ? text.substr(0, a) + t2->second + text.substr(b + 1) : replace_pieces(text);

@@ -1,6 +1,7 @@
 // WWE SmackDown vs. Raw Collection - catalogo das opcoes reais dos ports (ver wwe_settings.h)
 #include "wwe_settings.h"
 #include "util.h"
+#include "i18n.h"
 #include <algorithm>
 #include <cmath>
 #ifndef NOMINMAX
@@ -523,16 +524,16 @@ std::string summary(int year)
     auto pick = [&](const char *key) -> std::string {
         const Option *o = find(year, key);
         if (!o) return {};
-        std::string t = o->choices[(size_t)index(year, *o)];
+        std::string t = tr(o->choices[(size_t)index(year, *o)]);
         const auto paren = t.find(" (");
         return paren == std::string::npos ? t : t.substr(0, paren);
     };
     std::vector<std::string> parts;
-    if (year == 2011) parts = { pick("fullscreen"), pick("native_max_scale") == "Automática" ? "Resolução automática"
+    if (year == 2011) parts = { pick("fullscreen"), pick("native_max_scale") == std::string(tr("Automática")) ? std::string(tr("Resolução automática"))
                                                                                            : pick("native_max_scale"),
-                                pick("frame_rate"), pick("gpu_backend") == "Automática" ? "API automática" : pick("gpu_backend") };
-    else parts = { pick("svr_render_scale") == "Automática" ? "Resolução automática" : pick("svr_render_scale"),
-                   pick("svr_60fps"), pick("bd_aspect_ratio"), pick("@backend") == "Automática" ? "API automática" : pick("@backend") };
+                                pick("frame_rate"), pick("gpu_backend") == std::string(tr("Automática")) ? std::string(tr("API automática")) : pick("gpu_backend") };
+    else parts = { pick("svr_render_scale") == std::string(tr("Automática")) ? std::string(tr("Resolução automática")) : pick("svr_render_scale"),
+                   pick("svr_60fps"), pick("bd_aspect_ratio"), pick("@backend") == std::string(tr("Automática")) ? std::string(tr("API automática")) : pick("@backend") };
     std::string out;
     for (const std::string &p : parts) { if (p.empty()) continue; if (!out.empty()) out += "   |   "; out += p; }
     return out;

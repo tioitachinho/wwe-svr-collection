@@ -856,7 +856,10 @@ int WINAPI WinMain(HINSTANCE, HINSTANCE, LPSTR, int)
     a.win = win;
     a.ren = ren;
     a.ini.load(join(exe_dir(), "WWECollection.ini"));
-    i18n_load("pt-BR");   // 0.2.0
+    {   // o idioma escolhido na aba Sobre (padrao: o do Windows - portugues ou ingles)
+        const std::string lang = a.ini.get("Launcher", "Language");
+        i18n_load(lang.empty() ? "auto" : lang);
+    }
     a.ini.path = join(exe_dir(), "WWECollection.ini");
     // job 523: Wine / Proton (Linux, Steam Deck) - ntdll has wine_get_version there
     a.wine = GetProcAddress(GetModuleHandleW(L"ntdll.dll"), "wine_get_version") != nullptr;
@@ -991,7 +994,7 @@ int WINAPI WinMain(HINSTANCE, HINSTANCE, LPSTR, int)
             a.dropped.erase(a.dropped.begin());
             const int game = a.screen == SCR_PAGE ? a.page : a.front;
             if (game_is_port(game) && !dir_exists(p) && cover_set_from_file(a, game, p)) {
-                set_message(a, std::string("Capa atualizada para ") + game_def(game).name + ".", false);
+                set_message(a, trf("Capa atualizada para {1}.", { game_def(game).name }), false);
             } else {
                 const auto media = collection_media::Inspect(std::filesystem::path(widen(p)));
                 if (!media) {

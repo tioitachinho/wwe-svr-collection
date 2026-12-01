@@ -522,6 +522,14 @@ static bool small_button(const char *label_en)
     wrap_if_no_room(w);   // 0.6.5: a row of buttons wraps in a column instead of running past its edge
     return th_button(label, ImVec2(w, T(26)), true, F_BODY);
 }
+// Colecao: o botao com a sua propria dica (so a funcao dele), no idioma escolhido.
+void ui_tip(const std::string &text_en);
+static bool small_button(const char *label_en, const char *tip)
+{
+    const bool r = small_button(label_en);
+    ui_tip(tip);
+    return r;
+}
 
 // one short line of feedback or status, small and dim (instead of a paragraph)
 static void ui_note_shown(const std::string &text, ImVec4 c);
@@ -1951,9 +1959,9 @@ static void about_tab(App &a, int g)
     if (side != 0) {
     // ---- FOLDERS: folders, saves, shaders and desktop shortcuts
     ui_section("FOLDERS");
-    if (small_button("Saves")) { make_dirs(game_user_dir(g)); open_folder(a, game_user_dir(g)); }
+    if (small_button("Saves", "Abre no Explorador a pasta de saves deste jogo.")) { make_dirs(game_user_dir(g)); open_folder(a, game_user_dir(g)); }
     ImGui::SameLine();
-    if (small_button("Logs")) { make_dirs(game_logs_dir(g)); open_folder(a, game_logs_dir(g)); }
+    if (small_button("Logs", "Abre a pasta com os registros das sessões deste jogo.")) { make_dirs(game_logs_dir(g)); open_folder(a, game_logs_dir(g)); }
     // (0.6.4, Shagg 16 Nov: Back up saves and Import saves are on the Gameplay tab now - saves_section)
     ImGui::SameLine();
     if (small_button("Clear shaders...")) {
@@ -2176,7 +2184,9 @@ static void wwe_option_row(App &a, int g, const wwe::Option &o, bool enabled)
 {
     const int year = wwe_year(g);
     ImGui::PushID(o.key.c_str());
-    row_label(o.label.c_str(), wwe::tip(o), enabled);
+    // a dica no idioma escolhido: o nome original (ingles, do port) e a explicacao traduzida
+    const std::string tip = (o.en.empty() ? std::string() : std::string(tr("Original")) + ": \"" + o.en + "\"\n") + tr(o.tip);
+    row_label(o.label.c_str(), tip, enabled);
     if (!enabled) ImGui::BeginDisabled();
     const int idx = wwe::index(year, o);
     if (o.checkOn >= 0 && o.values.size() == 2) {
@@ -2184,15 +2194,15 @@ static void wwe_option_row(App &a, int g, const wwe::Option &o, bool enabled)
         if (ImGui::Checkbox("##v", &on)) wwe::set(year, o, on ? o.checkOn : 1 - o.checkOn);
     } else {
         ImGui::SetNextItemWidth(g_ctrlW);
-        if (ImGui::BeginCombo("##v", o.choices[(size_t)idx].c_str())) {
+        if (ImGui::BeginCombo("##v", tr(o.choices[(size_t)idx].c_str()))) {
             for (int i = 0; i < (int)o.choices.size(); i++) {
-                if (ImGui::Selectable(o.choices[(size_t)i].c_str(), i == idx)) wwe::set(year, o, i);
+                if (ImGui::Selectable(tr(o.choices[(size_t)i].c_str()), i == idx)) wwe::set(year, o, i);
                 if (i == idx) ImGui::SetItemDefaultFocus();
             }
             ImGui::EndCombo();
         }
     }
-    ui_tip(wwe::tip(o));
+    ui_tip(tip);
     if (!enabled) ImGui::EndDisabled();
     ImGui::PopID();
     (void)a;
@@ -2237,7 +2247,7 @@ static std::string wwe_key_shown(const std::string &v)
         for (size_t i = 0; i <= t.size(); i++) {   // "Shift+Up" -> "Shift + Seta para cima"
             if (i < t.size() && t[i] != '+') { part += t[i]; continue; }
             auto it = pt.find(part);
-            shown += (shown.empty() ? "" : " + ") + (it != pt.end() ? it->second : part);
+            shown += (shown.empty() ? "" : " + ") + (it != pt.end() ? std::string(tr(it->second.c_str())) : part);
             part.clear();
         }
         out += (out.empty() ? "" : " / ") + shown;
@@ -2278,7 +2288,7 @@ static void wwe_keys_section(App &a, int g, bool enabled)
     if (capturing || !enabled) ImGui::EndDisabled();
     ImGui::Dummy(ImVec2(0, S(4)));
     if (!enabled) ImGui::BeginDisabled();
-    if (small_button("Restaurar as teclas padrão do port")) {
+    if (small_button("Restaurar as teclas padrão do port", "Volta todas as teclas do teclado (F4) para as que o port traz de fábrica. Vale depois de SALVAR.")) {
         for (const wwe::KeyBind &k : binds) wwe::key_set(year, k, k.def);
         capture = -1; keyNote.clear();
     }
@@ -2312,8 +2322,8 @@ static void wwe_keys_section(App &a, int g, bool enabled)
                 }
                 if (!removed) continue;
                 wwe::key_set(year, binds[(size_t)j], kept);
-                keyNote += std::string(keyNote.empty() ? "" : " ") + wwe_key_shown(nm) + " saiu de \"" + binds[(size_t)j].label + "\"" +
-                           (kept.empty() ? ", que ficou sem tecla." : ".");
+                keyNote += std::string(keyNote.empty() ? "" : " ") + trf("{1} saiu de \"{2}\"", { wwe_key_shown(nm), tr(binds[(size_t)j].label) }) +
+                           (kept.empty() ? tr(", que ficou sem tecla.") : ".");
             }
             std::string value = nm;
             if (captureAdd) {   // a primeira tecla da acao fica: no maximo duas
@@ -2606,7 +2616,7 @@ static void port_install_start(int g)
         if (g == G_GEARS1) {
             g_port[g].install = 2;
             const int code = run_wait(widen(join(port, "SvR2011 Updater.exe")), L"--update \"" + widen(port) + L"\"", widen(port));
-            if (code != 0) error = "O atualizador do port 2011 terminou com o código " + std::to_string(code) + ".";
+            if (code != 0) error = "O atualizador do port 2011 terminou com o código {1}.|" + std::to_string(code);
         } else if (url.empty() || sha.empty()) {
             error = "A versão nova não traz o arquivo do port ou o código de conferência.";
         } else {
@@ -2620,7 +2630,7 @@ static void port_install_start(int g)
                 const int code = run_wait(ps, L"-NoProfile -NonInteractive -ExecutionPolicy Bypass -File \"" +
                                                   widen(join(root, "Install-PortRelease.ps1")) + L"\" -Title " + widen(key) +
                                                   L" -Zip \"" + widen(zip) + L"\" -Sha256 " + widen(sha), widen(root));
-                if (code != 0) error = "A instalação foi desfeita (código " + std::to_string(code) + "). O port anterior continua.";
+                if (code != 0) error = "A instalação foi desfeita (código {1}). O port anterior continua.|" + std::to_string(code);
             }
             DeleteFileW(widen(zip).c_str());
         }
@@ -2647,8 +2657,12 @@ void port_updates_poll(App &a)
             a.ini.set("Ports", key, ver);
             a.ini.set("Ports", key + ".sha256", file_sha256(join(join(join(exe_dir(), "ports"), key), "svr" + key + ".exe")));
             a.ini.save();
-            set_message(a, std::string(game_def(g).shortName) + ": port atualizado para a versão " + ver + ".", false);
-        } else set_message(a, std::string(game_def(g).shortName) + ": " + e, true);
+            set_message(a, trf("{1}: port atualizado para a versão {2}.", { game_def(g).shortName, ver }), false);
+        } else {
+            const size_t bar = e.find('|');
+            set_message(a, std::string(game_def(g).shortName) + ": " +
+                           (bar == std::string::npos ? std::string(tr(e)) : trf(e.substr(0, bar), { e.substr(bar + 1) })), true);
+        }
     }
     if (told) return;
     for (int g = 0; g < G_COUNT; g++) if (g_port[g].state.load() < 2) return;
@@ -2660,7 +2674,7 @@ void port_updates_poll(App &a)
             list += (list.empty() ? "" : ", ") + std::string(game_def(g).shortName) + " " + g_port[g].latest;
         }
     if (!list.empty())
-        set_message(a, "Atualização de port disponível: " + list + ". Abra as configurações do jogo, aba Conteúdo.", false);
+        set_message(a, trf("Atualização de port disponível: {1}. Abra as configurações do jogo, aba Conteúdo.", { list }), false);
 }
 
 bool port_update_available(App &a, int g) { return g >= 0 && g < G_COUNT && port_newer(a, g); }
@@ -2673,31 +2687,31 @@ static void port_check_section(App &a, int g)
     std::string latest, page;
     { std::lock_guard<std::mutex> lock(g_portMutex); latest = g_port[g].latest; page = g_port[g].page; }
     if (ins == 1 || ins == 2) {
-        ui_note(ins == 1 && g != G_GEARS1 ? "Baixando a versão " + latest + "... " + std::to_string(g_port[g].percent.load()) + "%"
-                                          : "Instalando a versão " + latest + "...");
+        ui_note(ins == 1 && g != G_GEARS1 ? trf("Baixando a versão {1}... {2}%", { latest, std::to_string(g_port[g].percent.load()) })
+                                          : trf("Instalando a versão {1}...", { latest }));
         return;
     }
     if (st == 1) ui_note("Procurando versão nova...");
     else if (st == 3) ui_note("Não foi possível consultar o GitHub do port agora.");
     else if (st == 2 && port_newer(a, g)) {
-        ui_note("Versão " + latest + " disponível (instalada: " + installed + ").", col::amber);
+        ui_note(trf("Versão {1} disponível (instalada: {2}).", { latest, installed == "desconhecida" ? std::string(tr("desconhecida")) : installed }), col::amber);
         const bool can = !a.run.proc && !a.overlay;
         if (!can) ImGui::BeginDisabled();
-        if (small_button(("Atualizar port para a " + latest).c_str())) port_install_start(g);
+        if (small_button(trf("Atualizar port para a {1}", { latest }).c_str())) port_install_start(g);
         if (!can) ImGui::EndDisabled();
         ui_tip(g == G_GEARS1 ? "Usa o atualizador do próprio port: baixa a versão nova do GitHub do autor e troca os programas. "
                                "Saves, mods, músicas e configurações ficam. Feche o jogo antes."
                              : "Baixa a versão nova do GitHub do autor, confere o arquivo e troca só os programas do port, com "
                                "volta automática se algo falhar. ISO, saves, configurações, DLC, mods e músicas ficam. Feche o jogo antes.");
-        if (!page.empty()) { ImGui::SameLine(); if (small_button("Ver o que mudou")) shell_open(page); }
-    } else if (st == 2) ui_note("O port está na versão mais recente (" + installed + ").");
+        if (!page.empty()) { ImGui::SameLine(); if (small_button("Ver o que mudou", "Abre no navegador a página da versão nova do port, no GitHub do autor.")) shell_open(page); }
+    } else if (st == 2) ui_note(trf("O port está na versão mais recente ({1}).", { installed }));
     if (st != 1) {
         if (small_button("Procurar agora")) port_check_start(g, true);
         ui_tip("Original: \"Check now\". Consulta a última versão publicada do port no GitHub dele.");
     }
     std::string notes;
     { std::lock_guard<std::mutex> lock(g_portMutex); notes = g_port[g].notes; }
-    if (st == 2) changes_box("##portnotes", "O que mudou na versão " + latest + " (texto do autor do port, em inglês):", notes);
+    if (st == 2) changes_box("##portnotes", trf("O que mudou na versão {1} (texto do autor do port, em inglês):", { latest }), notes);
 }
 
 // ETAPA 4.3: as ISOs de uma pasta (e subpastas, ate 4 niveis), identificadas pelo collection_media::Inspect; uma por
@@ -2722,8 +2736,9 @@ static void scan_media_folder(App &a, const std::string &folder)
         a.dropped.push_back(it->path().u8string());
         found++;
     }
-    set_message(a, found ? std::to_string(found) + (found == 1 ? " cópia nova encontrada; cadastrando." : " cópias novas encontradas; cadastrando uma por vez.")
-                         : "Nenhuma ISO nova dos jogos da coleção nessa pasta.", !found);
+    set_message(a, found == 1 ? std::string(tr("1 cópia nova encontrada; cadastrando."))
+                   : found ? trf("{1} cópias novas encontradas; cadastrando uma por vez.", { std::to_string(found) })
+                           : std::string(tr("Nenhuma ISO nova dos jogos da coleção nessa pasta.")), !found);
 }
 
 static void open_text_file(App &a, const std::string &path, const char *missing)
@@ -2738,7 +2753,7 @@ static std::string port_credit(App &a, int g)
     static const char *const kBy[G_COUNT] = { "nefariousjosiah · GPL-3.0", "nefariousjosiah · GPL-3.0", "nefariousjosiah · GPL-3.0",
                                               "KaikoClanworth1 · MIT (componentes LGPL)" };
     const std::string v = port_installed(a, g);
-    return std::string(kName[g]) + (v == "desconhecida" ? " (versão desconhecida)" : " v" + v) + " · " + kBy[g];
+    return std::string(kName[g]) + (v == "desconhecida" ? std::string(" ") + tr("(versão desconhecida)") : " v" + v) + " · " + tr(kBy[g]);
 }
 
 void page_draw(App &a, ImVec2 size)
@@ -2765,8 +2780,8 @@ void page_draw(App &a, ImVec2 size)
         readiness == R_COPY_MISSING ? "Mídia cadastrada indisponível" :
         (g == G_GEARS1 ? "Instale a ISO do jogo (extração única)" : "Adicione a ISO do jogo");
     {
-        std::string sub = status;
-        if (a.st[g].playSeconds > 0) sub += "   |   " + human_duration(a.st[g].playSeconds) + " de jogo";
+        std::string sub = tr(status);
+        if (a.st[g].playSeconds > 0) sub += "   |   " + trf("{1} de jogo", { human_duration(a.st[g].playSeconds) });
         dl->AddText(F_BODY, FS(F_BODY), ImVec2(p0.x + S(114), p0.y + S(22) + FS(F_TITLE) + S(2)), U(col::dim), sub.c_str());
     }
     if (pw > S(820)) {   // the lamps, as COGBox's Game / Update / Controller
@@ -2776,9 +2791,9 @@ void page_draw(App &a, ImVec2 size)
             { a.padConnected ? 1 : 0, "Controle" } };
         float x = p1.x - S(24);
         for (int i = 2; i >= 0; i--) {
-            float tw = F_SMALL->CalcTextSizeA(FS(F_SMALL), FLT_MAX, 0, lamps[i].t).x;
+            float tw = F_SMALL->CalcTextSizeA(FS(F_SMALL), FLT_MAX, 0, tr(lamps[i].t)).x;
             x -= tw;
-            dl->AddText(F_SMALL, FS(F_SMALL), ImVec2(x, p0.y + S(28)), U(col::dim), lamps[i].t);
+            dl->AddText(F_SMALL, FS(F_SMALL), ImVec2(x, p0.y + S(28)), U(col::dim), tr(lamps[i].t));
             th_lamp(dl, ImVec2(x - S(10), p0.y + S(28) + FS(F_SMALL) * 0.55f), S(4.5f), lamps[i].s);
             x -= S(30);
         }
@@ -2873,6 +2888,7 @@ void page_draw(App &a, ImVec2 size)
                 ui_note("O DLSS e o pacote de texturas do SvR 2011 ficam no launcher do port.");
                 if (th_button("ABRIR LAUNCHER NATIVO", buttonSize, idle && !a.st[g].portExeDisc.empty(), F_HEAD, false))
                     collection_open_native_2011(a);
+                ui_tip("Abre o launcher próprio do SvR 2011, com as opções que não estão nesta tela.");
             }
             if (a.tab == 2) {
                 ui_section("TECLAS DA COLEÇÃO");
@@ -2889,11 +2905,12 @@ void page_draw(App &a, ImVec2 size)
                 ui_note("Mods, músicas, elenco e opções online do SvR 2011 ficam no launcher do port.");
                 if (th_button("ABRIR LAUNCHER NATIVO", buttonSize, idle && !a.st[g].portExeDisc.empty(), F_HEAD, false))
                     collection_open_native_2011(a);
+                ui_tip("Abre o launcher próprio do SvR 2011, com as opções que não estão nesta tela.");
             }
         });
         if (!shown) ui_note("Nada para ajustar aqui ainda.");
         if (a.st[g].ready == R_NO_PORT)
-            ui_note("O port deste título não está em ports\\" + std::string(d.key) + ". Extraia o pacote da coleção de novo.", col::amber);
+            ui_note(trf("O port deste título não está em ports\\{1}. Extraia o pacote da coleção de novo.", { d.key }), col::amber);
     }
     // PERFIS E SAVES / CONTEUDO / SOBRE: the COGBox About tab's look - lamp lines, rows of small buttons, check boxes
     const std::string portDir = wwe_port_dir(a, g);
@@ -2910,22 +2927,22 @@ void page_draw(App &a, ImVec2 size)
                 row_label("Nome do perfil", "Digite o nome para ativar, restaurar ou importar.", true);
                 ImGui::SetNextItemWidth(g_ctrlW);
                 ImGui::InputTextWithHint("##collection-profile", "Nome do perfil", profileName, sizeof profileName);
-                if (small_button("Ativar perfil") && idle && profileName[0])
+                if (small_button("Ativar perfil", "Passa a usar o perfil com o nome digitado: os saves deste jogo ficam na pasta desse perfil.") && idle && profileName[0])
                     collection_run_action(a, g, L"--profile", "Seleção de perfil", profileName);
                 ImGui::SameLine();
-                if (small_button("Usar dados da instalação") && idle && !active.empty())
+                if (small_button("Usar dados da instalação", "Deixa de usar o perfil: o jogo volta a guardar os saves na pasta do próprio port.") && idle && !active.empty())
                     collection_run_action(a, g, L"--profile", "Seleção de perfil", "default");
             }
             if (column != 0) {
                 ui_section("SAVES");
                 lamp_line(dir_exists(savesDir) ? 1 : 0, dir_exists(savesDir) ? "Pasta de saves do port encontrada" : "Ainda sem saves deste jogo");
-                if (small_button("Fazer backup dos saves") && idle)
+                if (small_button("Fazer backup dos saves", "Cria um arquivo ZIP com os saves deste jogo.") && idle)
                     collection_run_action(a, g, L"--backup-saves", "Backup de saves");
                 ImGui::SameLine();
-                if (small_button("Abrir pasta de saves")) {
+                if (small_button("Abrir pasta de saves", "Abre no Explorador a pasta onde este jogo guarda os saves.")) {
                     if (dir_exists(savesDir)) open_folder(a, savesDir); else set_message(a, "Este jogo ainda não criou saves.", false);
                 }
-                if (small_button("Restaurar backup...") && idle) {
+                if (small_button("Restaurar backup...", "Escolhe um ZIP de backup e devolve os saves dele para este jogo.") && idle) {
                     if (!profileName[0]) set_message(a, "Digite o nome do perfil de destino.", true);
                     else {
                         const auto path = pick_file(L"Selecione o backup ZIP", L"Backup ZIP\0*.zip\0");
@@ -2934,7 +2951,7 @@ void page_draw(App &a, ImVec2 size)
                     }
                 }
                 ImGui::SameLine();
-                if (small_button("Importar saves...") && idle) {
+                if (small_button("Importar saves...", "Copia os saves de outra pasta (por exemplo, de outra instalação do port) para este jogo.") && idle) {
                     if (!profileName[0]) set_message(a, "Digite o nome do perfil de destino.", true);
                     else {
                         const auto path = pick_folder(L"Selecione a pasta de origem dos saves");
@@ -2951,14 +2968,14 @@ void page_draw(App &a, ImVec2 size)
             if (column <= 0) {
                 ui_section("SUA CÓPIA");
                 const auto &st = a.st[g];
-                if (st.ready == R_NO_PORT) lamp_line(3, "O programa do port não está em ports\\" + std::string(d.key) + ". Extraia o pacote da coleção de novo.");
+                if (st.ready == R_NO_PORT) lamp_line(3, trf("O programa do port não está em ports\\{1}. Extraia o pacote da coleção de novo.", { d.key }));
                 else lamp_line(1, wwe_port_dir(a, g) == game_root(g) ? "Port incluído na coleção" : "Port de uma pasta associada");
-                if (st.ready == R_READY) lamp_line(1, g == G_GEARS1 ? "Jogo instalado a partir da ISO" : "ISO cadastrada: " + st.dataDir.substr(st.dataDir.find_last_of("\\/") + 1));
+                if (st.ready == R_READY) lamp_line(1, g == G_GEARS1 ? "Jogo instalado a partir da ISO" : trf("ISO cadastrada: {1}", { st.dataDir.substr(st.dataDir.find_last_of("\\/") + 1) }));
                 else if (st.ready == R_COPY_MISSING) lamp_line(2, "Sua cópia não está onde estava. O disco está conectado?");
                 else if (st.ready == R_NO_COPY) lamp_line(3, g == G_GEARS1 ? "Ainda não instalado. Solte a ISO: a extração é feita uma única vez (cerca de 5,3 GB)."
                                                                           : "Ainda não adicionada. Solte a ISO do jogo nesta janela.");
                 ui_note("Para adicionar ou substituir sua cópia, arraste e solte a ISO nesta janela.", col::amber);
-                if (small_button(g == G_GEARS1 ? "Instalar a ISO..." : "Escolher a ISO...") && idle) {
+                if (small_button(g == G_GEARS1 ? "Instalar a ISO..." : "Escolher a ISO...", g == G_GEARS1 ? "Escolhe a ISO do SvR 2011 e instala o jogo uma única vez (cerca de 5,3 GB)." : "Escolhe o arquivo ISO do jogo e cadastra como a sua cópia.") && idle) {
                     const auto path = pick_file(L"Selecione a ISO do jogo", L"Imagem de disco\0*.iso\0");
                     if (!path.empty()) {
                         if (g == G_GEARS1) collection_run_action(a, g, L"--install", "Instalação do WWE 2011", path);
@@ -2966,13 +2983,13 @@ void page_draw(App &a, ImVec2 size)
                     }
                 }
                 ImGui::SameLine();
-                if (small_button("Escolher uma pasta...") && idle) {
+                if (small_button("Escolher uma pasta...", "Cadastra uma pasta com os arquivos do jogo já extraídos, no lugar da ISO.") && idle) {
                     const auto path = pick_folder(L"Selecione a pasta de mídia do jogo");
                     if (!path.empty()) collection_register_media(a, g, path);
                 }
                 if (g != G_GEARS1) {
                     ImGui::SameLine();
-                    if (small_button("Extrair ISO ou Games on Demand...") && idle) {
+                    if (small_button("Extrair ISO ou Games on Demand...", "Extrai uma ISO ou um arquivo Games on Demand para uma pasta nova e cadastra essa pasta.") && idle) {
                         const auto source = pick_file(L"Selecione a ISO ou o arquivo Games on Demand", L"Todos os arquivos\0*.*\0");
                         if (!source.empty()) {
                             const auto parent = pick_folder(L"Selecione onde criar uma nova pasta para o jogo");
@@ -3002,24 +3019,24 @@ void page_draw(App &a, ImVec2 size)
                 if (g == G_GEARS2) lamp_line(0, "O port deste título não oferece importação de DLC.");
                 else {
                     lamp_line(1, "Os pacotes STFS são instalados pelo port na próxima vez que o jogo abrir.");
-                    if (small_button("Importar DLC...") && idle) {
+                    if (small_button("Importar DLC...", "Escolhe um pacote de DLC do Xbox 360 e instala neste jogo pelo importador do port.") && idle) {
                         const auto path = pick_file(L"Selecione um pacote STFS", L"Todos os arquivos\0*.*\0");
                         if (!path.empty()) collection_run_action(a, g, L"--import-dlc", "Importação de DLC", path);
                     }
                     ImGui::SameLine();
                     const std::string dlcDir = join(portDir, g == G_GEARS1 ? "DLC" : "dlc");
-                    if (small_button("Abrir pasta de DLC")) { if (dir_exists(dlcDir)) open_folder(a, dlcDir); else set_message(a, "A pasta de DLC ainda não existe.", false); }
+                    if (small_button("Abrir pasta de DLC", "Abre no Explorador a pasta de DLC deste jogo.")) { if (dir_exists(dlcDir)) open_folder(a, dlcDir); else set_message(a, "A pasta de DLC ainda não existe.", false); }
                 }
                 ui_section("MODS");
                 if (g == G_GEARS3) {
                     lamp_line(1, "Os mods do 2009 ficam na pasta mods do port.");
-                    if (small_button("Abrir pasta de mods")) open_folder(a, join(portDir, "mods"));
+                    if (small_button("Abrir pasta de mods", "Abre no Explorador a pasta de mods deste jogo.")) open_folder(a, join(portDir, "mods"));
                 } else if (g == G_GEARS1) {
                     lamp_line(1, "Mod Maker, músicas, filmes de entrada e logos ficam no launcher do port.");
-                    if (small_button("Abrir ferramentas nativas") && idle && !a.st[g].portExeDisc.empty()) collection_open_native_2011(a);
+                    if (small_button("Abrir ferramentas nativas", "Abre o launcher do SvR 2011, onde ficam o Mod Maker, as músicas, os filmes de entrada e os logos.") && idle && !a.st[g].portExeDisc.empty()) collection_open_native_2011(a);
                 } else lamp_line(0, "O port deste título não tem suporte a mods.");
                 ui_section("PASTA DO PORT");
-                if (small_button("Abrir pasta do port") && a.st[g].ready != R_NO_PORT) open_folder(a, portDir);
+                if (small_button("Abrir pasta do port", "Abre no Explorador a pasta com os programas do port deste jogo.") && a.st[g].ready != R_NO_PORT) open_folder(a, portDir);
                 ImGui::SameLine();
                 if (small_button("Usar outra pasta do port...") && idle) {
                     const auto path = pick_folder(L"Selecione uma cópia privada do port");
@@ -3032,27 +3049,25 @@ void page_draw(App &a, ImVec2 size)
                     ui_tip("DLSS, pacotes de texturas, mods, músicas, elenco e opções online do SvR 2011.");
                 }
                 ui_section("TROCA DE PROGRAMAS DO PORT (AVANÇADO)");
-                if (small_button("Aplicar plano JSON...") && idle) {
+                if (small_button("Aplicar plano JSON...", "Troca os programas do port pelos de um plano de atualização (arquivo JSON), guardando uma cópia dos anteriores.") && idle) {
                     const auto path = pick_file(L"Selecione o plano de atualização", L"Plano JSON\0*.json\0");
                     if (!path.empty()) collection_update_ports(a, g, PortUpdate::Apply, path);
                 }
                 ImGui::SameLine();
-                if (small_button("Concluir troca interrompida") && idle) collection_update_ports(a, g, PortUpdate::Recover);
+                if (small_button("Concluir troca interrompida", "Termina uma troca de programas do port que parou no meio (por exemplo, o PC desligou). Sem troca interrompida, nada muda.") && idle) collection_update_ports(a, g, PortUpdate::Recover);
                 ImGui::SameLine();
-                if (small_button("Voltar ao port anterior...") && idle)
-                    ImGui::OpenPopup("Voltar ao port anterior?");
-                if (ImGui::BeginPopupModal("Voltar ao port anterior?", nullptr, ImGuiWindowFlags_AlwaysAutoResize)) {
-                    ImGui::TextUnformatted("Voltar os programas do port para os de antes da última troca?");
-                    if (ImGui::Button("Voltar")) {
+                if (small_button("Voltar ao port anterior...", "Desfaz a última troca de programas do port, inclusive a feita pelo botão Atualizar port.") && idle)
+                    ImGui::OpenPopup("###portback");
+                if (ImGui::BeginPopupModal((std::string(tr("Voltar ao port anterior?")) + "###portback").c_str(), nullptr, ImGuiWindowFlags_AlwaysAutoResize)) {
+                    ImGui::TextUnformatted(tr("Voltar os programas do port para os de antes da última troca?"));
+                    if (ImGui::Button(tr("Voltar"))) {
                         collection_update_ports(a, g, PortUpdate::Rollback);
                         ImGui::CloseCurrentPopup();
                     }
                     ImGui::SameLine();
-                    if (ImGui::Button("Cancelar")) ImGui::CloseCurrentPopup();
+                    if (ImGui::Button(tr("Cancelar"))) ImGui::CloseCurrentPopup();
                     ImGui::EndPopup();
                 }
-                ui_tip("Concluir: termina uma troca que parou no meio (PC desligado). Sem troca interrompida, nada muda. Voltar: "
-                       "desfaz a última troca de programas, inclusive a do botão Atualizar port.");
             }
         });
     }
@@ -3067,7 +3082,7 @@ void page_draw(App &a, ImVec2 size)
                 // ETAPA 4.3: a atualizacao da propria colecao sem PowerShell (Update-Collection.ps1 pelo Apply-CollectionUpdate.ps1,
                 // que espera esta janela fechar, aplica, mostra o resultado e abre a colecao de novo).
                 ui_section("ATUALIZAÇÃO DA COLEÇÃO");
-                lamp_line(1, std::string("Versão instalada: ") + COLLECTION_VERSION + " (compilada em " + __DATE__ + ", " + __TIME__ + ")");
+                lamp_line(1, trf("Versão instalada: {1} (compilada em {2})", { COLLECTION_VERSION, std::string(__DATE__) + ", " + __TIME__ }));
                 {   // NOVIDADES.txt da instalacao: a primeira secao (a versao instalada)
                     static std::string novidades;
                     static bool lido = false;
@@ -3107,47 +3122,64 @@ void page_draw(App &a, ImVec2 size)
                 ui_tip("Fecha a coleção, confere o pacote, troca os programas e abre de novo. Saves, perfis, configurações, capas, "
                        "músicas e as ISOs ficam. Uma cópia do que foi trocado fica em update-backups.");
                 ImGui::SameLine();
-                if (small_button("Desfazer a última atualização") && idle) ImGui::OpenPopup("Desfazer a atualização?");
-                if (ImGui::BeginPopupModal("Desfazer a atualização?", nullptr, ImGuiWindowFlags_AlwaysAutoResize)) {
-                    ImGui::TextUnformatted("Voltar a coleção à versão anterior? Ela fecha e abre de novo.");
-                    if (ImGui::Button("Desfazer")) { apply(L"-Rollback"); ImGui::CloseCurrentPopup(); }
+                if (small_button("Desfazer a última atualização", "Volta a coleção à versão de antes da última atualização. Ela fecha e abre de novo.") && idle) ImGui::OpenPopup("###colundo");
+                if (ImGui::BeginPopupModal((std::string(tr("Desfazer a atualização?")) + "###colundo").c_str(), nullptr, ImGuiWindowFlags_AlwaysAutoResize)) {
+                    ImGui::TextUnformatted(tr("Voltar a coleção à versão anterior? Ela fecha e abre de novo."));
+                    if (ImGui::Button(tr("Desfazer"))) { apply(L"-Rollback"); ImGui::CloseCurrentPopup(); }
                     ImGui::SameLine();
-                    if (ImGui::Button("Cancelar")) ImGui::CloseCurrentPopup();
+                    if (ImGui::Button(tr("Cancelar"))) ImGui::CloseCurrentPopup();
                     ImGui::EndPopup();
                 }
             }
             if (column != 0) {
                 ui_section("PASTAS");
-                if (small_button("Saves")) { if (dir_exists(savesDir)) open_folder(a, savesDir); else set_message(a, "Este jogo ainda não criou saves.", false); }
+                if (small_button("Saves", "Abre no Explorador a pasta de saves deste jogo.")) { if (dir_exists(savesDir)) open_folder(a, savesDir); else set_message(a, "Este jogo ainda não criou saves.", false); }
                 ImGui::SameLine();
-                if (small_button("Logs")) { make_dirs(logsDir); open_folder(a, logsDir); }
+                if (small_button("Logs", "Abre a pasta com os registros das sessões deste jogo.")) { make_dirs(logsDir); open_folder(a, logsDir); }
                 ImGui::SameLine();
-                if (small_button("Port") && a.st[g].ready != R_NO_PORT) open_folder(a, portDir);
+                if (small_button("Port", "Abre a pasta com os programas do port deste jogo.") && a.st[g].ready != R_NO_PORT) open_folder(a, portDir);
                 ui_section("PROBLEMAS");
                 if (small_button("Exportar diagnóstico") && idle)
                     collection_run_action(a, g, L"--export-session", "Exportação de diagnóstico");
                 ui_tip("Gera um ZIP local com o log da última sessão. Nada é enviado.");
                 if (g == G_GEARS1) {
                     ImGui::SameLine();
-                    if (small_button("Exportar com minidump...") && idle)
+                    if (small_button("Exportar com minidump...", "Gera o ZIP de diagnóstico incluindo o minidump do último fechamento inesperado do jogo.") && idle)
                         ask(a, "collection-crash", g, "Incluir o minidump?", "O ZIP será salvo localmente e pode conter dados da memória do jogo.",
                             { "Exportar", "Cancelar" });
                 }
                 ui_section("CONFIGURAÇÕES");
+                {   // o idioma do COGBox (i18n): portugues ou ingles; muda na hora, a interface inteira
+                    const auto &L = languages();
+                    const std::string cur = a.ini.get("Launcher", "Language").empty() ? "auto" : a.ini.get("Launcher", "Language");
+                    const std::string autoName = std::string(tr("Automático")) + " (" + tr("idioma do Windows") + ")";
+                    std::string shown = autoName;
+                    for (const Language &l : L) if (l.code == cur) shown = l.name;
+                    row_label("Idioma", tr("O idioma de todos os textos do launcher. Muda na hora."), true);
+                    ImGui::SetNextItemWidth(g_ctrlW);
+                    if (ImGui::BeginCombo("##lang", shown.c_str())) {
+                        if (ImGui::Selectable(autoName.c_str(), cur == "auto")) { a.ini.set("Launcher", "Language", "auto"); a.ini.save(); i18n_load("auto"); }
+                        for (const Language &l : L)
+                            if (ImGui::Selectable(l.name.c_str(), cur == l.code)) { a.ini.set("Launcher", "Language", l.code); a.ini.save(); i18n_load(l.code); }
+                        ImGui::EndCombo();
+                    }
+                }
                 bool fullscreen = a.fullscreen;
-                if (ImGui::Checkbox("Tela cheia (F11, ou LT + RT juntos)", &fullscreen)) set_fullscreen(a, fullscreen);
+                if (ImGui::Checkbox(tr("Tela cheia (F11, ou LT + RT juntos)"), &fullscreen)) set_fullscreen(a, fullscreen);
+                ui_tip("Alterna a janela do launcher entre tela cheia e janela.");
                 bool askq = ask_before_closing(a.ini);
-                if (ImGui::Checkbox("Perguntar antes de fechar a coleção", &askq)) { a.ini.seti("Launcher", "AskQuit", askq ? 1 : 0); a.ini.save(); }
+                if (ImGui::Checkbox(tr("Perguntar antes de fechar a coleção"), &askq)) { a.ini.seti("Launcher", "AskQuit", askq ? 1 : 0); a.ini.save(); }
+                ui_tip("Ao fechar o launcher, pede confirmação antes.");
                 ui_section("LICENÇAS");
                 ui_note("A coleção usa a licença MIT. Bibliotecas, fontes e ports têm licenças próprias, na pasta licenses e em cada pasta ports.");
-                if (small_button("Pasta de licenças")) {
+                if (small_button("Pasta de licenças", "Abre a pasta com as licenças da coleção, das bibliotecas e dos ports.")) {
                     const std::string ld = join(exe_dir(), "licenses");
                     if (dir_exists(ld)) open_folder(a, ld); else set_message(a, "A pasta licenses não foi encontrada. Extraia o pacote de novo.", true);
                 }
                 ImGui::SameLine();
-                if (small_button("Avisos legais")) open_text_file(a, join(exe_dir(), "LEGAL.md"), "LEGAL.md não foi encontrado.");
+                if (small_button("Avisos legais", "Abre o arquivo LEGAL.md com os avisos legais da coleção.")) open_text_file(a, join(exe_dir(), "LEGAL.md"), "LEGAL.md não foi encontrado.");
                 ImGui::SameLine();
-                if (small_button("Código-fonte do port"))
+                if (small_button("Código-fonte do port", "Abre o SOURCE.txt do port deste jogo, com a oferta do código-fonte."))
                     open_text_file(a, join(portDir, "SOURCE.txt"), "SOURCE.txt não foi encontrado na pasta do port.");
             }
         });
@@ -3178,6 +3210,7 @@ void page_draw(App &a, ImVec2 size)
         if (wwe::any_dirty()) wwe_save_all(a);
         a.zoomTo = SCR_FRONT; a.zoomStart = ImGui::GetTime();
     }
+    if (!a.overlay) ui_tip("Volta à biblioteca de jogos. O que mudou nas configurações é salvo.");
     {
         const std::string sm = a.st[g].ready == R_NO_PORT ? std::string() : wwe::summary(wwe_year(g));
         const ImVec2 ss = F_SMALL->CalcTextSizeA(FS(F_SMALL), FLT_MAX, 0, sm.c_str());
@@ -3190,6 +3223,7 @@ void page_draw(App &a, ImVec2 size)
     if (th_button(anyDirty ? "SALVAR *" : "SALVAR", ImVec2(S(130), S(40)), canSave, F_HEAD, a.barSel == 1) || (barA && a.barSel == 1 && canSave)) {
         if (wwe_save_all(a)) set_message(a, anyDirty ? "Configurações salvas." : "Nada a salvar.", false);
     }
+    ui_tip("Grava as configurações alteradas no arquivo do port. Elas valem na próxima vez que o jogo abrir.");
     ImGui::SameLine(0, S(20));
     if (a.overlay) {   // Collection: o port le o TOML ao abrir - REINICIAR O JOGO salva, fecha e abre de novo
         if (th_button_red("REINICIAR O JOGO", ImVec2(S(220), S(40)), true, F_HEAD, a.barSel == 2) || (barA && a.barSel == 2)) {
@@ -3205,8 +3239,8 @@ void page_draw(App &a, ImVec2 size)
     }
     // Explain why Play is disabled.
     if (!ready && ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled)) {
-        ImGui::SetTooltip("%s", a.run.proc ? "Aguarde o término da operação." : status);
-    }
+        ImGui::SetTooltip("%s", tr(a.run.proc ? "Aguarde o término da operação." : status));
+    } else if (ready) ui_tip("Salva o que mudou e abre o jogo.");
     ImGui::PopItemFlag();
 }
 

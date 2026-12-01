@@ -489,7 +489,7 @@ static std::string last_played_text(int64_t t)
     if (ago < 86400) return "jogado hoje";
     if (ago < 2 * 86400) return "jogado ontem";
     char b[64];
-    snprintf(b, sizeof b, "jogado há %d dias", (int)(ago / 86400));
+    snprintf(b, sizeof b, "%s", trf("jogado há {1} dias", { std::to_string((int)(ago / 86400)) }).c_str());
     return b;
 }
 
@@ -510,8 +510,8 @@ static float player_plate(App &a, ImDrawList *dl, ImVec2 o, bool nav, const std:
     const std::string key = "Gamertag";
     std::string name = a.ini.get(sec, key);
     const bool unset = name.find_first_not_of(' ') == std::string::npos;
-    const std::string shown = unset ? "Definir nome" : name;
-    const std::string plabel = "JOGADOR";
+    const std::string shown = unset ? std::string(tr("Definir nome")) : name;
+    const std::string plabel = tr("JOGADOR");
     const float h = T(40), r = h * 0.5f - S(5);
     const float nameW = F_BOLD->CalcTextSizeA(FS(F_BOLD), FLT_MAX, 0, shown.c_str()).x;
     const float lblW = F_SMALL->CalcTextSizeA(FS(F_SMALL), FLT_MAX, 0, plabel.c_str()).x;
@@ -881,13 +881,13 @@ void front_draw(App &a, ImVec2 size)
         switch (st.ready) {
         case R_READY:
             line = "Pronto para jogar";
-            if (st.playSeconds > 0) line += "   |   " + human_duration(st.playSeconds) + " de jogo";
+            if (st.playSeconds > 0) line += "   |   " + trf("{1} de jogo", { human_duration(st.playSeconds) });
             if (st.lastPlayed > 0) line += ", " + last_played_text(st.lastPlayed);
             // Shagg 29 Oct 18:07: an untested game version or title update (or an update made for another disc) still plays,
             // with a warning - unless the player said that exact file works
             // 0.4.6: two words on the line, the advice in its tooltip
             if ((st.xexKnown && !st.xexMatch && !st.xexConfirmed) || (st.useUpdate && st.xexpKnown && !st.xexpMatch && !st.xexpConfirmed)) {
-                line += "   |   versão não testada";
+                line += std::string("   |   ") + tr("versão não testada");
                 lineTip = "Versão não testada: pode não funcionar como deveria.";
             }
             break;
@@ -933,6 +933,7 @@ void front_draw(App &a, ImVec2 size)
             (nav && (ImGui::IsKeyPressed(ImGuiKey_Tab, false) || ImGui::IsKeyPressed(ImGuiKey_GamepadFaceLeft, false) || (padA && a.frontSel == 1)))) {
             a.page = g; a.zoomTo = SCR_PAGE; a.zoomStart = now; a.tab = 0; a.barSel = -1;
         }
+        if (ImGui::IsItemHovered(ImGuiHoveredFlags_DelayNormal)) ImGui::SetTooltip("%s", tr("Abre as configurações deste jogo."));
         // Shagg 1 Nov: the drop tip, under the buttons (and the folder button when it shows)
         {
             // 0.4.6: the empty screen's short line; the full list of what can be dropped is its tooltip
@@ -961,7 +962,7 @@ void front_draw(App &a, ImVec2 size)
                  (nav && a.padConnected && a.frontSel == 13 && ImGui::IsKeyPressed(ImGuiKey_GamepadFaceDown, false))) && can)
                 ask_quit(a);
             if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled | ImGuiHoveredFlags_DelayNormal))
-                ImGui::SetTooltip("%s", a.run.proc ? tr("Feche o jogo primeiro.") : "Fechar a coleção.");
+                ImGui::SetTooltip("%s", a.run.proc ? tr("Feche o jogo primeiro.") : tr("Fecha o launcher."));
             ImGui::PopItemFlag();
         }
         {
@@ -977,8 +978,8 @@ void front_draw(App &a, ImVec2 size)
                 th_button(label, bs, false, F_BOLD, false);
             }
             if (ImGui::IsItemHovered(ImGuiHoveredFlags_DelayNormal))
-                ImGui::SetTooltip("Baixa a capa e o fundo de cada jogo (x360db e LaunchBox) para uso offline. "
-                                  "Artes somente leitura e fundos PNG seus não são substituídos.");
+                ImGui::SetTooltip("%s", tr("Baixa a capa e o fundo de cada jogo (x360db e LaunchBox) para uso offline. "
+                                  "Artes somente leitura e fundos PNG seus não são substituídos."));
         }
         // COGBox (Shagg 1 Nov): MUSIC liga / desliga a musica da biblioteca (music.cpp); M e R3 tambem. Na Colecao as faixas
         // vem de musicas\<ano>\: sem nenhuma, o botao abre essa pasta (criada na hora) para o jogador colocar as suas.
@@ -1123,14 +1124,15 @@ void front_draw(App &a, ImVec2 size)
         }
     }
     {   // job 529 (Shagg 21:17): the maker's mark, bottom right, just above the hint line
-        const char *mark = "Feito por TioItachinho";
+        const char *mark = tr("Feito por TioItachinho");
         ImVec2 ms = F_BOLD->CalcTextSizeA(FS(F_BOLD), FLT_MAX, 0, mark);
         ImVec2 mp(size.x - ms.x - S(24), size.y - FS(F_SMALL) * 1.35f - ms.y - S(20));   // review 0.4.6: above the legend's button pictures
         ImDrawList *wl = ImGui::GetWindowDrawList();
         wl->AddText(F_BOLD, FS(F_BOLD), ImVec2(mp.x + S(1), mp.y + S(1)), U(col::shadow, 0.8f), mark);
         wl->AddText(F_BOLD, FS(F_BOLD), mp, U(col::dim, 0.85f), mark);
         // 0.2.2 (Shagg): the version, just above the mark - here with the credit for the COGBox interface
-        const char *ver = "v" COLLECTION_VERSION " · interface COGBox de Shagg";
+        const std::string verText = std::string("v" COLLECTION_VERSION) + tr(" · interface COGBox de Shagg");
+        const char *ver = verText.c_str();
         ImVec2 vs = F_SMALL->CalcTextSizeA(FS(F_SMALL), FLT_MAX, 0, ver);
         ImVec2 vp(size.x - vs.x - S(24), mp.y - vs.y - S(2));
         wl->AddText(F_SMALL, FS(F_SMALL), ImVec2(vp.x + S(1), vp.y + S(1)), U(col::shadow, 0.8f), ver);

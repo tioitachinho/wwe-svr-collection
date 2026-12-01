@@ -713,8 +713,8 @@ void play_poll(App &a)
         port_version_refresh();   // (uma troca de programas do port pode ter terminado)
         const bool accepted = known && code == 0;
         if (accepted) refresh_games(a, false);
-        const auto message = a.run.collectionAction +
-            (accepted ? ": concluído." : ": falhou (código " + std::to_string(code) + ").");
+        const auto message = accepted ? trf("{1}: concluído.", { tr(a.run.collectionAction) })
+                                       : trf("{1}: falhou (código {2}).", { tr(a.run.collectionAction), std::to_string(code) });
         a.run.collectionAction.clear();
         set_message(a, message, !accepted);
         return;
@@ -723,7 +723,7 @@ void play_poll(App &a)
         a.ini.seti("LastPlayed", game_def(a.run.game).key, a.run.started);
         a.ini.save();
     } else {
-        set_message(a, "A sessão não terminou normalmente. Código " + std::to_string(code) + ".", true);
+        set_message(a, trf("A sessão não terminou normalmente. Código {1}.", { std::to_string(code) }), true);
     }
     SDL_RestoreWindow(a.win);
     if (a.fullscreen) SDL_SetWindowFullscreen(a.win, true);
