@@ -13,6 +13,7 @@
 // CogBox.exe --musictest <key> <copy> <report.txt> decodes one game's track from one copy and reports what it found.
 #include "app.h"
 #include "gamesound.h"
+#include "wwe_music.h"
 
 #include <algorithm>
 #include <atomic>
@@ -239,6 +240,16 @@ bool mf_decode(const std::string &file, std::vector<int16_t> &pcm, std::string &
 std::map<int, size_t> g_nextTrack;   // a proxima faixa de cada jogo (thread do leitor)
 
 // copies[0] e a pasta musicas\<ano>; tenta as faixas a partir da proxima da vez.
+// As faixas principais de cada jogo: as musicas licenciadas da trilha (as do menu), no arquivo de musica da ISO. Achadas
+// cruzando as ISOs com as listas da epoca (01/12/2026): o 2008 tem 12 (TheSmackDownHotel), o 2009 tem 10 (idem) e o 2010
+// tem 8 (WWE.com, "The music of SmackDown vs. Raw 2010") - os grupos de ids com a mesma contagem e duracao de musica.
+struct WweTracks { const char *file; uint32_t ids[16]; };
+const WweTracks kWweTracks[3] = {
+    { "sound/music.yaf", { 20000, 20100, 20200, 20300, 20400, 20500, 20600, 20700, 20800, 20900, 21000, 21100 } },
+    { "sound/music2.yaf", { 50000, 50100, 50200, 50300, 50400, 50500, 50600, 50700, 50800, 51100 } },
+    { "sound/music1.yaf", { 50000, 50100, 50200, 50300, 50400, 50500, 50600, 50700 } },
+};
+
 bool wwe_load_track(const Request &r, std::vector<int16_t> &pcm, std::string *log)
 {
     static bool mfStarted = false;
@@ -248,8 +259,29 @@ bool wwe_load_track(const Request &r, std::vector<int16_t> &pcm, std::string *lo
         if (!mfStarted) { if (log) *log += "Media Foundation indisponível\r\n"; return false; }
     }
     if (r.copies.empty()) return false;
-    const std::vector<std::string> files = music_files(r.copies[0]);
     int gen = r.gen;
+    // A musica do proprio jogo (como no COGBox): as faixas principais da trilha, lidas da copia do jogador.
+    if (r.copies[0].rfind("game:", 0) == 0 && r.game >= 0 && r.game < 3) {
+        const std::string copy = r.copies[0].substr(5);
+        const WweTracks &t = kWweTracks[r.game];
+        std::vector<wwe_music::YafEntry> table, wanted;
+        std::string why;
+        if (!wwe_music::yaf_table(copy, t.file, table, why)) { if (log) *log += why + "\r\n"; return false; }
+        for (uint32_t id : t.ids) for (const auto &e : table) if (id && e.id == id) wanted.push_back(e);
+        for (size_t k = 0; k < wanted.size(); k++) {
+            const size_t i = (g_nextTrack[r.game] + k) % wanted.size();
+            if (wwe_music::decode(copy, t.file, wanted[i], pcm, why, stale, &gen)) {
+                gamesound::trim_leading_silence(pcm);
+                g_nextTrack[r.game] = i + 1;
+                if (log) *log += std::string(t.file) + " #" + std::to_string(wanted[i].id) + ": " + std::to_string(pcm.size() / 2 / kRate) + " s\r\n";
+                return true;
+            }
+            if (log) *log += std::to_string(wanted[i].id) + ": " + why + "\r\n";
+            if (stale(&gen)) return false;
+        }
+        return false;
+    }
+    const std::vector<std::string> files = music_files(r.copies[0]);
     for (size_t k = 0; k < files.size(); k++) {
         const size_t i = (g_nextTrack[r.game] + k) % files.size();
         std::string why;
@@ -400,10 +432,15 @@ void music_play(const Request &r)
 
 Request request_for(const App &a, int g)
 {
-    (void)a;
     Request r;
     r.game = g;
     if (g < 0 || g >= G_COUNT) { r.game = -1; return r; }
+    // a musica do proprio jogo, quando a copia esta cadastrada e o decodificador do COGBox (FFmpeg) esta ao lado
+    static const bool xma = gamesound::xma_available();
+    if (g < 3 && xma && a.st[g].ready == R_READY && !a.st[g].dataDir.empty()) {
+        r.copies.push_back("game:" + a.st[g].dataDir);
+        return r;
+    }
     // (chamado a cada quadro: a pasta e relida no maximo a cada 2 s)
     static std::map<int, std::pair<Uint64, bool>> seen;
     auto &c = seen[g];

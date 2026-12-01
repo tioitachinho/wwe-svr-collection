@@ -30,9 +30,9 @@ add_executable(WWECollection WIN32 ${launcher_sources} ${lzma_sources}
     "${COGBOX_UPSTREAM_ROOT}/Gears2-Native/src/layer2_ue3/prebuild_lzx.cpp" "${COGBOX_UPSTREAM_ROOT}/Gears2-Native/src/layer0_xenos/ui/achievements_data.cpp"
     "${COGBOX_UPSTREAM_ROOT}/Gears2-Native/src/layer0_xenos/ui/achievements_browser_model.cpp" "${COGBOX_UPSTREAM_ROOT}/Gears2-Native/src/layer0_xenos/ui/achievements_popup_logic.cpp"
     "${COGBOX_UPSTREAM_ROOT}/Gears3-Native/src/layer2_ue3/modcore/modcore.cpp")
-target_include_directories(WWECollection PRIVATE src third_party ${imgui}
+target_include_directories(WWECollection PRIVATE src third_party third_party/ffmpeg-9.0.2/include ${imgui}
     "${COGBOX_UPSTREAM_ROOT}/Gears2-Native/src/layer2_ue3/include" "${COGBOX_UPSTREAM_ROOT}/Gears2-Native/src/layer0_xenos/include" "${COGBOX_UPSTREAM_ROOT}/Gears3-Native/src/layer2_ue3")
-target_compile_definitions(WWECollection PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX COGBOX_NO_FFMPEG Z7_EXTRACT_ONLY)
+target_compile_definitions(WWECollection PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX Z7_EXTRACT_ONLY)
 if(MSVC)
     target_compile_options(WWECollection PRIVATE /utf-8 /bigobj /MP4)
 endif()

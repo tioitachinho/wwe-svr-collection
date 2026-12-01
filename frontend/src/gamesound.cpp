@@ -28,7 +28,13 @@ extern "C" {
 // 0.6.3: the FFmpeg DLLs this build loads, kept whole in the exe for tools/package_cogbox.ps1 (see ff_load below)
 #define COGBOX_FF_STR2(x) #x
 #define COGBOX_FF_STR(x) COGBOX_FF_STR2(x)
+#ifdef _MSC_VER   // (Colecao, MSVC: o mesmo texto mantido no exe pelo /include do linker)
+#pragma comment(linker, "/include:cogbox_ffmpeg_dlls")
+extern "C" const char cogbox_ffmpeg_dlls[];
+extern "C" const char cogbox_ffmpeg_dlls[] =
+#else
 extern "C" __attribute__((used)) const char cogbox_ffmpeg_dlls[] =
+#endif
     "cogbox-ffmpeg-dlls: avcodec-" COGBOX_FF_STR(LIBAVCODEC_VERSION_MAJOR) ".dll avutil-" COGBOX_FF_STR(LIBAVUTIL_VERSION_MAJOR) ".dll";
 }
 #endif

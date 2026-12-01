@@ -14,6 +14,7 @@ void covers_reload_after_device_reset(App &a);
 #include "mod_conflicts.h"   // its worker stopped at exit
 #include "theme.h"
 #include "i18n.h"   // 0.2.0
+#include "wwe_music.h"
 #include "update.h"
 #include "report.h"
 #include "legal.h"   // legal050
@@ -797,6 +798,10 @@ int WINAPI WinMain(HINSTANCE, HINSTANCE, LPSTR, int)
                 known |= g_playArg == game_def(title).key;
             LocalFree(argv);
             if (!known) return 2;
+        } else if (argc >= 5 && wcscmp(argv[1], L"--wwemusic") == 0) {   // (pesquisa: as faixas de um .yaf e a duracao)
+            const int r = wwe_music::scan(narrow(argv[2]), narrow(argv[3]), narrow(argv[4]), argc > 5 ? narrow(argv[5]) : std::string());
+            LocalFree(argv);
+            return r;
         } else {
             const int result = argc > 1 ? collection_forward_cli(argc, argv) : 0;
             LocalFree(argv);
