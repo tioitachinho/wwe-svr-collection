@@ -210,3 +210,9 @@ A retomada alterou AGENTS.md, ROADMAP.md, HANDOFF.md, ANALYSIS.md, PROGRESS.md, 
 - Evidência Vulkan. `out/stage4.1/vulkan-definitiva.csv` e `validacao-vulkan-<ano>/{menu.png,game.log,result.txt}`. O teste automatizado abriu o menu pelo gancho de captura. No 2009, foi reaproveitado o gancho opt-in do próprio menu, seguindo os caminhos de 2008/2010. O teste não mede hotplug físico.
 - Próxima ação. Aguardar autorização para a ETAPA 4.2. Para recuperar a interface aprovada, siga o procedimento do marco em BUILD.md.
 
+
+## Publicação 0.1.0 concluída em 01/12/2026
+- Repositório público: https://github.com/tioitachinho/wwe-svr-collection
+- Release `v0.1.0` (Latest): https://github.com/tioitachinho/wwe-svr-collection/releases/tag/v0.1.0 — `wwe-svr-collection-0.1.0.zip` (229.886.030 bytes, SHA-256 `3AD7625716FC2436BF4EA2EB87B7A7E800F7E078139122C2FCE111CCCBFB5E27`).
+- Release `artes` (pre-release): https://github.com/tioitachinho/wwe-svr-collection/releases/tag/artes — as 8 artes `<ano>-boxart.jpg` e `<ano>-background.png`.
+- Conferido sem login: download de `artes/2008-boxart.jpg` (2.257.245 bytes) e `releases/latest` aponta para `v0.1.0` com o ZIP.
