@@ -1001,10 +1001,11 @@ void front_draw(App &a, ImVec2 size)
                 }
             }
             if (ImGui::IsItemHovered(ImGuiHoveredFlags_DelayNormal))
-                ImGui::SetTooltip("%s", any ? "Toca uma música do jogo escolhido, da pasta musicas\<ano>, na biblioteca e na página "
-                                              "dele. A cada vez que o jogo volta a ser escolhido, toca a próxima. M liga e desliga."
-                                            : "Abre a pasta musicas. Coloque MP3, WAV, M4A, WMA ou FLAC na pasta do ano de cada jogo "
-                                              "(por exemplo musicas\2008), e o launcher toca a do jogo escolhido.");
+                ImGui::SetTooltip("%s", tr(any ? "Toca as músicas do menu do jogo escolhido, lidas da sua cópia do jogo (como no COGBox), "
+                                                 "na biblioteca e na página dele. Sem a cópia, toca as músicas da pasta musicas. "
+                                                 "M liga e desliga."
+                                               : "Abre a pasta musicas. Coloque MP3, WAV, M4A, WMA ou FLAC na pasta do ano de cada "
+                                                 "jogo (por exemplo musicas/2008). Com a cópia do jogo cadastrada, toca a música do próprio jogo."));
         }
     }
     // L-4: COGBox or a game's files inside a cloud-synced folder (OneDrive, Dropbox, Google Drive, iCloud) - a short

@@ -264,6 +264,9 @@ if ($FullUi) {
         'msvcp140.dll'       = $null
         'vcruntime140.dll'   = $null
         'vcruntime140_1.dll' = $null
+        # FFmpeg 9.0.2 LGPL (decodificador XMA da musica da biblioteca): as DLLs do COGBox 0.6.9, sem alteracao
+        'avcodec-63.dll'     = '2B6AADC079719C701A81995E2A56915B6287294EC0DBEDCED9CCE4B815EA874E'
+        'avutil-61.dll'      = '3A3C606B03B6EA7F6E940991FC90FB3AD5409E2F207BF286EC7071FB2B1F6300'
     }
     $texts = [ordered]@{
         'LICENSE'                = Join-Path $root 'LICENSE'

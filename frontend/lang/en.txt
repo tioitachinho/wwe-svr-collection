@@ -571,3 +571,5 @@ Controle = Controller
 Definir nome = Set name
 JOGADOR = PLAYER
 Feito por TioItachinho = Made by TioItachinho
+Toca as músicas do menu do jogo escolhido, lidas da sua cópia do jogo (como no COGBox), na biblioteca e na página dele. Sem a cópia, toca as músicas da pasta musicas. M liga e desliga. = Plays the chosen game's menu music, read from your copy of the game (as COGBox does), in the library and on its page. Without the copy, it plays the music in the musicas folder. M turns it on and off.
+Abre a pasta musicas. Coloque MP3, WAV, M4A, WMA ou FLAC na pasta do ano de cada jogo (por exemplo musicas/2008). Com a cópia do jogo cadastrada, toca a música do próprio jogo. = Opens the musicas folder. Put MP3, WAV, M4A, WMA or FLAC files in each game's year folder (for example musicas/2008). With the game copy registered, it plays the game's own music.

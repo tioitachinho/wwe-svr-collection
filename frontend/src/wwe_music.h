@@ -20,4 +20,8 @@ bool decode(const std::string &copy, const std::string &rel, const YafEntry &e, 
 // --wwemusic: o relatorio de todas as faixas (e os WAV, se pedido).
 int scan(const std::string &copy, const std::string &rel, const std::string &report, const std::string &dumpDir);
 
+// 2011: uma das 19 musicas do menu (sound\Music.pck da instalacao), decodificada pelo vgmstream do port num WAV.
+int menu_songs_2011();
+bool song_2011(const std::string &port, int index, const std::string &wavOut, std::string &why);
+
 }  // namespace wwe_music

@@ -260,6 +260,30 @@ bool wwe_load_track(const Request &r, std::vector<int16_t> &pcm, std::string *lo
     }
     if (r.copies.empty()) return false;
     int gen = r.gen;
+    // 2011: as 19 musicas do menu do jogo, do Music.pck da instalacao, pelo vgmstream do port (num WAV temporario,
+    // apagado depois de lido).
+    if (r.copies[0].rfind("game:", 0) == 0 && r.game == 3) {
+        const std::string port = r.copies[0].substr(5);
+        wchar_t tmp[MAX_PATH] = {};
+        GetTempPathW(MAX_PATH, tmp);
+        const std::string wav = join(narrow(tmp), "wwe-collection-musica-2011.wav");
+        const int n = wwe_music::menu_songs_2011();
+        for (int k = 0; k < n; k++) {
+            const int i = int((g_nextTrack[r.game] + size_t(k)) % size_t(n));
+            std::string why;
+            const bool ok = wwe_music::song_2011(port, i, wav, why) && mf_decode(wav, pcm, why, &gen);
+            DeleteFileW(widen(wav).c_str());
+            if (ok) {
+                gamesound::trim_leading_silence(pcm);
+                g_nextTrack[r.game] = size_t(i) + 1;
+                if (log) *log += "2011 menu #" + std::to_string(i + 1) + "\r\n";
+                return true;
+            }
+            if (log) *log += "2011 menu #" + std::to_string(i + 1) + ": " + why + "\r\n";
+            if (stale(&gen)) return false;
+        }
+        return false;
+    }
     // A musica do proprio jogo (como no COGBox): as faixas principais da trilha, lidas da copia do jogador.
     if (r.copies[0].rfind("game:", 0) == 0 && r.game >= 0 && r.game < 3) {
         const std::string copy = r.copies[0].substr(5);
@@ -437,6 +461,11 @@ Request request_for(const App &a, int g)
     if (g < 0 || g >= G_COUNT) { r.game = -1; return r; }
     // a musica do proprio jogo, quando a copia esta cadastrada e o decodificador do COGBox (FFmpeg) esta ao lado
     static const bool xma = gamesound::xma_available();
+    if (g == 3 && a.st[g].ready == R_READY && !a.st[g].dataDir.empty() &&
+        file_exists(join(join(a.st[g].dataDir, "sound"), "Music.pck"))) {
+        r.copies.push_back("game:" + a.st[g].dataDir);
+        return r;
+    }
     if (g < 3 && xma && a.st[g].ready == R_READY && !a.st[g].dataDir.empty()) {
         r.copies.push_back("game:" + a.st[g].dataDir);
         return r;

@@ -18,6 +18,7 @@
 #include <cstring>
 #include <filesystem>
 #include <fstream>
+#include <windows.h>
 
 namespace wwe_music {
 namespace {
@@ -185,6 +186,74 @@ int scan(const std::string &copy, const std::string &rel, const std::string &rep
     }
     write_file(report, log);
     return 0;
+}
+
+
+// ---- 2011: Wwise (sound\Music.pck da instalacao) ----------------------------------------------------------------------
+// As 19 musicas que o menu do jogo toca (o container 37CCA250 do Play_Menu_Music, na ordem do jukebox.cpp do port:
+// 10 temas originais e 9 temas de menu). Cada objeto Sound do banco do System.pck aponta para uma midia (.wem) do
+// Music.pck; estes sao os ids dessas midias (pesquisa de 01/12/2026, conferida pelas duracoes do jukebox.cpp).
+static const uint32_t kMenu2011[19] = {
+    0x2B6F12C9, 0x1C4AC305, 0x03ED7D8E, 0x3452100B, 0x3E3C82A9, 0x0F23140F, 0x094DC81E, 0x02D3317F, 0x0949AFCE,
+    0x03EB7C0A, 0x0150F701, 0x1F122DD7, 0x17082D8A, 0x281C3A91, 0x02E44C2B, 0x119A116A, 0x03E2B690, 0x1C4DCFCB,
+    0x3CC0D7CF,
+};
+
+int menu_songs_2011() { return 19; }
+
+// O AKPK (big-endian): "AKPK", tamanho do cabecalho, versao, tamanhos do mapa de idiomas, da tabela de bancos e da tabela
+// de streams; cada entrada de stream tem id, tamanho do bloco, tamanho (64 bits), bloco inicial e idioma (24 bytes).
+static uint32_t be32(const uint8_t *p) { return uint32_t(p[0]) << 24 | uint32_t(p[1]) << 16 | uint32_t(p[2]) << 8 | p[3]; }
+
+bool song_2011(const std::string &port, int index, const std::string &wavOut, std::string &why)
+{
+    if (index < 0 || index >= 19) { why = "musica fora da lista"; return false; }
+    const std::string pck = join(join(port, "sound"), "Music.pck");
+    std::vector<uint8_t> h;
+    if (!read_range(port, "sound/Music.pck", 0, 24, h, nullptr) || h.size() < 24 || std::memcmp(h.data(), "AKPK", 4) != 0) {
+        why = "Music.pck nao encontrado";
+        return false;
+    }
+    const uint32_t hdr = be32(&h[4]), lang = be32(&h[12]), banks = be32(&h[16]);
+    if (hdr > (1u << 20) || !read_range(port, "sound/Music.pck", 0, hdr + 8, h, nullptr)) { why = "cabecalho AKPK invalido"; return false; }
+    const size_t at = 24 + size_t(lang) + banks;
+    if (at + 4 > h.size()) { why = "tabela de streams ausente"; return false; }
+    const uint32_t n = be32(&h[at]);
+    uint64_t off = 0, size = 0;
+    for (uint32_t i = 0; i < n && at + 4 + 24 * size_t(i + 1) <= h.size(); i++) {
+        const uint8_t *e = &h[at + 4 + 24 * size_t(i)];
+        if (be32(e) != kMenu2011[index]) continue;
+        size = (uint64_t(be32(e + 8)) << 32) | be32(e + 12);
+        off = uint64_t(be32(e + 16)) * be32(e + 4);
+        break;
+    }
+    std::vector<uint8_t> wem;
+    if (!size || size > (64u << 20) || !read_range(port, "sound/Music.pck", off, size_t(size), wem, nullptr) ||
+        wem.size() != size || std::memcmp(wem.data(), "RIFX", 4) != 0) {
+        why = "musica nao encontrada no Music.pck";
+        return false;
+    }
+    // o vgmstream que o port do 2011 traz (Mod Maker Tools\vgmstream, licenca ISC) decodifica o Wwise Vorbis / XMA2
+    const std::string cli = join(join(join(port, "Mod Maker Tools"), "vgmstream"), "vgmstream-cli.exe");
+    if (!file_exists(cli)) { why = "vgmstream do port ausente"; return false; }
+    const std::string wemPath = wavOut + ".wem";
+    if (!write_file(wemPath, std::string(reinterpret_cast<const char *>(wem.data()), wem.size()))) { why = "sem espaco temporario"; return false; }
+    std::wstring cmd = L"\"" + widen(cli) + L"\" -i -o \"" + widen(wavOut) + L"\" \"" + widen(wemPath) + L"\"";
+    STARTUPINFOW si{};
+    si.cb = sizeof si;
+    PROCESS_INFORMATION pi{};
+    bool ok = false;
+    if (CreateProcessW(widen(cli).c_str(), cmd.data(), nullptr, nullptr, FALSE, CREATE_NO_WINDOW, nullptr, nullptr, &si, &pi)) {
+        WaitForSingleObject(pi.hProcess, 60000);
+        DWORD code = 1;
+        GetExitCodeProcess(pi.hProcess, &code);
+        CloseHandle(pi.hThread);
+        CloseHandle(pi.hProcess);
+        ok = code == 0 && file_exists(wavOut);
+    }
+    DeleteFileW(widen(wemPath).c_str());
+    if (!ok) why = "o vgmstream nao decodificou a musica";
+    return ok;
 }
 
 }  // namespace wwe_music

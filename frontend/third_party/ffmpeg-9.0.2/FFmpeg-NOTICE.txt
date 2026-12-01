@@ -1,0 +1,13 @@
+FFmpeg (avcodec-63.dll, avutil-61.dll)
+
+A musica da biblioteca da WWE SmackDown vs. Raw Collection decodifica o audio XMA da copia do jogador (os arquivos de
+musica da ISO) com o decodificador xma1 / xma2 do FFmpeg. O FFmpeg e software livre sob a GNU Lesser General Public
+License versao 2.1 ou posterior (FFmpeg-LGPL-2.1.txt). E usado sem alteracao, como duas DLLs separadas que o
+WWECollection.exe carrega quando a musica toca; voce pode troca-las por uma compilacao propria da mesma versao.
+
+As DLLs sao as mesmas do COGBox 0.6.9 (Shagg), compiladas do FFmpeg 9.0.2 sem alteracao, so com os decodificadores
+xma1 e xma2, sem --enable-gpl e sem --enable-nonfree (LGPL).
+Codigo-fonte: https://ffmpeg.org/releases/ffmpeg-9.0.2.tar.xz (tag n9.0.2 em https://github.com/FFmpeg/FFmpeg), e o
+pacote de fontes da release do COGBox (https://gitlab.com/shagg88/cogbox/-/releases), com build_ffmpeg_xma.sh.
+SHA-256: avcodec-63.dll 2b6aadc079719c701a81995e2a56915b6287294ec0dbedced9cce4b815ea874e
+         avutil-61.dll  3a3c606b03b6ea7f6e940991fc90fb3ad5409e2f207bf286ec7071fb2b1f6300
