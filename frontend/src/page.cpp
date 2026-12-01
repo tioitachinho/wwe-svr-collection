@@ -2649,7 +2649,7 @@ void port_updates_poll(App &a)
             list += (list.empty() ? "" : ", ") + std::string(game_def(g).shortName) + " " + g_port[g].latest;
         }
     if (!list.empty())
-        set_message(a, "Atualização de port disponível: " + list + ". Abra as configurações do jogo, aba Jogabilidade.", false);
+        set_message(a, "Atualização de port disponível: " + list + ". Abra as configurações do jogo, aba Conteúdo.", false);
 }
 
 bool port_update_available(App &a, int g) { return g >= 0 && g < G_COUNT && port_newer(a, g); }
@@ -2774,7 +2774,7 @@ void page_draw(App &a, ImVec2 size)
     const float ty = p0.y + hh, tabH = T(30);
     ImGui::SetCursorScreenPos(ImVec2(p0.x + S(24), ty));
     const char *tabs[] = { "EXIBIÇÃO", "GRÁFICOS", "CONTROLES", "JOGABILIDADE",
-                           "ÁUDIO", "PERFIS E SAVES", "CONTEÚDO", "PORT", "SOBRE" };
+                           "ÁUDIO", "PERFIS E SAVES", "CONTEÚDO", "SOBRE" };
     const int tabCount = static_cast<int>(std::size(tabs));
     a.tab = std::clamp(a.tab, 0, tabCount - 1);
     const bool modal = a.modal.open || ImGui::IsPopupOpen("", ImGuiPopupFlags_AnyPopupId);
@@ -2981,6 +2981,9 @@ void page_draw(App &a, ImVec2 size)
                     if (scan && *scan && !shotScanned) { shotScanned = true; scan_media_folder(a, scan); }
                 }
                 ui_tip("Procura nesta pasta e nas subpastas as ISOs dos quatro jogos e cadastra as que ainda não estão na coleção.");
+                ui_section("PORT DESTE JOGO");
+                lamp_line(a.st[g].ready == R_NO_PORT ? 3 : 1, port_credit(a, g));
+                port_check_section(a, g);
             }
             if (column != 0) {
                 ui_section("DLC");
@@ -3003,21 +3006,6 @@ void page_draw(App &a, ImVec2 size)
                     lamp_line(1, "Mod Maker, músicas, filmes de entrada e logos ficam no launcher do port.");
                     if (small_button("Abrir ferramentas nativas") && idle && !a.st[g].portExeDisc.empty()) collection_open_native_2011(a);
                 } else lamp_line(0, "O port deste título não tem suporte a mods.");
-            }
-        });
-    }
-    // PORT: tudo o que e do port deste jogo num lugar so - qual e, a versao, a atualizacao (com o que mudou), a pasta e a
-    // recuperacao de uma troca de programas.
-    if (a.tab == 7) {
-        ui_columns([&](int column) {
-            if (column <= 0) {
-                ui_section("PORT DESTE JOGO");
-                lamp_line(a.st[g].ready == R_NO_PORT ? 3 : 1, port_credit(a, g));
-                lamp_line(1, wwe_port_dir(a, g) == game_root(g) ? "Port incluído na coleção, em ports\\" + std::string(d.key)
-                                                                 : "Port de uma pasta associada: " + wwe_port_dir(a, g));
-                port_check_section(a, g);
-            }
-            if (column != 0) {
                 ui_section("PASTA DO PORT");
                 if (small_button("Abrir pasta do port") && a.st[g].ready != R_NO_PORT) open_folder(a, portDir);
                 ImGui::SameLine();
@@ -3056,11 +3044,12 @@ void page_draw(App &a, ImVec2 size)
             }
         });
     }
-    if (a.tab == 8) {
+    if (a.tab == 7) {
         ui_columns([&](int column) {
             if (column <= 0) {
                 ui_section("WWE SMACKDOWN VS. RAW COLLECTION");
                 lamp_line(1, "WWE SmackDown vs. Raw Collection " COLLECTION_VERSION " Early Access");
+                lamp_line(a.st[g].ready == R_NO_PORT ? 3 : 1, "Port: " + port_credit(a, g));   // (a versao instalada de fato)
                 ui_note("Feita por TioItachinho, licença MIT. Interface baseada no COGBox, de Shagg (MIT).");
                 ui_note("Não inclui jogos: use a sua própria cópia. Projeto de fãs, sem vínculo com a WWE, THQ ou Yuke's.");
                 // ETAPA 4.3: a atualizacao da propria colecao sem PowerShell (Update-Collection.ps1 pelo Apply-CollectionUpdate.ps1,
