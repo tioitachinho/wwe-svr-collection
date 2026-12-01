@@ -620,25 +620,67 @@ void overlay_restart(App &a)
     PostMessageW(a.overlayGame, WM_CLOSE, 0, 0);   // o port fecha como pelo X da janela
 }
 
+// Back + Start (Share + Options): o atalho do controle do menu do port (settings_menu.h, ReadPad: BACK 0x20 + START 0x10)
+// nao tem cvar. O mesmo toque abre ou fecha os dois menus (o do port tambem fecha com ele), entao a colecao fecha o do port
+// com um Esc (settings_menu.h: B/Esc fecham) enviado ao jogo enquanto ele esta na frente, e so depois abre o painel; ao
+// fechar o painel pelo controle, o port reabre o dele e recebe outro Esc. Controles por SDL (PlayStation, Switch, Xbox).
+static bool pad_combo_held()
+{
+    int n = 0;
+    bool held = false;
+    if (SDL_JoystickID *ids = SDL_GetGamepads(&n)) {
+        for (int i = 0; i < n && !held; i++) {
+            SDL_Gamepad *pad = SDL_GetGamepadFromID(ids[i]);
+            if (!pad) pad = SDL_OpenGamepad(ids[i]);   // (fica aberto: o launcher le os controles o tempo todo)
+            if (pad && SDL_GetGamepadButton(pad, SDL_GAMEPAD_BUTTON_BACK) && SDL_GetGamepadButton(pad, SDL_GAMEPAD_BUTTON_START))
+                held = true;
+        }
+        SDL_free(ids);
+    }
+    return held;
+}
+
+static void send_escape()
+{
+    INPUT in[2] = {};
+    in[0].type = in[1].type = INPUT_KEYBOARD;
+    in[0].ki.wVk = in[1].ki.wVk = VK_ESCAPE;
+    in[1].ki.dwFlags = KEYEVENTF_KEYUP;
+    SendInput(2, in, sizeof(INPUT));
+}
+
 void overlay_poll(App &a)
 {
-    static bool f1Was = false;
+    static bool f1Was = false, comboWas = false;
+    static Uint64 escAt = 0, openAt = 0;   // passos agendados do Back + Start (SDL_GetTicks)
+    static HWND pendingGame = nullptr;
     const SHORT st = GetAsyncKeyState(VK_F1);   // (o bit 0: apertada desde a ultima consulta - um toque curto nao se perde)
     const bool f1 = (st & 0x8000) != 0;
     const bool pressed = (f1 && !f1Was) || (st & 1);
     f1Was = f1;
+    const bool combo = a.run.game != G_GEARS1 && pad_combo_held();   // (o 2011 nao tem esse atalho)
+    const bool comboPressed = combo && !comboWas;
+    comboWas = combo;
     if (a.restartAfter && !a.run.proc) {
         a.restartAfter = false;
         play_start(a, a.page);
         return;
     }
     const bool supported = a.run.proc && a.run.collectionAction.empty() && a.run.game >= 0;
-    if (!supported) { overlay_close(a, false); return; }
-    if (!pressed) return;
+    if (!supported) { overlay_close(a, false); escAt = openAt = 0; return; }
     HWND fg = GetForegroundWindow();
     DWORD pid = 0;
     if (fg) GetWindowThreadProcessId(fg, &pid);
     const bool ours = pid == GetCurrentProcessId();
+    const Uint64 now = SDL_GetTicks();
+    if (escAt && now >= escAt) { escAt = 0; if (!ours) send_escape(); }   // fecha o menu do port (o jogo na frente)
+    if (openAt && now >= openAt) { openAt = 0; if (!a.overlay && pendingGame && IsWindow(pendingGame)) overlay_open(a, pendingGame); }
+    if (comboPressed && !escAt && !openAt) {
+        if (!a.overlay && !ours && fg) { pendingGame = fg; escAt = now + 150; openAt = now + 300; }
+        else if (a.overlay && ours) { overlay_close(a, true); escAt = now + 300; }
+        return;
+    }
+    if (!pressed) return;
     if (!a.overlay && !ours && fg) overlay_open(a, fg);
     else if (a.overlay && ours) overlay_close(a, true);
 }

@@ -11,6 +11,7 @@
 - [x] **Caixa "O que mudou".** Ports: as notas da release do autor (campo `body` do GitHub, seção da versão, em inglês) no campo de atualização. Coleção: `NOVIDADES.txt` (novo, pt-BR, vai no pacote), primeira seção, na aba Sobre.
 - Música do COGBox explicada ao usuário (lê a onda XMA do pacote UE3 do menu na cópia do jogador; nada é importado). Ofereci pesquisar ler a música dos WWE direto da ISO.
 - Pacote de teste `out/Collection-Windows-x64-v0_2_0-teste-r6.zip`.
+- [x] **Back + Start (Share + Options) abre o painel da coleção (2008–2010).** O atalho do controle do port é fixo (`settings_menu.h`, `ReadPad`, sem cvar). `overlay_poll` (play.cpp) lê Back+Start pelo SDL (com eventos em segundo plano), manda um Esc ao jogo (fecha o menu do port, que abriu com o mesmo toque) e abre o painel; ao fechar pelo controle, manda outro Esc depois de devolver o jogo. Navegação pelo controle ligada no painel. **Não testado:** precisa de um controle físico; pedir ao usuário. Pacote `out/Collection-Windows-x64-v0_2_0-teste-r7.zip`.
 
 ## ETAPA 4.3 (30/11/2026, noite) — começou após a 4.2
 
