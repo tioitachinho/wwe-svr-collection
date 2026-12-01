@@ -15,6 +15,7 @@
   - 2011: as 19 músicas do menu do jogo (container do Play_Menu_Music, lista no `port/src/jukebox.cpp` do port) mapeadas para ids de mídia do `sound/Music.pck` (objetos Sound do System.pck → fonte; tabela de streams do AKPK); decodificadas pelo `vgmstream-cli.exe` que o próprio port traz (`Mod Maker Tools/vgmstream`, ISC) num WAV temporário apagado depois. Sem download extra.
   - Testes: dump do `COGBOX_MUSIC_DUMP` pela interface: 2008 37 MB, 2009 42 MB, 2010 33 MB, 2011 33,7 MB (191 s, a 1ª música do menu). Ninguém ouviu ainda. Pacote `out/Collection-Windows-x64-v0_2_0-teste-r12.zip`.
   - Após o teste do r12 (aprovado pelo usuário, 01/12): o botão MÚSICA sempre alterna LIGADA/DESLIGADA e não abre mais a pasta `musicas`; a música só toca com a cópia (ISO) do jogo cadastrada, e a dica diz isso (pt/en). A pasta `musicas` deixou de ser usada (`request_for`). Pacote `out/Collection-Windows-x64-v0_2_0-teste-r13.zip`, 228.396.149 bytes, SHA-256 `CFE307FE72888A1F787D8C24D471B9C230116254A85D6CD593EC86BD3EDCDD2A`.
+  - Capas e fundos (pedido do usuário após o r12: o pacote baixava as artes em vez de usar as dele): `package.ps1 -PrivateArt` põe as oito artes aprovadas em `covers/` (conferidas pelo manifesto da 4.1; só aceita nome com "teste"; nunca em pacote publicado). Com elas presentes, a abertura não baixa nada. Pacote `out/Collection-Windows-x64-v0_2_0-teste-r14.zip` (r13 + artes), SHA-256 `01B043F2885523EFEEF43E8C2F7C38C74DB18842BBD8409B4DE9488057843EE1`.
 
 ## Ajustes após o teste do next-r5 (01/12/2026)
 

@@ -38,6 +38,10 @@ param(
     [Parameter(ParameterSetName = 'FullUi')]
     [ValidatePattern('^https://\S+$')]
     [string]$SourceContact,
+    # SO PARA TESTE NO PC DO USUARIO: poe as oito artes aprovadas (capas e fundos dele) em covers/, conferidas pelo
+    # manifesto out/stage4.1/artes-aprovadas.sha256.csv. Exige "teste" no nome; nunca usar num pacote publicado.
+    [Parameter(ParameterSetName = 'FullUi')]
+    [switch]$PrivateArt,
 
     [Parameter(ParameterSetName = 'Launcher')]
     [Parameter(ParameterSetName = 'Local')]
@@ -327,6 +331,15 @@ if ($FullUi) {
         $files.Add([pscustomobject]@{ Path = 'lang/' + $lang.Name; Source = $lang.FullName })
     }
     if (-not ($files | Where-Object Path -eq 'lang/pt-BR.txt')) { throw 'lang/pt-BR.txt ausente.' }
+    if ($PrivateArt) {
+        if ($Name -notmatch 'teste') { throw '-PrivateArt so vale para pacotes de teste (nome com "teste").' }
+        $artDir = Join-Path $root 'out\stage4.1\preview-definitiva\covers'
+        foreach ($art in Import-Csv -LiteralPath (Join-Path $root 'out\stage4.1\artes-aprovadas.sha256.csv')) {
+            $src = Join-Path $artDir $art.file
+            if ((Get-FileHash -LiteralPath $src -Algorithm SHA256).Hash -ine $art.sha256) { throw "Arte aprovada alterada: $src" }
+            $files.Add([pscustomobject]@{ Path = 'covers/' + $art.file; Source = $src })
+        }
+    }
     $portInputs = [ordered]@{ '2008' = $Port2008; '2009' = $Port2009; '2010' = $Port2010; '2011' = $Port2011 }
     if ($WithPorts) {
         foreach ($year in $portInputs.Keys) {
