@@ -2654,7 +2654,7 @@ static void port_install_start(int g)
 // ---- A atualizacao da propria colecao (botao vermelho ATUALIZAR PARA, como o do COGBox, #445) --------------------------
 // COGBox (update.cpp, MIT): consulta a ultima release, mostra ATUALIZAR PARA <versao> no alto da biblioteca, baixa, confere
 // e instala, reiniciando sozinho. Adaptacao WWE: as releases do repositorio da Colecao no GitHub (tags vX.Y.Z; a release
-// "artes" das capas e ignorada), o pacote Collection-Windows-x64-*.zip conferido pelo SHA-256 que o GitHub publica
+// "artes" das capas e ignorada), o pacote wwe-svr-collection-<versao>.zip (ou o nome antigo Collection-Windows-x64-*.zip) conferido pelo SHA-256 que o GitHub publica
 // (digest), e a instalacao pelo Apply-CollectionUpdate.ps1 (Update-Collection.ps1: confere o pacote pelo SHA256SUMS.csv
 // dele, guarda copia do que troca, preserva saves, perfis, configuracoes, capas, musicas e ISOs, e reabre a colecao).
 static const wchar_t kCollectionReleases[] = L"https://api.github.com/repos/tioitachinho/wwe-svr-collection/releases?per_page=10";
@@ -2707,7 +2707,7 @@ static void collection_check_start()
                 n = rel.find("\"name\"", n + 1);
                 if (n == std::string::npos) break;
                 const std::string name = json_string(rel, "name", n);
-                if (name.rfind("Collection-Windows-x64", 0) == 0 && name.size() > 4 && name.compare(name.size() - 4, 4, ".zip") == 0) {
+                if ((name.rfind("wwe-svr-collection-", 0) == 0 || name.rfind("Collection-Windows-x64", 0) == 0) && name.size() > 4 && name.compare(name.size() - 4, 4, ".zip") == 0) {
                     sha = json_string(rel, "digest", n);
                     zip = json_string(rel, "browser_download_url", n);
                     break;
@@ -3283,7 +3283,7 @@ void page_draw(App &a, ImVec2 size)
                 }
                 auto apply = [&](const std::wstring &args) { collection_apply(a, args); };
                 if (small_button("Atualizar com um pacote baixado...") && idle) {
-                    const auto zip = pick_file(L"Selecione o pacote ZIP da coleção", L"Pacote da coleção\0Collection-Windows-x64-*.zip\0ZIP\0*.zip\0");
+                    const auto zip = pick_file(L"Selecione o pacote ZIP da coleção", L"Pacote da coleção\0wwe-svr-collection-*.zip;Collection-Windows-x64-*.zip\0ZIP\0*.zip\0");
                     if (!zip.empty()) apply(L"-Package \"" + widen(zip) + L"\"");
                 }
                 ui_tip("Fecha a coleção, confere o pacote, troca os programas e abre de novo. Saves, perfis, configurações, capas, "

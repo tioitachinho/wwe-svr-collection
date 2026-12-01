@@ -46,7 +46,7 @@ param(
     [Parameter(ParameterSetName = 'Launcher')]
     [Parameter(ParameterSetName = 'Local')]
     [string]$LauncherExe,
-    [ValidatePattern('^[A-Za-z0-9][A-Za-z0-9_-]*$')]
+    [ValidatePattern('^[A-Za-z0-9][A-Za-z0-9._-]*$')]
     [string]$Name
 )
 
