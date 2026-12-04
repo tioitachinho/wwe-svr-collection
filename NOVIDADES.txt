@@ -1,5 +1,10 @@
 WWE SmackDown vs. Raw Collection - o que mudou em cada versão (a primeira seção é a versão instalada)
 
+## 0.1.1
+- Perfis: botão EXCLUIR ao lado de cada perfil (placa do jogador > PERFIS). Pede confirmação; nada é apagado: a pasta do perfil vai para a pasta _old-files da coleção.
+- SvR 2011: com o painel da coleção aberto durante o jogo, a barra de tarefas do Windows fica escondida.
+- SvR 2011: Share + Start (Back + Start) no controle abre o painel da coleção, como nos outros jogos.
+
 ## 0.1.0 Early Access
 - Primeira versão pública: interface no estilo do COGBox, os quatro ports oficiais incluídos (2008 3.0, 2009 4.0, 2010 3.0, 2011 2.2.6), só a ISO do jogador.
 - F1 durante o jogo abre o painel de configurações da coleção por cima do jogo, nos quatro títulos (Back + Start no controle no 2008-2010). No 2011, o menu Online do port passou para o F3 e o F12 ("Report a problem") foi desativado: use "Relatar um problema do port" na aba Conteúdo.

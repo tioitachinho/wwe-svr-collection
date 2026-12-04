@@ -13,6 +13,7 @@
 #include "crash_hints.h"   // GitHub #456: out of memory read from the log
 
 #include <windows.h>
+#include <shobjidl.h>   // 0.1.1: ITaskbarList2::MarkFullscreenWindow (the overlay hides the taskbar)
 #include <cstdio>
 #include <cstring>
 #include <algorithm>
@@ -542,6 +543,21 @@ static HWND launcher_hwnd(App &a)
     return (HWND)SDL_GetPointerProperty(SDL_GetWindowProperties(a.win), SDL_PROP_WINDOW_WIN32_HWND_POINTER, nullptr);
 }
 
+// 0.1.1: the Windows shell decides by itself whether a window covering a monitor is "full screen" and puts the taskbar
+// under it; with the 2011 port (borderless window) the taskbar stayed on top of the overlay. MarkFullscreenWindow is the
+// shell's own switch for this: the taskbar goes under the overlay while it is open and comes back when it closes.
+static void mark_fullscreen(HWND h, bool on)
+{
+    if (!h) return;
+    const HRESULT init = CoInitializeEx(nullptr, COINIT_APARTMENTTHREADED);
+    ITaskbarList2 *tb = nullptr;
+    if (SUCCEEDED(CoCreateInstance(CLSID_TaskbarList, nullptr, CLSCTX_INPROC_SERVER, IID_PPV_ARGS(&tb))) && tb) {
+        if (SUCCEEDED(tb->HrInit())) tb->MarkFullscreenWindow(h, on ? TRUE : FALSE);
+        tb->Release();
+    }
+    if (SUCCEEDED(init)) CoUninitialize();
+}
+
 // A tela na regiao do jogo (GDI, como uma captura de tela) numa textura do launcher.
 static void overlay_capture(App &a, const RECT &r)
 {
@@ -575,6 +591,7 @@ void overlay_close(App &a, bool toGame)
     a.overlay = false;
     if (a.overlayShot) { SDL_DestroyTexture(a.overlayShot); a.overlayShot = nullptr; }
     if (HWND h = launcher_hwnd(a)) {   // a janela volta a ser a do launcher: borda, lugar e tamanho de antes
+        mark_fullscreen(h, false);
         SetWindowPos(h, HWND_NOTOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
         SDL_SetWindowBordered(a.win, true);
         if (g_overlayPlacement.length) SetWindowPlacement(h, &g_overlayPlacement);
@@ -610,6 +627,7 @@ static void overlay_open(App &a, HWND game)
     if (IsZoomed(h)) ShowWindow(h, SW_SHOWNORMAL);
     SDL_SetWindowBordered(a.win, false);
     SetWindowPos(h, HWND_TOPMOST, gr.left, gr.top, gw, gh, SWP_SHOWWINDOW | SWP_FRAMECHANGED);
+    mark_fullscreen(h, true);
     launcher_to_front(a);
     SetWindowPos(h, HWND_TOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_SHOWWINDOW);
 }
@@ -660,7 +678,7 @@ void overlay_poll(App &a)
     const bool f1 = (st & 0x8000) != 0;
     const bool pressed = (f1 && !f1Was) || (st & 1);
     f1Was = f1;
-    const bool combo = a.run.game != G_GEARS1 && pad_combo_held();   // (o 2011 nao tem esse atalho)
+    const bool combo = pad_combo_held();   // 0.1.1: tambem no 2011
     const bool comboPressed = combo && !comboWas;
     comboWas = combo;
     if (a.restartAfter && !a.run.proc) {
@@ -678,8 +696,14 @@ void overlay_poll(App &a)
     if (escAt && now >= escAt) { escAt = 0; if (!ours) send_escape(); }   // fecha o menu do port (o jogo na frente)
     if (openAt && now >= openAt) { openAt = 0; if (!a.overlay && pendingGame && IsWindow(pendingGame)) overlay_open(a, pendingGame); }
     if (comboPressed && !escAt && !openAt) {
-        if (!a.overlay && !ours && fg) { pendingGame = fg; escAt = now + 150; openAt = now + 300; }
-        else if (a.overlay && ours) { overlay_close(a, true); escAt = now + 300; }
+        // 0.1.1: o 2011 nao tem menu no Back + Start (o dele e Back + RB, online_overlay.cpp): abre e fecha sem o Esc,
+        // que o jogo leria como uma tecla de menu
+        const bool portMenu = a.run.game != G_GEARS1;
+        if (!a.overlay && !ours && fg) {
+            if (portMenu) { pendingGame = fg; escAt = now + 150; openAt = now + 300; }
+            else overlay_open(a, fg);
+        }
+        else if (a.overlay && ours) { overlay_close(a, true); if (portMenu) escAt = now + 300; }
         return;
     }
     if (!pressed) return;

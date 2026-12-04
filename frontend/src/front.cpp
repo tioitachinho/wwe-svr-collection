@@ -534,6 +534,28 @@ void backdrop_draw(App &a, ImDrawList *dl, ImVec2 size, int g, float alpha)
     dl->AddImage((ImTextureID)(intptr_t)b.tex, p, ImVec2(p.x + w, p.y + h), ImVec2(0, 0), ImVec2(1, 1), IM_COL32(150, 150, 150, v));
 }
 
+// 0.1.1: "Excluir perfil", adapted from COGBox's profile_delete (front.cpp, 0.6.0): nothing is erased. The profile's
+// folder (its saves in the four games) moves to <coleção>\_old-files\deleted-profile-<id>-<data>; the player can move it
+// back by hand. The Collection's profiles are named folders (profiles\<id>-player, launcher/main.cpp), so there is no
+// renumbering. Only a profile that is not in use is deleted: the active one is switched to the installation data first.
+static std::string profile_delete(App &a, const std::string &id, const std::string &active)
+{
+    if (id.empty() || id == "default") return tr("este perfil não pode ser excluído");
+    if (a.run.proc) return tr("feche o jogo antes");
+    const std::string from = join(join(exe_dir(), "profiles"), id + "-player");
+    if (!dir_exists(from)) return tr("a pasta do perfil não existe mais");
+    const std::string old = join(exe_dir(), "_old-files");
+    const std::string aside = join(old, "deleted-profile-" + id + "-" + now_stamp());
+    if (dir_exists(aside)) return tr("tente de novo em um segundo");
+    make_dirs(old);
+    if (!MoveFileExW(widen(from).c_str(), widen(aside).c_str(), 0))
+        return tr("não foi possível mover a pasta do perfil (algum arquivo dela está aberto?)");
+    a.ini.clear_section("Player." + id);   // the name and avatar shown on the plate
+    a.ini.save();
+    if (id == active) collection_run_action(a, a.front, L"--profile", "Seleção de perfil", "default");
+    return {};
+}
+
 static float player_plate(App &a, ImDrawList *dl, ImVec2 o, bool nav, const std::string &profile)
 {
     const std::string sec = "Player." + (profile.empty() ? std::string("@installation") : profile);
@@ -657,9 +679,42 @@ static float player_plate(App &a, ImDrawList *dl, ImVec2 o, bool nav, const std:
                     profiles.push_back(id.substr(0, id.size()-7));
             }
             std::sort(profiles.begin(), profiles.end());
+            // 0.1.1: EXCLUIR beside each profile, then COGBox's second press on a red button (front.cpp 0.6.0)
+            static std::string delAsk;
+            if (ImGui::IsWindowAppearing()) delAsk.clear();
             ImGui::BeginChild("##profiles", ImVec2(S(318), T(130)));
-            for (const auto &id : profiles) choose(id + (id == profile ? "  • ativo" : ""), id);
+            for (const auto &id : profiles) {
+                const std::string lbl = id + (id == profile ? "  • ativo" : "");
+                if (th_button((lbl + "###profile-" + id).c_str(), ImVec2(S(214), T(30)), !a.run.proc, F_BOLD)) {
+                    collection_run_action(a, a.front, L"--profile", "Seleção de perfil", id);
+                    ImGui::CloseCurrentPopup();
+                }
+                ImGui::SameLine(0, S(6));
+                if (th_button((std::string(tr("EXCLUIR")) + "###profdel-" + id).c_str(), ImVec2(S(84), T(30)), !a.run.proc, F_BOLD))
+                    delAsk = id;
+                if (ImGui::IsItemHovered()) ImGui::SetTooltip("%s", tr("Exclui este perfil. Pede confirmação antes; os saves vão para a pasta _old-files da coleção."));
+            }
             ImGui::EndChild();
+            if (!delAsk.empty()) {
+                ImGui::PushTextWrapPos(ImGui::GetCursorPosX() + S(318));
+                ImGui::TextColored(col::bad, "%s", trf("Excluir o perfil {1}?", { delAsk }).c_str());
+                ImGui::TextColored(col::dim, "%s", tr("Os saves deste perfil nos quatro jogos, o nome e o avatar saem da coleção. "
+                                                      "Nada é apagado: a pasta do perfil vai para a pasta _old-files da coleção, "
+                                                      "de onde pode ser recuperada."));
+                if (delAsk == profile)
+                    ImGui::TextColored(col::dim, "%s", tr("É o perfil ativo: a coleção volta a usar os dados da instalação."));
+                ImGui::PopTextWrapPos();
+                if (th_button_red((std::string(tr("EXCLUIR")) + "###profdelyes").c_str(), ImVec2(S(150), T(28)), !a.run.proc, F_BOLD)) {
+                    const std::string err = profile_delete(a, delAsk, profile);
+                    if (err.empty()) set_message(a, trf("Perfil {1} excluído. A pasta dele está em _old-files.", { delAsk }), false);
+                    else set_message(a, std::string(tr("Não foi possível excluir o perfil:")) + " " + err, true);
+                    delAsk.clear();
+                    ImGui::CloseCurrentPopup();
+                }
+                ImGui::SameLine(0, S(8));
+                if (th_button((std::string(tr("CANCELAR")) + "###profdelno").c_str(), ImVec2(S(150), T(28)), true, F_BOLD)) delAsk.clear();
+                ImGui::Spacing();
+            }
             ImGui::InputTextWithHint("##novo", "ID do perfil novo", newProfile, sizeof newProfile);
             if (th_button("CRIAR PERFIL", ImVec2(S(160), T(28)), !a.run.proc && newProfile[0], F_BOLD)) {
                 collection_run_action(a, a.front, L"--profile", "Seleção de perfil", newProfile);
