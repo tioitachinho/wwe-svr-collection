@@ -1,3 +1,9 @@
+## Noite de 03→04/12/2026: atualizações 0.1.1 a 0.1.5 (autorizadas pelo usuário, só locais)
+
+Uma versão por branch local (`v0.1.1` … `v0.1.5`, cada um a partir do anterior), commits locais, nada enviado nem publicado. Build do frontend em `out/v0.1.x/build`, backend recompilado em `out/v0.1.x/launcher-build` (o `Collection.exe` do staging antigo `out/next-0.2/release-staging` foi posto em quarentena pelo Windows Defender em 04/12 00:10 como `Trojan:Win32/Wacatac.C!ml`, um alarme de aprendizado de máquina; o mesmo aconteceu em 03/12 com o `Collection.exe` da pasta `Downloads\wwe-svr-collection-0.1.0` do usuário, ou seja, o da 0.1.0 publicada). Pacotes de teste por `out/v0.1.x/make-package.ps1 -Version <x>` (staging novo `out/v0.1.x/staging-<x>`, `package.ps1 -FullUi -WithPorts` com os ports de `out/ports-novos` e o 2011 v2.2.6 de D:, `-SourceContact` igual ao da 0.1.0). Capturas em `out/v0.1.x/capturas`, pasta de teste `out/v0.1.x/home`. Relatório final: `out/relatorio-0.1.1-a-0.1.5.md`.
+
+- [x] **0.1.1** — `out/Collection-Windows-x64-v0_1_1-teste.zip` (229.891.680 bytes, SHA-256 `6D1B78CC0C242F7D6F96C43F546EAC23D03DF1CA3C5D2B242F141C761FF37CC9`, 396 arquivos). Excluir perfil (adaptado do `profile_delete` do COGBox: move a pasta para `_old-files`, pede confirmação), barra de tarefas escondida com o painel do 2011 (`ITaskbarList2::MarkFullscreenWindow`) e Back+Start no 2011 (sem o Esc). Itens 2 e 3 sem teste em jogo até agora.
+
 ## Preparação da publicação 0.1.0 (01/12/2026, pedido do usuário)
 
 Decisões do usuário (01/12, 12:38): a versão publicada é **0.1.0** (Early Access); as artes dele entram junto com a postagem; ports nas versões mais novas com a caixa de novidades sempre visível e a data da release; F12 do 2011 desativado, com um botão para a página de problemas do port.

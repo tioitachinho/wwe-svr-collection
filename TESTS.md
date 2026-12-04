@@ -1,3 +1,12 @@
+## 0.1.1 (teste local) — 04/12/2026
+
+**Automatizados**
+- Build do frontend (`out/v0.1.x/build`) e do backend (`out/v0.1.x/launcher-build`): 0 erros. `ctest` do backend: 3/3.
+- Excluir perfil, pela interface com cliques roteirizados (`COGBOX_SHOT_CLICK`) na pasta `out/v0.1.x/home` com dois perfis sintéticos (`joao`, `maria` ativo, um `save.bin` sintético cada): EXCLUIR abre a confirmação; CANCELAR não muda nada (as duas pastas continuam); EXCLUIR vermelho moveu `profiles/joao-player` para `_old-files/deleted-profile-joao-<data>` com o `save.bin`; o perfil ativo `maria` excluído foi movido do mesmo jeito e o `Collection.exe` voltou o `Collection.ini` para `Profile =` (dados da instalação). Capturas `out/v0.1.x/capturas/011-perfis-*.png`.
+- ZIP: 396 arquivos, sem ISO/XEX/PAC nem `covers/` (conferido na listagem). O ZIP publicado da 0.1.0 conferiu intacto (`3AD76257…`).
+
+**Não testado:** barra de tarefas e Back+Start do 2011 com o jogo aberto (precisam do jogo rodando e, para o Back+Start, de um controle físico).
+
 ## Teste manual do r7 pelo usuário — 30/11/2026
 
 **Manual.** O usuário testou `out/Collection-Windows-x64-v0_1_0-full-ui-r7.zip` (SHA-256 `0C6260A581D5139B8548901DEB4A8906884ED7DE5C6834622AC3DC816FD1E525`) e relatou que "está funcionando". O relato não traz mais detalhes. As validações automatizadas do r7 e do r6 continuam registradas abaixo.

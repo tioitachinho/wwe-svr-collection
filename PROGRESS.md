@@ -1,3 +1,9 @@
+## 0.1.1 (teste local) — 04/12/2026
+
+- [x] Excluir perfil, com confirmação e sem apagar nada (pasta vai para `_old-files`).
+- [x] 2011: barra de tarefas escondida com o painel aberto no jogo; Back+Start abre o painel.
+- [x] Pacote de teste `out/Collection-Windows-x64-v0_1_1-teste.zip` (`6D1B78CC…7CC9`). Não publicado.
+
 ## 0.1.0 Early Access — etapa concluída — 30/11/2026
 
 O usuário testou o r7 e relatou que está funcionando. O r7 (`0C6260A581D5139B8548901DEB4A8906884ED7DE5C6834622AC3DC816FD1E525`) é o candidato aprovado da 0.1.0. O código está no repositório privado `tioitachinho/wwe-svr-collection`. A publicação (release e repositório público) aguarda ordem do usuário.
