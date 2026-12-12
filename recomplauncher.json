@@ -25,12 +25,17 @@
     {
       "id": "disc2011",
       "label": "Your WWE SmackDown vs. Raw 2011 disc image (.iso), Xbox 360 USA/Europe edition.",
-      "help": "The first time you play, the Collection asks to install it: the port's installer copies the disc (about 5.3 GB) into the game's folder.",
+      "help": "Setting it up installs it once: the port's installer copies the disc (about 5.3 GB) into the game's folder.",
       "formats": [{ "type": "file", "extensions": ["iso", "xiso"] }],
       "check": { "ids": ["5451085D"] }
     }
   ],
   "start": { "program": ["WWECollection.exe"] },
+  "prepare": {
+    "program": ["Collection.exe"],
+    "args": ["--prepare", "--iso2011={input:disc2011}"],
+    "label": "Installing SmackDown vs. Raw 2011 from your disc image"
+  },
   "games": [
     {
       "id": "svr08",
