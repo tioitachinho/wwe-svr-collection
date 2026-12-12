@@ -436,6 +436,7 @@ static void draw_modal(App &a, ImVec2 size)
 // ---- the whole window ------------------------------------------------------------------------------------------------
 // ---- job 523: the window - zoom with its size, and borderless (our own title strip) ------------------------------
 static std::string g_playArg;       // 0.2.0: --play <game key> from a game's desktop shortcut
+static std::string g_playMedia;     // RecompLauncher: --play <ano> --media=<ISO ou pasta>, a copia escolhida no Easy Setup
 static float g_ui0 = 1.0f;          // g_ui at the starting window size
 static int g_w0 = 1, g_h0 = 1;      // the starting window size
 static App *g_app = nullptr;
@@ -791,13 +792,24 @@ int WINAPI WinMain(HINSTANCE, HINSTANCE, LPSTR, int)
         int argc = 0;
         wchar_t **argv = CommandLineToArgvW(GetCommandLineW(), &argc);
         if (!argv) return 2;
-        if (argc == 3 && wcscmp(argv[1], L"--play") == 0) {
+        if ((argc == 3 || (argc == 4 && wcsncmp(argv[3], L"--media=", 8) == 0 && argv[3][8])) &&
+            wcscmp(argv[1], L"--play") == 0) {
             g_playArg = narrow(argv[2]);
+            if (argc == 4) g_playMedia = narrow(argv[3] + 8);
             bool known = false;
             for (int title = 0; title < G_ALL; ++title)
                 known |= g_playArg == game_def(title).key;
             LocalFree(argv);
             if (!known) return 2;
+            // RecompLauncher (recomplauncher.json): a copia do jogador vem com o --play. 2008-2010: cadastrada antes de
+            // abrir, como pelo --set-media do Collection.exe (a mesma verificacao). 2011: instalada pela interface, que
+            // pergunta antes (o jogo abaixo, quando ainda nao esta pronto).
+            if (!g_playMedia.empty() && g_playArg != "2011") {
+                std::wstring key = widen(g_playArg), media = widen(g_playMedia);
+                wchar_t operation[] = L"--set-media";
+                wchar_t *set[] = { nullptr, operation, key.data(), media.data() };
+                collection_forward_cli(4, set);   // (mídia recusada: o jogo nao fica pronto e a interface diz o motivo)
+            }
         } else if (argc >= 5 && wcscmp(argv[1], L"--wwemusic") == 0) {   // (pesquisa: as faixas de um .yaf e a duracao)
             const int r = wwe_music::scan(narrow(argv[2]), narrow(argv[3]), narrow(argv[4]), argc > 5 ? narrow(argv[5]) : std::string());
             LocalFree(argv);
@@ -928,7 +940,10 @@ int WINAPI WinMain(HINSTANCE, HINSTANCE, LPSTR, int)
             a.front = g; a.carPos = (float)std::max(0, library_slot(a, g));
             if (a.st[g].ready == R_READY) play_start(a, g);
             a.closeAfterPlay = a.run.proc != nullptr;
-            if (!a.closeAfterPlay) { a.exitCode = 5; a.quit = true; }
+            // RecompLauncher: com a copia, o jogo ainda nao pronto fica aberto com ela, como se o jogador a arrastasse
+            // (2011: pergunta antes de instalar; outra copia: diz por que foi recusada)
+            if (!a.closeAfterPlay && !g_playMedia.empty()) a.dropped.push_back(g_playMedia);
+            else if (!a.closeAfterPlay) { a.exitCode = 5; a.quit = true; }
         }
     }
     refresh_pads(a);
