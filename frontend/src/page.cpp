@@ -2666,6 +2666,14 @@ struct CollectionUpdate {
 };
 static CollectionUpdate g_col;
 static const char kCollectionRepo[] = "https://github.com/tioitachinho/wwe-svr-collection";
+
+// Aberta pelo RecompLauncher (RECOMPLAUNCHER=1): ele instala e atualiza a colecao e os ports que vem nela, entao nada
+// aqui consulta, baixa ou troca programas (a coleção, os ports, os planos JSON, desfazer); a interface diz isso no lugar.
+static bool under_recomplauncher()
+{
+    const char *v = getenv("RECOMPLAUNCHER");
+    return v && strcmp(v, "1") == 0;
+}
 static std::mutex g_colMutex;
 
 static void collection_check_start(bool force = false)
@@ -2817,6 +2825,7 @@ static void collection_update_poll(App &a)
 // Uma vez por abertura: consulta os quatro ports e avisa na biblioteca se algum tem versao nova (main.cpp).
 void port_updates_poll(App &a)
 {
+    if (under_recomplauncher()) return;
     collection_update_poll(a);
     static bool started = false, told = false;
     if (!started) { started = true; for (int g = 0; g < G_COUNT; g++) port_check_start(g); }
@@ -2857,6 +2866,7 @@ bool port_update_available(App &a, int g) { return g >= 0 && g < G_COUNT && port
 static void port_check_section(App &a, int g)
 {
     ui_section("ATUALIZAÇÃO DO PORT");
+    if (under_recomplauncher()) { ui_note("O RecompLauncher mantém este port atualizado."); return; }
     const int st = g_port[g].state.load(), ins = g_port[g].install.load();
     const std::string installed = port_installed(a, g);
     std::string latest, page;
@@ -3241,25 +3251,27 @@ void page_draw(App &a, ImVec2 size)
                     if (small_button("Abrir launcher nativo") && idle && !a.st[g].portExeDisc.empty()) collection_open_native_2011(a);
                     ui_tip("DLSS, pacotes de texturas, mods, músicas, elenco e opções online do SvR 2011.");
                 }
-                ui_section("TROCA DE PROGRAMAS DO PORT (AVANÇADO)");
-                if (small_button("Aplicar plano JSON...", "Troca os programas do port pelos de um plano de atualização (arquivo JSON), guardando uma cópia dos anteriores.") && idle) {
-                    const auto path = pick_file(L"Selecione o plano de atualização", L"Plano JSON\0*.json\0");
-                    if (!path.empty()) collection_update_ports(a, g, PortUpdate::Apply, path);
-                }
-                ImGui::SameLine();
-                if (small_button("Concluir troca interrompida", "Termina uma troca de programas do port que parou no meio (por exemplo, o PC desligou). Sem troca interrompida, nada muda.") && idle) collection_update_ports(a, g, PortUpdate::Recover);
-                ImGui::SameLine();
-                if (small_button("Voltar ao port anterior...", "Desfaz a última troca de programas do port, inclusive a feita pelo botão Atualizar port.") && idle)
-                    ImGui::OpenPopup("###portback");
-                if (ImGui::BeginPopupModal((std::string(tr("Voltar ao port anterior?")) + "###portback").c_str(), nullptr, ImGuiWindowFlags_AlwaysAutoResize)) {
-                    ImGui::TextUnformatted(tr("Voltar os programas do port para os de antes da última troca?"));
-                    if (ImGui::Button(tr("Voltar"))) {
-                        collection_update_ports(a, g, PortUpdate::Rollback);
-                        ImGui::CloseCurrentPopup();
+                if (!under_recomplauncher()) {
+                    ui_section("TROCA DE PROGRAMAS DO PORT (AVANÇADO)");
+                    if (small_button("Aplicar plano JSON...", "Troca os programas do port pelos de um plano de atualização (arquivo JSON), guardando uma cópia dos anteriores.") && idle) {
+                        const auto path = pick_file(L"Selecione o plano de atualização", L"Plano JSON\0*.json\0");
+                        if (!path.empty()) collection_update_ports(a, g, PortUpdate::Apply, path);
                     }
                     ImGui::SameLine();
-                    if (ImGui::Button(tr("Cancelar"))) ImGui::CloseCurrentPopup();
-                    ImGui::EndPopup();
+                    if (small_button("Concluir troca interrompida", "Termina uma troca de programas do port que parou no meio (por exemplo, o PC desligou). Sem troca interrompida, nada muda.") && idle) collection_update_ports(a, g, PortUpdate::Recover);
+                    ImGui::SameLine();
+                    if (small_button("Voltar ao port anterior...", "Desfaz a última troca de programas do port, inclusive a feita pelo botão Atualizar port.") && idle)
+                        ImGui::OpenPopup("###portback");
+                    if (ImGui::BeginPopupModal((std::string(tr("Voltar ao port anterior?")) + "###portback").c_str(), nullptr, ImGuiWindowFlags_AlwaysAutoResize)) {
+                        ImGui::TextUnformatted(tr("Voltar os programas do port para os de antes da última troca?"));
+                        if (ImGui::Button(tr("Voltar"))) {
+                            collection_update_ports(a, g, PortUpdate::Rollback);
+                            ImGui::CloseCurrentPopup();
+                        }
+                        ImGui::SameLine();
+                        if (ImGui::Button(tr("Cancelar"))) ImGui::CloseCurrentPopup();
+                        ImGui::EndPopup();
+                    }
                 }
             }
         });
@@ -3283,7 +3295,8 @@ void page_draw(App &a, ImVec2 size)
                     std::string clatest, cnotes, cdate, cpage;
                     { std::lock_guard<std::mutex> lock(g_colMutex); clatest = g_col.latest; cnotes = g_col.notes; cdate = g_col.published; cpage = g_col.page; }
                     const std::string cnewer = collection_update_newer();
-                    if (cins == 1) ui_note(trf("Baixando a versão {1}... {2}%", { clatest, std::to_string(g_col.percent.load()) }));
+                    if (under_recomplauncher()) ui_note("O RecompLauncher mantém a coleção atualizada.");
+                    else if (cins == 1) ui_note(trf("Baixando a versão {1}... {2}%", { clatest, std::to_string(g_col.percent.load()) }));
                     else if (cins == 2) ui_note(trf("Instalando a versão {1}...", { clatest }));
                     else if (cst == 1) ui_note("Procurando versão nova...");
                     else if (cst == 3) ui_note("Não foi possível consultar o GitHub da coleção agora.");
@@ -3297,7 +3310,7 @@ void page_draw(App &a, ImVec2 size)
                                "de novo. Saves, perfis, configurações, capas, músicas e as ISOs ficam. Feche o jogo antes.");
                         if (!cpage.empty()) { ImGui::SameLine(); if (small_button("Ver o que mudou##col", "Abre no navegador a página da versão nova da coleção, no GitHub.")) shell_open(cpage); }
                     } else if (cst == 2) ui_note(trf("A coleção está na versão mais recente ({1}).", { COLLECTION_VERSION }));
-                    if (cst != 1 && cins != 1 && cins != 2) {
+                    if (cst != 1 && cins != 1 && cins != 2 && !under_recomplauncher()) {
                         if (small_button("Procurar agora##col")) collection_check_start(true);
                         ui_tip("Consulta a última versão publicada da coleção no GitHub dela.");
                     }
@@ -3321,20 +3334,22 @@ void page_draw(App &a, ImVec2 size)
                     }
                 }
                 auto apply = [&](const std::wstring &args) { collection_apply(a, args); };
-                if (small_button("Atualizar com um pacote baixado...") && idle) {
-                    const auto zip = pick_file(L"Selecione o pacote ZIP da coleção", L"Pacote da coleção\0wwe-svr-collection-*.zip;Collection-Windows-x64-*.zip\0ZIP\0*.zip\0");
-                    if (!zip.empty()) apply(L"-Package \"" + widen(zip) + L"\"");
-                }
-                ui_tip("Fecha a coleção, confere o pacote, troca os programas e abre de novo. Saves, perfis, configurações, capas, "
-                       "músicas e as ISOs ficam. Uma cópia do que foi trocado fica em update-backups.");
-                ImGui::SameLine();
-                if (small_button("Desfazer a última atualização", "Volta a coleção à versão de antes da última atualização. Ela fecha e abre de novo.") && idle) ImGui::OpenPopup("###colundo");
-                if (ImGui::BeginPopupModal((std::string(tr("Desfazer a atualização?")) + "###colundo").c_str(), nullptr, ImGuiWindowFlags_AlwaysAutoResize)) {
-                    ImGui::TextUnformatted(tr("Voltar a coleção à versão anterior? Ela fecha e abre de novo."));
-                    if (ImGui::Button(tr("Desfazer"))) { apply(L"-Rollback"); ImGui::CloseCurrentPopup(); }
+                if (!under_recomplauncher()) {
+                    if (small_button("Atualizar com um pacote baixado...") && idle) {
+                        const auto zip = pick_file(L"Selecione o pacote ZIP da coleção", L"Pacote da coleção\0wwe-svr-collection-*.zip;Collection-Windows-x64-*.zip\0ZIP\0*.zip\0");
+                        if (!zip.empty()) apply(L"-Package \"" + widen(zip) + L"\"");
+                    }
+                    ui_tip("Fecha a coleção, confere o pacote, troca os programas e abre de novo. Saves, perfis, configurações, capas, "
+                           "músicas e as ISOs ficam. Uma cópia do que foi trocado fica em update-backups.");
                     ImGui::SameLine();
-                    if (ImGui::Button(tr("Cancelar"))) ImGui::CloseCurrentPopup();
-                    ImGui::EndPopup();
+                    if (small_button("Desfazer a última atualização", "Volta a coleção à versão de antes da última atualização. Ela fecha e abre de novo.") && idle) ImGui::OpenPopup("###colundo");
+                    if (ImGui::BeginPopupModal((std::string(tr("Desfazer a atualização?")) + "###colundo").c_str(), nullptr, ImGuiWindowFlags_AlwaysAutoResize)) {
+                        ImGui::TextUnformatted(tr("Voltar a coleção à versão anterior? Ela fecha e abre de novo."));
+                        if (ImGui::Button(tr("Desfazer"))) { apply(L"-Rollback"); ImGui::CloseCurrentPopup(); }
+                        ImGui::SameLine();
+                        if (ImGui::Button(tr("Cancelar"))) ImGui::CloseCurrentPopup();
+                        ImGui::EndPopup();
+                    }
                 }
                 if (small_button("Relatar um problema do launcher",
                                  "Abre no navegador a página de problemas (Issues) da coleção, no GitHub, para relatar um erro do launcher."))

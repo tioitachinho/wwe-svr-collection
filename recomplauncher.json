@@ -1,0 +1,76 @@
+{
+  "$schema": "https://recomplauncher.com/schema/recomplauncher.json",
+  "format": 1,
+  "name": "WWE SmackDown vs. Raw Collection",
+  "repo": "tioitachinho/wwe-svr-collection",
+  "inputs": [
+    {
+      "id": "disc2008",
+      "label": "Your WWE SmackDown vs. Raw 2008 disc image (.iso), Xbox 360 USA/Europe edition, or its folder with default.xex.",
+      "formats": [{ "type": "file", "extensions": ["iso", "xiso"] }, { "type": "folder" }],
+      "check": { "ids": ["5451080B"] }
+    },
+    {
+      "id": "disc2009",
+      "label": "Your WWE SmackDown vs. Raw 2009 disc image (.iso), Xbox 360 USA/Europe edition, or its folder with default.xex.",
+      "formats": [{ "type": "file", "extensions": ["iso", "xiso"] }, { "type": "folder" }],
+      "check": { "ids": ["54510826"] }
+    },
+    {
+      "id": "disc2010",
+      "label": "Your WWE SmackDown vs. Raw 2010 disc image (.iso), Xbox 360 USA/Europe edition, or its folder with default.xex.",
+      "formats": [{ "type": "file", "extensions": ["iso", "xiso"] }, { "type": "folder" }],
+      "check": { "ids": ["54510844"] }
+    },
+    {
+      "id": "disc2011",
+      "label": "Your WWE SmackDown vs. Raw 2011 disc image (.iso), Xbox 360 USA/Europe edition.",
+      "help": "Setting it up installs it once: the port's installer copies the disc (about 5.3 GB) into the game's folder.",
+      "formats": [{ "type": "file", "extensions": ["iso", "xiso"] }],
+      "check": { "ids": ["5451085D"] }
+    }
+  ],
+  "start": { "program": ["WWECollection.exe"] },
+  "prepare": {
+    "program": ["Collection.exe"],
+    "args": ["--prepare", "--iso2011={input:disc2011}"],
+    "label": "Installing SmackDown vs. Raw 2011 from your disc image"
+  },
+  "games": [
+    {
+      "id": "svr08",
+      "name": "WWE SmackDown vs. Raw 2008",
+      "args": ["--play", "2008", "--media={input:disc2008}"],
+      "title_id": "5451080B",
+      "inputs": ["disc2008"],
+      "saves": ["{install}/ports/2008/userdata"]
+    },
+    {
+      "id": "svr09",
+      "name": "WWE SmackDown vs. Raw 2009",
+      "args": ["--play", "2009", "--media={input:disc2009}"],
+      "title_id": "54510826",
+      "inputs": ["disc2009"],
+      "saves": ["{install}/ports/2009/userdata", "{install}/ports/2009/userdata-mods"]
+    },
+    {
+      "id": "svr10",
+      "name": "WWE SmackDown vs. Raw 2010",
+      "args": ["--play", "2010", "--media={input:disc2010}"],
+      "title_id": "54510844",
+      "inputs": ["disc2010"],
+      "saves": ["{install}/ports/2010/userdata"]
+    },
+    {
+      "id": "svr11",
+      "name": "WWE SmackDown vs. Raw 2011",
+      "args": ["--play", "2011", "--media={input:disc2011}"],
+      "title_id": "5451085D",
+      "inputs": ["disc2011"],
+      "saves": ["{install}/ports/2011/Saves", "{install}/ports/2011/UserData"]
+    }
+  ],
+  "folders": {
+    "logs": [{ "path": "{install}/logs" }]
+  }
+}

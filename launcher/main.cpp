@@ -1011,9 +1011,110 @@ int gui(App& app, HINSTANCE instance, int show)
     return static_cast<int>(message.wParam);
 }
 
+// RecompLauncher (prepare do recomplauncher.json): sem janela, linhas "progress <0-1> <texto>" na saida padrao.
+// --prepare --iso2011=<ISO> instala o 2011 pelo --install do proprio instalador do port (sem janela; retoma uma copia
+// interrompida, mantendo os arquivos ja completos). Sem a ISO do 2011 (o Easy Setup de 2008-2010) ou com o 2011 ja
+// instalado, nada a fazer.
+void prepare_print(const std::string& line)
+{
+    const HANDLE out = GetStdHandle(STD_OUTPUT_HANDLE);
+    DWORD written = 0;
+    if (out && out != INVALID_HANDLE_VALUE) WriteFile(out, (line + "\n").data(), DWORD(line.size() + 1), &written, nullptr);
+}
+
+int prepare(Ini& config, int argc, wchar_t** argv)
+{
+    const auto& g = games[3];
+    if (argc == 3 && wcsncmp(argv[2], L"--iso2011=", 10) != 0) return 2;
+    std::error_code fs_error;
+    const auto iso = argc == 3 && argv[2][10] ? fs::absolute(argv[2] + 10, fs_error) : fs::path{};
+    const auto target = installed_port(config, g);
+    const auto marker = target / L"collection-2011-install.done";   // gravado so depois de uma instalacao completa
+    const bool installed = checked_media(target, g).empty();
+    if (installed && (iso.empty() || regular(marker) || !regular(iso))) {
+        prepare_print("progress 1 Already installed");
+        return remember_media(config, g, target) ? 0 : 4;
+    }
+    if (iso.empty()) {
+        prepare_print("progress 1 Nothing to set up");
+        return 0;
+    }
+    if (fs_error || !regular(iso) || collection_media::IsGamesOnDemand(iso) || !checked_media(iso, g).empty()) {
+        prepare_print("wrong-input disc2011 This isn't a disc image of SmackDown vs. Raw 2011 for Xbox 360 (USA/Europe).");
+        return 3;
+    }
+    const auto installer = target / installer_name;
+    if (!regular(installer) || !regular(target / g.exe)) {
+        prepare_print("The 2011 port or its installer (SvR2011 Launcher.exe) is missing from " + utf8(target) +
+                      ". Reinstall the Collection.");
+        return 5;
+    }
+    fs::remove(marker, fs_error);
+
+    SECURITY_ATTRIBUTES inherit{sizeof inherit, nullptr, TRUE};
+    HANDLE read = nullptr, write = nullptr;
+    if (!CreatePipe(&read, &write, &inherit, 0)) return 5;
+    SetHandleInformation(read, HANDLE_FLAG_INHERIT, 0);
+    STARTUPINFOW startup{};
+    startup.cb = sizeof startup;
+    startup.dwFlags = STARTF_USESTDHANDLES;
+    startup.hStdOutput = startup.hStdError = write;
+    startup.hStdInput = GetStdHandle(STD_INPUT_HANDLE);
+    std::wstring command = L"\"" + installer.wstring() + L"\" --install \"" + iso.wstring() + L"\" \"" +
+                           target.wstring() + L"\"";
+    PROCESS_INFORMATION child{};
+    prepare_print("progress 0 Installing SmackDown vs. Raw 2011 from your disc image");
+    const bool started = CreateProcessW(installer.c_str(), command.data(), nullptr, nullptr, TRUE, CREATE_NO_WINDOW,
+                                        nullptr, target.c_str(), &startup, &child) != 0;
+    CloseHandle(write);
+    if (!started) {
+        CloseHandle(read);
+        prepare_print("The 2011 port's installer could not start.");
+        return 5;
+    }
+    CloseHandle(child.hThread);
+    // O instalador escreve "<pct>%  <copiado> / <total> MB ..." a cada 2 s e uma linha de resultado no fim.
+    std::string pending, last;
+    char chunk[4096];
+    DWORD got = 0;
+    while (ReadFile(read, chunk, sizeof chunk, &got, nullptr) && got) {
+        pending.append(chunk, got);
+        for (size_t end; (end = pending.find('\n')) != std::string::npos; pending.erase(0, end + 1)) {
+            auto line = pending.substr(0, end);
+            if (!line.empty() && line.back() == '\r') line.pop_back();
+            if (line.empty()) continue;
+            last = line;
+            const auto percent = line.find('%');
+            int value = -1;
+            if (percent != std::string::npos && percent <= 3) {
+                try { value = std::stoi(line.substr(0, percent)); } catch (const std::exception&) {}
+            }
+            if (value >= 0 && value <= 100) {
+                const auto rest = line.find_first_not_of(' ', percent + 1);
+                prepare_print("progress " + std::to_string(value / 100.0).substr(0, 4) + " Copying the disc: " +
+                              (rest == std::string::npos ? std::string{} : line.substr(rest)));
+            } else prepare_print(line);
+        }
+    }
+    CloseHandle(read);
+    WaitForSingleObject(child.hProcess, INFINITE);
+    DWORD code = 1;
+    GetExitCodeProcess(child.hProcess, &code);
+    CloseHandle(child.hProcess);
+    if (code != 0 || !checked_media(target, g).empty()) {
+        prepare_print("The 2011 installation stopped" + (last.empty() ? std::string(".") : ": " + last));
+        return code ? static_cast<int>(code) : 3;
+    }
+    write_file(utf8(marker), "1\n");
+    if (!remember_media(config, g, target)) return 4;
+    prepare_print("progress 1 Installed");
+    return 0;
+}
+
 int headless(Ini& config, int argc, wchar_t** argv)
 {
     if (argc == 2 && std::wstring(argv[1]) == L"--check") return 0;
+    if ((argc == 2 || argc == 3) && std::wstring(argv[1]) == L"--prepare") return prepare(config, argc, argv);
     if (argc < 3) return 2;
     const std::wstring operation = argv[1];
     const std::wstring year = argv[2];
