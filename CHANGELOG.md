@@ -5,6 +5,8 @@
 - Profiles: a DELETE button beside each profile (player plate > PROFILES), adapted from COGBox's "Delete this profile": it asks first (a second, red DELETE) and erases nothing; the profile's folder moves to the Collection's `_old-files` folder. Deleting the active profile switches back to the installation data.
 - SvR 2011: the Collection's settings panel opened during the game now hides the Windows taskbar (the overlay window is marked full screen for the shell).
 - SvR 2011: Share + Start (Back + Start) on a controller opens the Collection's settings panel, as in the other games (no Esc is sent to the 2011 port, which has no menu on that combo).
+- In-game panel (r2): the frozen picture behind the panel is taken before the launcher's window comes back and copies only the game's own window, so the taskbar and other programs no longer appear in it.
+- Profiles (r2): names accept capital letters. Typing an existing profile's name with different capitals renames it and keeps its saves.
 
 ## 0.1.0 Early Access — 2026-12-01
 

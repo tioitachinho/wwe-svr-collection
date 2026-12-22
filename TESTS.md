@@ -1,3 +1,15 @@
+## 0.1.1 r2 (teste local, correções) — 22/12/2026
+
+**Teste do usuário (0.1.1, em jogo):** EXCLUIR funciona; a barra de tarefas ainda aparece no 2011 (captura com o jogo em janela); o nome do perfil não aceita maiúsculas.
+
+**Diagnóstico pela captura:** os pixels da barra e do fundo têm máximo 110, o mesmo escurecimento da imagem congelada (`IM_COL32(110,110,110)`). A barra estava dentro da imagem tirada pelo launcher, não por cima da janela.
+
+**Automatizados**
+- Build do frontend e do backend: 0 erros. `ctest` do backend: 3/3.
+- `Collection.exe --profile`, pasta sintética: `TioItachinho` por cima de `tioitachinho` renomeou a pasta, manteve o save e gravou `Profile = TioItachinho`; `Default` e nome com espaço recusados (código 4).
+
+**Não testado:** o painel com o jogo aberto (F1 e Share + Start no 2011, em janela e em tela cheia).
+
 ## 0.1.1 (teste local) — 04/12/2026
 
 **Automatizados**

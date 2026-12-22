@@ -4,6 +4,7 @@ WWE SmackDown vs. Raw Collection - o que mudou em cada versão (a primeira seç�
 - Perfis: botão EXCLUIR ao lado de cada perfil (placa do jogador > PERFIS). Pede confirmação; nada é apagado: a pasta do perfil vai para a pasta _old-files da coleção.
 - SvR 2011: com o painel da coleção aberto durante o jogo, a barra de tarefas do Windows fica escondida.
 - SvR 2011: Share + Start (Back + Start) no controle abre o painel da coleção, como nos outros jogos.
+- Perfis: o nome aceita letras maiúsculas. Digitar um perfil que já existe com outras maiúsculas troca a escrita dele e mantém os saves.
 
 ## 0.1.0 Early Access
 - Primeira versão pública: interface no estilo do COGBox, os quatro ports oficiais incluídos (2008 3.0, 2009 4.0, 2010 3.0, 2011 2.2.6), só a ISO do jogador.

@@ -1,3 +1,9 @@
+## 0.1.1 r2 (teste local, correções) — 22/12/2026
+
+- [x] Painel em jogo: imagem tirada antes de restaurar o launcher e só da janela do jogo (sem a barra de tarefas).
+- [x] Nome de perfil com maiúsculas; a mesma pasta é renomeada quando só muda a caixa das letras.
+- [ ] Confirmação do usuário em jogo. Não publicado.
+
 ## 0.1.1 (teste local) — 04/12/2026
 
 - [x] Excluir perfil, com confirmação e sem apagar nada (pasta vai para `_old-files`).

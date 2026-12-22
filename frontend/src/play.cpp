@@ -558,8 +558,31 @@ static void mark_fullscreen(HWND h, bool on)
     if (SUCCEEDED(init)) CoUninitialize();
 }
 
+// 0.1.1 r2: the game's own area on the screen: the largest visible window of its process (the window in front can be a
+// small notice of the port). A windowed game gives its client area, so nothing around it is copied.
+static RECT game_area(HWND game)
+{
+    struct Find { DWORD pid; HWND best; LONGLONG area; } f{ 0, game, 0 };
+    GetWindowThreadProcessId(game, &f.pid);
+    EnumWindows([](HWND w, LPARAM p) -> BOOL {
+        Find &found = *(Find *)p;
+        DWORD pid = 0;
+        GetWindowThreadProcessId(w, &pid);
+        RECT c{};
+        if (pid != found.pid || !IsWindowVisible(w) || IsIconic(w) || !GetClientRect(w, &c)) return TRUE;
+        const LONGLONG area = (LONGLONG)c.right * c.bottom;
+        if (area > found.area) { found.area = area; found.best = w; }
+        return TRUE;
+    }, (LPARAM)&f);
+    RECT r{};
+    GetClientRect(f.best, &r);
+    MapWindowPoints(f.best, nullptr, (POINT *)&r, 2);
+    return r;
+}
+
 // A tela na regiao do jogo (GDI, como uma captura de tela) numa textura do launcher.
-static void overlay_capture(App &a, const RECT &r)
+// 0.1.1 r2: only `game` is copied; the rest of the monitor (taskbar, desktop, other programs) stays black.
+static void overlay_capture(App &a, const RECT &r, const RECT &game)
 {
     if (a.overlayShot) { SDL_DestroyTexture(a.overlayShot); a.overlayShot = nullptr; }
     const int w = r.right - r.left, h = r.bottom - r.top;
@@ -572,7 +595,10 @@ static void overlay_capture(App &a, const RECT &r)
     HBITMAP dib = CreateDIBSection(screen, &bi, DIB_RGB_COLORS, &bits, nullptr, 0);
     if (dib && bits) {
         HGDIOBJ old = SelectObject(mem, dib);
-        BitBlt(mem, 0, 0, w, h, screen, r.left, r.top, SRCCOPY | CAPTUREBLT);
+        RECT part{};
+        if (IntersectRect(&part, &r, &game))   // (a DIB section starts black)
+            BitBlt(mem, part.left - r.left, part.top - r.top, part.right - part.left, part.bottom - part.top,
+                   screen, part.left, part.top, SRCCOPY | CAPTUREBLT);
         SelectObject(mem, old);
         GdiFlush();
         if (SDL_Surface *sf = SDL_CreateSurfaceFrom(w, h, SDL_PIXELFORMAT_XRGB8888, bits, w * 4)) {
@@ -609,20 +635,22 @@ static void overlay_open(App &a, HWND game)
     a.screen = SCR_PAGE;
     a.zoomTo = SCR_PAGE;
     if (a.tab > 4) a.tab = 0;
-    SDL_RestoreWindow(a.win);
-    HWND h = launcher_hwnd(a);
-    if (!h) return;
-    g_overlayPlacement = WINDOWPLACEMENT{ sizeof(WINDOWPLACEMENT) };
-    if (!GetWindowPlacement(h, &g_overlayPlacement)) g_overlayPlacement.length = 0;
     // so o painel de configuracoes, sem borda, no meio da janela do jogo, com os cantos arredondados do painel
     // o monitor do jogo inteiro (a janela da frente pode ser um aviso do port, menor que o jogo)
     MONITORINFO mi{ sizeof mi };
     GetMonitorInfoW(MonitorFromWindow(game, MONITOR_DEFAULTTONEAREST), &mi);
     RECT gr = mi.rcMonitor;
     const int gw = gr.right - gr.left, gh = gr.bottom - gr.top;
+    // 0.1.1 r2: the picture is taken BEFORE the launcher's window comes back. Restoring it takes the front from the game,
+    // Windows raises the taskbar at once, and the taskbar ended up inside the frozen picture behind the panel.
+    overlay_capture(a, gr, game_area(game));
+    SDL_RestoreWindow(a.win);
+    HWND h = launcher_hwnd(a);
+    if (!h) return;
+    g_overlayPlacement = WINDOWPLACEMENT{ sizeof(WINDOWPLACEMENT) };
+    if (!GetWindowPlacement(h, &g_overlayPlacement)) g_overlayPlacement.length = 0;
     // A janela cobre a do jogo inteira (uma janela menor na frente faz o Windows mostrar a barra de tarefas por cima do
     // jogo); atras do painel fica a imagem do jogo naquele instante, escurecida (main.cpp draw_ui).
-    overlay_capture(a, gr);
     // (uma janela maximizada nao cobre a barra de tarefas: volta ao estado normal antes de cobrir o monitor)
     if (IsZoomed(h)) ShowWindow(h, SW_SHOWNORMAL);
     SDL_SetWindowBordered(a.win, false);

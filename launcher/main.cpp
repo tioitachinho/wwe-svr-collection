@@ -179,8 +179,8 @@ fs::path title_logs(const Game& g) { return root() / L"logs" / g.key; }
 // Collection profile layout follows COGBox profiles.cpp. Xbox saves remain title-local.
 bool valid_profile(const std::string& name)
 {
-    return !name.empty() && name.size() <= 48 && name != "default" &&
-           name.find_first_not_of("0123456789abcdefghijklmnopqrstuvwxyz-_") == std::string::npos;
+    return !name.empty() && name.size() <= 48 && _stricmp(name.c_str(), "default") != 0 &&
+           name.find_first_not_of("0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ-_") == std::string::npos;
 }
 
 std::string active_profile(const Ini& settings)
@@ -197,7 +197,19 @@ fs::path profile_title(const std::string& profile, const Game& game)
 bool select_profile(Ini& settings, const std::string& name)
 {
     if (!name.empty() && !valid_profile(name)) return false;
-    if (!name.empty()) fs::create_directories(profile_title(name, games.front()).parent_path());
+    if (!name.empty()) {
+        // Windows folder names ignore case: "TioItachinho" typed over an existing "tioitachinho" is the same profile
+        // written another way. Its folder takes the typed spelling and keeps the saves (the .ini sections ignore case).
+        const auto folder = profile_title(name, games.front()).parent_path();
+        std::error_code error;
+        for (fs::directory_iterator entry(folder.parent_path(), error), end; !error && entry != end; entry.increment(error)) {
+            const auto found = entry->path().filename().wstring(), wanted = folder.filename().wstring();
+            if (found == wanted || _wcsicmp(found.c_str(), wanted.c_str()) != 0) continue;
+            if (!MoveFileExW(entry->path().c_str(), folder.c_str(), 0)) return false;
+            break;
+        }
+        fs::create_directories(folder);
+    }
     return update_config(settings, [&](Ini& next) { next.set("Launcher", "Profile", name); });
 }
 
