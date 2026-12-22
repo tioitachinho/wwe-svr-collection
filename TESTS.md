@@ -10,7 +10,7 @@
 - Novidades dos quatro ports em português (`lang/ports-pt-BR.txt`) e campo Idioma só com "Automático": capturas dos quatro jogos em português e uma em inglês (texto do autor).
 - O launcher do pacote abre (captura). Defender: nenhuma ameaça na pasta extraída.
 
-**Não testado:** jogos abertos com os ports novos (2008 v3.2, 2009 v4.1, 2010 v3.1, 2011 v2.2.9).
+**Teste do usuário (0.1.1 final, 22/12/2026):** com os ports novos (2008 v3.2, 2009 v4.1, 2010 v3.1, 2011 v2.2.9), "tudo certo"; sem detalhe por jogo.
 
 ## 0.1.1 r3 (teste local, ajustes) — 22/12/2026
 

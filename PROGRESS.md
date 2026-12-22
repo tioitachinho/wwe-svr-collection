@@ -3,7 +3,7 @@
 - [x] r3 aprovado pelo usuário em jogo.
 - [x] Ports: 2008 v3.2, 2009 v4.1, 2010 v3.1, 2011 v2.2.9 (ZIPs em `out/ports-0.1.1/`).
 - [x] Textos em 0.1.1; `out/wwe-svr-collection-0.1.1.zip` (220.487.717 bytes, `48B7B9F145E7D743F3C0359A28AF0AA15F5853874531CD02A309C1BBED02798C`); texto da release em `out/publicacao-0.1.1/`.
-- [ ] Teste do usuário com os ports novos.
+- [x] Teste do usuário com os ports novos (22/12/2026): tudo certo.
 - [ ] Publicação, só com a ordem do usuário.
 
 ## 0.1.1 r3 (teste local, ajustes) — 22/12/2026
