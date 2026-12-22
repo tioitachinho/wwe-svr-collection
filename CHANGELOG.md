@@ -8,6 +8,8 @@
 - Profiles: names accept capital letters. Typing an existing profile's name with different capitals renames it and keeps its saves.
 - Player name: the on-screen keyboard shown while a controller is connected was removed.
 - Bundled ports updated to their latest official Windows releases: 2008 v3.2, 2009 v4.1, 2010 v3.1 (much lower CPU use, per their author) and 2011 v2.2.9.
+- Content tab: the release notes of these port versions show in Portuguese when the interface is in Portuguese (`lang/ports-pt-BR.txt`); versions without a translation keep the author's English text.
+- About tab: "What's new" shows the installed version's notes when the published release is older.
 
 ## 0.1.0 Early Access — 2026-12-01
 

@@ -2463,6 +2463,27 @@ static std::string release_changes(const std::string &body)
     return out;
 }
 
+// 0.1.1: as novidades de uma versao de um port em portugues (lang\ports-pt-BR.txt, "## <ano> <versao>"), com a interface
+// em portugues; vazio quando nao ha traducao dessa versao (fica o texto do autor, em ingles).
+static std::string port_notes_pt(int g, const std::string &version)
+{
+    if (i18n_current() != "pt-BR" || version.empty()) return {};
+    static std::string text;
+    static bool loaded = false;
+    if (!loaded) {
+        loaded = true;
+        read_file(join(join(exe_dir(), "lang"), "ports-pt-BR.txt"), text, 1u << 20);
+        text.erase(std::remove(text.begin(), text.end(), '\r'), text.end());
+    }
+    const std::string head = "\n## " + std::string(game_def(g).key) + " " + version + "\n";
+    size_t at = text.find(head);
+    if (at == std::string::npos) return {};
+    at += head.size();
+    std::string out = text.substr(at, text.find("\n## ", at) - at);   // (npos - at: ate o fim)
+    while (!out.empty() && out.back() == '\n') out.pop_back();
+    return out;
+}
+
 // Uma caixa de texto com rolagem, no mesmo campo dos botoes de atualizar ("O que mudou").
 static void changes_box(const char *id, const std::string &title, const std::string &text)
 {
@@ -2887,7 +2908,11 @@ static void port_check_section(App &a, int g)
     std::string notes, published;
     { std::lock_guard<std::mutex> lock(g_portMutex); notes = g_port[g].notes; published = g_port[g].published; }
     // (sempre que a consulta respondeu, mesmo com o port em dia: o jogador ve o que a versao mais recente trouxe)
-    if (st == 2)
+    const std::string notesPt = st == 2 ? port_notes_pt(g, latest) : std::string();
+    if (!notesPt.empty())
+        changes_box("##portnotes", published.empty() ? trf("Novidades da versão {1}:", { latest })
+                                                     : trf("Novidades da versão {1}, de {2}:", { latest, published }), notesPt);
+    else if (st == 2)
         changes_box("##portnotes", published.empty()
                         ? trf("Novidades da versão {1} (em inglês):", { latest })
                         : trf("Novidades da versão {1}, de {2} (em inglês):", { latest, published }),
@@ -3363,7 +3388,7 @@ void page_draw(App &a, ImVec2 size)
                 {   // o idioma do COGBox (i18n): portugues ou ingles; muda na hora, a interface inteira
                     const auto &L = languages();
                     const std::string cur = a.ini.get("Launcher", "Language").empty() ? "auto" : a.ini.get("Launcher", "Language");
-                    const std::string autoName = std::string(tr("Automático")) + " (" + tr("idioma do Windows") + ")";
+                    const std::string autoName = tr("Automático");
                     std::string shown = autoName;
                     for (const Language &l : L) if (l.code == cur) shown = l.name;
                     row_label("Idioma", tr("O idioma de todos os textos do launcher. Muda na hora."), true);

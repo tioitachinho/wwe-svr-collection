@@ -1,0 +1,23 @@
+# WWE SmackDown vs. Raw Collection - as novidades dos ports em português (aba Conteúdo), traduzidas do texto dos autores no GitHub.
+# Cada parte começa com "## <ano> <versão>". Sem a versão aqui, a caixa mostra o texto original, em inglês.
+
+## 2008 3.2
+- Uso de CPU muito menor. O jogo mantinha o processador ocupado mesmo quando só estava esperando. Nos nossos testes, agora ele usa cerca de um quarto da CPU que usava nos menus e menos da metade nas lutas; deve esquentar menos e ser mais leve em notebooks.
+- Download menor, e os formatos de tela larga (16:10, 21:9 e 32:9) não estão mais marcados como experimentais.
+
+## 2009 4.1
+- Uso de CPU muito menor. O jogo mantinha o processador ocupado mesmo quando só estava esperando, e os vídeos de entrada deixavam um núcleo inteiro no máximo. Nos nossos testes, agora ele usa menos de um terço da CPU que usava nos menus e nas entradas, e menos também nas lutas; deve esquentar menos e ser mais leve em notebooks.
+- Download menor, e os formatos de tela larga (16:10, 21:9 e 32:9) não estão mais marcados como experimentais.
+
+## 2010 3.1
+- Uso de CPU muito menor. O jogo mantinha o processador ocupado mesmo quando só estava esperando. Nos nossos testes, agora ele usa menos da metade da CPU que usava nas entradas e nas lutas; deve esquentar menos e ser mais leve em notebooks.
+- Download menor, e os formatos de tela larga (16:10, 21:9 e 32:9) não estão mais marcados como experimentais.
+
+## 2011 2.2.9
+- Switch: suas músicas e filmes dos mods - músicas de entrada personalizadas (CREATE AN ENTRANCE > MUSIC > CUSTOM MUSIC), temas dos lutadores de mods, faixas de vitória, JUKEBOX > MY MUSIC e filmes .mp4 / .bik no telão agora tocam no Switch. Antes não tocavam, e o som de um mod podia até trocar o do próprio jogo por silêncio. Músicas: .mp3, .m4a, .aac, .flac, .wav, .ogg (não .wma). Os filmes aparecem em 320 x 320; arquivos .mp4 de 10 bits precisam de um .bik. Não testado num console: conte ao autor como funcionou.
+- Royal Rumble: o mesmo lutador mais de uma vez - em Rumbles de todos os tamanhos, no Universe também: na tela VS, use CHANGE PARTICIPANTS e escolha alguém que já está na luta. A segunda cópia entra com o traje seguinte dele, quando houver. O preenchimento aleatório continua sem repetir ninguém. Opção: Gameplay > same_superstar_twice (ligada). Só offline. Dica: nessa lista de participantes, aperte X para ordenar por categoria (RAW, SMACKDOWN, ...), ESQUERDA/DIREITA para escolher e depois A.
+- Mods de elenco grande em mais lugares - lutadores de mods nas posições a partir da 322 agora podem ser escolhidos em CREATE AN ENTRANCE (DOWNLOADED SUPERSTAR) e como competidores do Story Designer.
+- Os relatos de problema sempre enviam os logs mais novos - antes, quem tinha mais de 512 logs enviava os antigos, e não dava para ver o fechamento inesperado.
+- Os arquivos retirados por um antivírus são identificados - a página Play agora diz quais arquivos do programa estão faltando ("Antivirus may have taken 2 program files: ..."), e Show files lista todos com o que fazer: restaurar da quarentena, adicionar uma exclusão ou deixar o launcher do port reparar. Os relatos de problema também listam esses arquivos.
+- Taxas de quadros maiores no Android e no PC com Vulkan (experimental, desligado por padrão) - os quadros intermediários da 2.2.8 (native_frame_interp no svr2011.toml) agora funcionam também com Vulkan. Num celular de 120 Hz, a tela passa para 120 Hz nas lutas. Testado em um celular (Adreno); celulares mais fracos podem não dar conta.
+- Mods de golpes: um aviso no log quando o golpe de um mod está numa posição de signature ou finisher, mas não foi convertido como tal, e por isso não funciona ali (por exemplo, algumas conversões do AnimIT). Converta de novo com um modelo de signature / finisher.
