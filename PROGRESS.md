@@ -1,3 +1,11 @@
+## 0.1.1 final (não publicada) — 22/12/2026
+
+- [x] r3 aprovado pelo usuário em jogo.
+- [x] Ports: 2008 v3.2, 2009 v4.1, 2010 v3.1, 2011 v2.2.9 (ZIPs em `out/ports-0.1.1/`).
+- [x] Textos em 0.1.1; `out/wwe-svr-collection-0.1.1.zip` (220.483.770 bytes, `7B807A7EA3D5089FBEBFF1B2AC370C3B1F9E24E307A91E73952A6A422C2160CD`); texto da release em `out/publicacao-0.1.1/`.
+- [ ] Teste do usuário com os ports novos.
+- [ ] Publicação, só com a ordem do usuário.
+
 ## 0.1.1 r3 (teste local, ajustes) — 22/12/2026
 
 - [x] Mudanças do painel em jogo (imagem e tela cheia do Windows) só no 2011; 2008-2010 com o caminho da 0.1.0.

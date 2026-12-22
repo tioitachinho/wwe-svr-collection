@@ -1,6 +1,6 @@
 # WWE SmackDown vs. Raw Collection
 
-Launcher e interface para os ports nativos de WWE SmackDown vs. Raw 2008–2011. Versão atual: 0.1.0 Early Access.
+Launcher e interface para os ports nativos de WWE SmackDown vs. Raw 2008–2011. Versão atual: 0.1.1 Early Access.
 
 ## Projeto de fã / Fan project
 

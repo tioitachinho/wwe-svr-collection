@@ -1,3 +1,15 @@
+## 0.1.1 final — 22/12/2026
+
+**Teste do usuário (r3, em jogo):** tudo funcionando; pediu os ports atualizados no pacote.
+
+**Automatizados** (`out/wwe-svr-collection-0.1.1.zip`, SHA-256 `7B807A7EA3D5089FBEBFF1B2AC370C3B1F9E24E307A91E73952A6A422C2160CD`)
+- Ports baixados dos GitHubs dos autores, SHA-256 iguais aos `digest` da API. Os nomes das opções usadas pela coleção continuam nos executáveis; TOMLs de 2008-2010 sem mudança de conteúdo.
+- ZIP: 398 arquivos, 397 conferidos contra o `SHA256SUMS.csv`, 0 divergências; sem ISO/XEX/PAC/APK/DLSS.
+- Atualização de uma cópia sintética da 0.1.0 publicada para a 0.1.1 e reversão: código 0 nas duas; save, `Collection.ini`, ISO fictícia, TOML e capa preservados.
+- O launcher do pacote abre (captura). Defender: nenhuma ameaça na pasta extraída.
+
+**Não testado:** jogos abertos com os ports novos (2008 v3.2, 2009 v4.1, 2010 v3.1, 2011 v2.2.9).
+
 ## 0.1.1 r3 (teste local, ajustes) — 22/12/2026
 
 **Teste do usuário (r2, em jogo):** a barra de tarefas não aparece mais no 2011; nome de perfil com maiúsculas funciona. O 2008, 2009 e 2010 estavam melhores antes do r2. O teclado na tela do nome do jogador não é desejado (ele vem do COGBox e já existia na 0.1.0: aparece com um controle conectado).

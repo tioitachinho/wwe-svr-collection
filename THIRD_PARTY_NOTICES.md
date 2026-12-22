@@ -27,10 +27,10 @@ The `ports/2008` … `ports/2011` folders are the official Windows releases of f
 
 | Folder | Release | License of the port's own code | Corresponding source |
 | --- | --- | --- | --- |
-| `ports/2008` | SVR2008-NATIVE v3.0 (nefariousjosiah) | GPL-3.0, `ports/2008/licenses/this project (GPL-3.0).txt` | https://github.com/nefariousjosiah/WWE-SVR2008-RECOMP, commit `72d4aefb63161cc967b1e67db8bb2aea10b59b5d` |
-| `ports/2009` | SVR2009-NATIVE v4.0 (nefariousjosiah) | GPL-3.0, `ports/2009/licenses/this project (GPL-3.0).txt` | https://github.com/nefariousjosiah/WWE-SVR2009-RECOMP, commit `b802b3bc94429bfac1e8435c07b22123f5fc5c0e` (tag v4.0) |
-| `ports/2010` | SVR2010-NATIVE v3.0 (nefariousjosiah) | GPL-3.0, `ports/2010/licenses/this project (GPL-3.0).txt` | https://github.com/nefariousjosiah/WWE-SVR2010-RECOMP, commit `c9474342a96f8d3318826d34cc5885cf9247aca0` |
-| `ports/2011` | SvR2011-PC v2.2.6 (KaikoClanworth1 and contributors) | MIT, `ports/2011/LICENSE-SvR2011-port.txt` (copied from the repository at the release commit) | https://github.com/KaikoClanworth1/wwe-svr2011-pc, commit `bc033bc4cff8a5c7bee385f954c78a279d4d2fb6` |
+| `ports/2008` | SVR2008-NATIVE v3.2 (nefariousjosiah) | GPL-3.0, `ports/2008/licenses/this project (GPL-3.0).txt` | https://github.com/nefariousjosiah/WWE-SVR2008-RECOMP, commit `aeb3ebd00fd5320c22e43ceddbf9623c997fa59d` |
+| `ports/2009` | SVR2009-NATIVE v4.1 (nefariousjosiah) | GPL-3.0, `ports/2009/licenses/this project (GPL-3.0).txt` | https://github.com/nefariousjosiah/WWE-SVR2009-RECOMP, commit `6903250323641564ca9c37cc3304408b040e9952` (tag v4.1) |
+| `ports/2010` | SVR2010-NATIVE v3.1 (nefariousjosiah) | GPL-3.0, `ports/2010/licenses/this project (GPL-3.0).txt` | https://github.com/nefariousjosiah/WWE-SVR2010-RECOMP, commit `423d92ff16c047e9f1317ee6a9629b83ce02b9f9` |
+| `ports/2011` | SvR2011-PC v2.2.9 (KaikoClanworth1 and contributors) | MIT, `ports/2011/LICENSE-SvR2011-port.txt` (copied from the repository at the release commit) | https://github.com/KaikoClanworth1/wwe-svr2011-pc, commit `f57cdce4f555dae93e02ddb89546913ecd63e36a` |
 
 **GPL-3.0 source offer (2008–2010).** The complete corresponding source of each GPL port is published at the repository and exact commit above. The Collection redistributes those binaries unmodified; if a listed source location stops being available, the Collection will provide a copy of the same source, for no more than the cost of physically performing the transfer, to anyone who received this package, for three years from the publication of this version, on request at https://github.com/tioitachinho/wwe-svr-collection/issues. See `ports/<year>/SOURCE.txt`.
 

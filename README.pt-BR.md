@@ -1,4 +1,4 @@
-# WWE SmackDown vs. Raw Collection 0.1.0 Early Access
+# WWE SmackDown vs. Raw Collection 0.1.1 Early Access
 
 A Collection reúne em uma única interface os ports de PC de WWE SmackDown vs. Raw 2008, 2009, 2010 e 2011. O aplicativo principal é `WWECollection.exe`; `Collection.exe` acompanha o pacote como backend de configuração e inicialização.
 
@@ -46,10 +46,10 @@ A interface segue o layout do COGBox: carrossel dos quatro jogos, mouse, teclado
 
 | Jogo | Port | Licença | Código-fonte (commit exato) |
 | --- | --- | --- | --- |
-| 2008 | SVR2008-NATIVE v3.0, de nefariousjosiah | GPL-3.0 | github.com/nefariousjosiah/WWE-SVR2008-RECOMP @ `72d4aefb63161cc967b1e67db8bb2aea10b59b5d` |
-| 2009 | SVR2009-NATIVE v4.0, de nefariousjosiah | GPL-3.0 | github.com/nefariousjosiah/WWE-SVR2009-RECOMP @ `b802b3bc94429bfac1e8435c07b22123f5fc5c0e` |
-| 2010 | SVR2010-NATIVE v3.0, de nefariousjosiah | GPL-3.0 | github.com/nefariousjosiah/WWE-SVR2010-RECOMP @ `c9474342a96f8d3318826d34cc5885cf9247aca0` |
-| 2011 | SvR2011-PC v2.2.6, de KaikoClanworth1 e contribuidores | MIT, com componentes LGPL-2.1 e de terceiros | github.com/KaikoClanworth1/wwe-svr2011-pc @ `bc033bc4cff8a5c7bee385f954c78a279d4d2fb6` |
+| 2008 | SVR2008-NATIVE v3.2, de nefariousjosiah | GPL-3.0 | github.com/nefariousjosiah/WWE-SVR2008-RECOMP @ `aeb3ebd00fd5320c22e43ceddbf9623c997fa59d` |
+| 2009 | SVR2009-NATIVE v4.1, de nefariousjosiah | GPL-3.0 | github.com/nefariousjosiah/WWE-SVR2009-RECOMP @ `6903250323641564ca9c37cc3304408b040e9952` |
+| 2010 | SVR2010-NATIVE v3.1, de nefariousjosiah | GPL-3.0 | github.com/nefariousjosiah/WWE-SVR2010-RECOMP @ `423d92ff16c047e9f1317ee6a9629b83ce02b9f9` |
+| 2011 | SvR2011-PC v2.2.9, de KaikoClanworth1 e contribuidores | MIT, com componentes LGPL-2.1 e de terceiros | github.com/KaikoClanworth1/wwe-svr2011-pc @ `f57cdce4f555dae93e02ddb89546913ecd63e36a` |
 
 Cada pasta `ports/<ano>` traz as licenças e avisos da própria release e um `SOURCE.txt` com a oferta de código-fonte. Pedidos de código-fonte: https://github.com/tioitachinho/wwe-svr-collection/issues. O Android, os Bundled Mods e os arquivos NVIDIA DLSS (`nvngx_dlss.dll` e sua licença) do 2011 ficam de fora do pacote; por isso o `release_files.txt` do 2011 vem sem as linhas desses arquivos, para o launcher nativo não tentar baixá-los. Se você tem uma placa NVIDIA compatível e quer DLSS no 2011, coloque o seu próprio `nvngx_dlss.dll` em `ports/2011`: o port só oferece DLSS quando o arquivo está lá.
 

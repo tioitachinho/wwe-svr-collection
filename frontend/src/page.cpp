@@ -2344,10 +2344,10 @@ static void wwe_keys_section(App &a, int g, bool enabled)
 // arquivos por fora dele.
 struct PortRelease { const char *api, *asset, *defaultVersion; };
 static const PortRelease kPortRelease[G_COUNT] = {   // (as versoes padrao: as que o pacote traz)
-    { "/repos/nefariousjosiah/WWE-SVR2008-RECOMP/releases/latest", "SVR2008-NATIVE.zip", "3.0" },
-    { "/repos/nefariousjosiah/WWE-SVR2009-RECOMP/releases/latest", "SVR2009-NATIVE.zip", "4.0" },
-    { "/repos/nefariousjosiah/WWE-SVR2010-RECOMP/releases/latest", "SVR2010-NATIVE.zip", "3.0" },
-    { "/repos/KaikoClanworth1/wwe-svr2011-pc/releases/latest", "SvR2011-PC-v", "2.2.6" },
+    { "/repos/nefariousjosiah/WWE-SVR2008-RECOMP/releases/latest", "SVR2008-NATIVE.zip", "3.2" },
+    { "/repos/nefariousjosiah/WWE-SVR2009-RECOMP/releases/latest", "SVR2009-NATIVE.zip", "4.1" },
+    { "/repos/nefariousjosiah/WWE-SVR2010-RECOMP/releases/latest", "SVR2010-NATIVE.zip", "3.1" },
+    { "/repos/KaikoClanworth1/wwe-svr2011-pc/releases/latest", "SvR2011-PC-v", "2.2.9" },
 };
 struct PortCheck {
     std::atomic<int> state{0};     // 0 parado, 1 consultando, 2 respondeu, 3 falhou

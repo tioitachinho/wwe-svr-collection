@@ -1,3 +1,7 @@
+# 0.1.1
+
+Ports oficiais em `out/ports-0.1.1/<ano>/` (SHA-256 fixados no `packaging/package.ps1`). Pacote: `packaging/package.ps1 -FullUi -WithPorts -ReleaseStaging <pasta> -FrontendSha256 <h> -BackendSha256 <h> -SourceContact https://github.com/tioitachinho/wwe-svr-collection/issues -Name wwe-svr-collection-0.1.1 -Port2008 … -Port2011 …`.
+
 # Compilação e pacote Windows x64
 
 ## Marco estável privado da ETAPA 4.1

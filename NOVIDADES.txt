@@ -6,6 +6,7 @@ WWE SmackDown vs. Raw Collection - o que mudou em cada versão (a primeira seç�
 - SvR 2011: Share + Start (Back + Start) no controle abre o painel da coleção, como nos outros jogos.
 - Perfis: o nome aceita letras maiúsculas. Digitar um perfil que já existe com outras maiúsculas troca a escrita dele e mantém os saves.
 - Nome do jogador: sem o teclado na tela que aparecia com um controle conectado; digite pelo teclado do PC.
+- Ports atualizados: 2008 3.2, 2009 4.1, 2010 3.1 (segundo o autor, usam bem menos o processador) e 2011 2.2.9.
 
 ## 0.1.0 Early Access
 - Primeira versão pública: interface no estilo do COGBox, os quatro ports oficiais incluídos (2008 3.0, 2009 4.0, 2010 3.0, 2011 2.2.6), só a ISO do jogador.
