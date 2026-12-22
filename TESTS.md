@@ -2,10 +2,11 @@
 
 **Teste do usuário (r3, em jogo):** tudo funcionando; pediu os ports atualizados no pacote.
 
-**Automatizados** (`out/wwe-svr-collection-0.1.1.zip`, SHA-256 `7B807A7EA3D5089FBEBFF1B2AC370C3B1F9E24E307A91E73952A6A422C2160CD`)
+**Automatizados** (`out/wwe-svr-collection-0.1.1.zip`, SHA-256 `8B92FD48A4AA0D81FE6C02A7FAA397CBB66E667338626C5361DD5CF14E4AC07F`)
 - Ports baixados dos GitHubs dos autores, SHA-256 iguais aos `digest` da API. Os nomes das opções usadas pela coleção continuam nos executáveis; TOMLs de 2008-2010 sem mudança de conteúdo.
 - ZIP: 398 arquivos, 397 conferidos contra o `SHA256SUMS.csv`, 0 divergências; sem ISO/XEX/PAC/APK/DLSS.
 - Atualização de uma cópia sintética da 0.1.0 publicada para a 0.1.1 e reversão: código 0 nas duas; save, `Collection.ini`, ISO fictícia, TOML e capa preservados.
+- Aba Sobre: a caixa mostrava as novidades da 0.1.0 (a release publicada) com a 0.1.1 instalada (achado do usuário); agora mostra as da versão instalada quando a publicada é mais antiga. Conferido por captura.
 - O launcher do pacote abre (captura). Defender: nenhuma ameaça na pasta extraída.
 
 **Não testado:** jogos abertos com os ports novos (2008 v3.2, 2009 v4.1, 2010 v3.1, 2011 v2.2.9).

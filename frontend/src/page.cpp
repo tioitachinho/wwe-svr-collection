@@ -3301,7 +3301,9 @@ void page_draw(App &a, ImVec2 size)
                         if (small_button("Procurar agora##col")) collection_check_start(true);
                         ui_tip("Consulta a última versão publicada da coleção no GitHub dela.");
                     }
-                    if (cst == 2 && !clatest.empty() && !cnotes.empty()) {
+                    // 0.1.1: uma release mais antiga que a instalada (a publicada antes desta, ou a resposta guardada por 6 horas logo
+                    // depois de atualizar) nao serve: ficam as novidades da versao instalada
+                    if (cst == 2 && !clatest.empty() && !cnotes.empty() && !cogbox_update::version_newer(COLLECTION_VERSION, clatest)) {
                         changes_box("##colnotes", cdate.empty() ? trf("Novidades da versão {1}:", { clatest })
                                                                 : trf("Novidades da versão {1}, de {2}:", { clatest, cdate }), cnotes);
                     } else {   // NOVIDADES.txt da instalacao: a primeira secao (a versao instalada)
