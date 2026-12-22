@@ -548,7 +548,9 @@ static HWND launcher_hwnd(App &a)
 // shell's own switch for this: the taskbar goes under the overlay while it is open and comes back when it closes.
 static void mark_fullscreen(HWND h, bool on)
 {
-    if (!h) return;
+    static bool marked = false;   // (2008-2010 never mark it, so there is nothing to undo for them)
+    if (!h || marked == on) return;
+    marked = on;
     const HRESULT init = CoInitializeEx(nullptr, COINIT_APARTMENTTHREADED);
     ITaskbarList2 *tb = nullptr;
     if (SUCCEEDED(CoCreateInstance(CLSID_TaskbarList, nullptr, CLSCTX_INPROC_SERVER, IID_PPV_ARGS(&tb))) && tb) {
@@ -641,9 +643,11 @@ static void overlay_open(App &a, HWND game)
     GetMonitorInfoW(MonitorFromWindow(game, MONITOR_DEFAULTTONEAREST), &mi);
     RECT gr = mi.rcMonitor;
     const int gw = gr.right - gr.left, gh = gr.bottom - gr.top;
-    // 0.1.1 r2: the picture is taken BEFORE the launcher's window comes back. Restoring it takes the front from the game,
-    // Windows raises the taskbar at once, and the taskbar ended up inside the frozen picture behind the panel.
-    overlay_capture(a, gr, game_area(game));
+    // 0.1.1 r2: 2011 only (the user prefers 2008-2010 as they were). The picture is taken BEFORE the launcher's window
+    // comes back: restoring it takes the front from the game, Windows raises the taskbar at once, and the taskbar ended up
+    // inside the frozen picture behind the panel.
+    const bool is2011 = a.run.game == G_GEARS1;
+    if (is2011) overlay_capture(a, gr, game_area(game));
     SDL_RestoreWindow(a.win);
     HWND h = launcher_hwnd(a);
     if (!h) return;
@@ -651,11 +655,12 @@ static void overlay_open(App &a, HWND game)
     if (!GetWindowPlacement(h, &g_overlayPlacement)) g_overlayPlacement.length = 0;
     // A janela cobre a do jogo inteira (uma janela menor na frente faz o Windows mostrar a barra de tarefas por cima do
     // jogo); atras do painel fica a imagem do jogo naquele instante, escurecida (main.cpp draw_ui).
+    if (!is2011) overlay_capture(a, gr, gr);
     // (uma janela maximizada nao cobre a barra de tarefas: volta ao estado normal antes de cobrir o monitor)
     if (IsZoomed(h)) ShowWindow(h, SW_SHOWNORMAL);
     SDL_SetWindowBordered(a.win, false);
     SetWindowPos(h, HWND_TOPMOST, gr.left, gr.top, gw, gh, SWP_SHOWWINDOW | SWP_FRAMECHANGED);
-    mark_fullscreen(h, true);
+    if (is2011) mark_fullscreen(h, true);
     launcher_to_front(a);
     SetWindowPos(h, HWND_TOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_SHOWWINDOW);
 }

@@ -1,3 +1,13 @@
+## 0.1.1 r3 (teste local, ajustes) — 22/12/2026
+
+**Teste do usuário (r2, em jogo):** a barra de tarefas não aparece mais no 2011; nome de perfil com maiúsculas funciona. O 2008, 2009 e 2010 estavam melhores antes do r2. O teclado na tela do nome do jogador não é desejado (ele vem do COGBox e já existia na 0.1.0: aparece com um controle conectado).
+
+**Automatizados**
+- Build do frontend: 0 erros. Backend igual ao do r2.
+- Painel do nome do jogador por captura, com controle simulado (`COGBOX_PADPS=1`): só a caixa de texto (com o cursor), SALVAR NOME, AVATAR e PERFIS; sem o teclado.
+
+**Não testado:** o painel em jogo do 2008-2010 e do 2011 com o r3.
+
 ## 0.1.1 r2 (teste local, correções) — 22/12/2026
 
 **Teste do usuário (0.1.1, em jogo):** EXCLUIR funciona; a barra de tarefas ainda aparece no 2011 (captura com o jogo em janela); o nome do perfil não aceita maiúsculas.

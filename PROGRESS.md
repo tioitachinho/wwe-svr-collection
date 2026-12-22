@@ -1,3 +1,9 @@
+## 0.1.1 r3 (teste local, ajustes) — 22/12/2026
+
+- [x] Mudanças do painel em jogo (imagem e tela cheia do Windows) só no 2011; 2008-2010 com o caminho da 0.1.0.
+- [x] Nome do jogador sem o teclado na tela.
+- [ ] Confirmação do usuário em jogo. Não publicado.
+
 ## 0.1.1 r2 (teste local, correções) — 22/12/2026
 
 - [x] Painel em jogo: imagem tirada antes de restaurar o launcher e só da janela do jogo (sem a barra de tarefas).
