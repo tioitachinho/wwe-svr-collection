@@ -43,7 +43,8 @@
       "args": ["--play", "2008", "--media={input:disc2008}"],
       "title_id": "5451080B",
       "inputs": ["disc2008"],
-      "saves": ["{install}/ports/2008/userdata"]
+      "saves": ["{install}/ports/2008/userdata"],
+      "opens": "game"
     },
     {
       "id": "svr09",
@@ -51,7 +52,8 @@
       "args": ["--play", "2009", "--media={input:disc2009}"],
       "title_id": "54510826",
       "inputs": ["disc2009"],
-      "saves": ["{install}/ports/2009/userdata", "{install}/ports/2009/userdata-mods"]
+      "saves": ["{install}/ports/2009/userdata", "{install}/ports/2009/userdata-mods"],
+      "opens": "game"
     },
     {
       "id": "svr10",
@@ -59,7 +61,8 @@
       "args": ["--play", "2010", "--media={input:disc2010}"],
       "title_id": "54510844",
       "inputs": ["disc2010"],
-      "saves": ["{install}/ports/2010/userdata"]
+      "saves": ["{install}/ports/2010/userdata"],
+      "opens": "game"
     },
     {
       "id": "svr11",
@@ -67,7 +70,8 @@
       "args": ["--play", "2011", "--media={input:disc2011}"],
       "title_id": "5451085D",
       "inputs": ["disc2011"],
-      "saves": ["{install}/ports/2011/Saves", "{install}/ports/2011/UserData"]
+      "saves": ["{install}/ports/2011/Saves", "{install}/ports/2011/UserData"],
+      "opens": "game"
     }
   ],
   "folders": {
