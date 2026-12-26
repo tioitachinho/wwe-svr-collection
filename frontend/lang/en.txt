@@ -481,6 +481,7 @@ Atualizar port para a {1} = Update the port to {1}
 Baixando a versão {1}... {2}% = Downloading version {1}... {2}%
 Instalando a versão {1}... = Installing version {1}...
 O port está na versão mais recente ({1}). = The port is on the latest version ({1}).
+O RecompLauncher mantém este port atualizado. = RecompLauncher keeps this port up to date.
 Usa o atualizador do próprio port: baixa a versão nova do GitHub do autor e troca os programas. Saves, mods, músicas e configurações ficam. Feche o jogo antes. = Uses the port's own updater: it downloads the new version from the author's GitHub and replaces the programs. Saves, mods, music and settings stay. Close the game first.
 Baixa a versão nova do GitHub do autor, confere o arquivo e troca só os programas do port, com volta automática se algo falhar. ISO, saves, configurações, DLC, mods e músicas ficam. Feche o jogo antes. = Downloads the new version from the author's GitHub, checks the file and replaces only the port's programs, rolling back by itself if anything fails. ISO, saves, settings, DLC, mods and music stay. Close the game first.
 Ver o que mudou = See what changed
@@ -609,6 +610,7 @@ Baixa a versão nova do GitHub da coleção, confere o arquivo, fecha a coleçã
 Ver o que mudou##col = See what's new##col
 Abre no navegador a página da versão nova da coleção, no GitHub. = Opens the new Collection version's GitHub page in the browser.
 A coleção está na versão mais recente ({1}). = The Collection is up to date ({1}).
+O RecompLauncher mantém a coleção atualizada. = RecompLauncher keeps the Collection up to date.
 Procurar agora##col = Check now##col
 Consulta a última versão publicada da coleção no GitHub dela. = Checks the Collection's GitHub for the latest published version.
 Novidades da versão {1}: = What's new in version {1}:
