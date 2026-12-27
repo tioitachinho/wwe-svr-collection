@@ -1,4 +1,4 @@
-# WWE SmackDown vs. Raw Collection 0.1.1 Early Access
+# WWE SmackDown vs. Raw Collection 0.1.2 Early Access
 
 A Collection reúne em uma única interface os ports de PC de WWE SmackDown vs. Raw 2008, 2009, 2010 e 2011. O aplicativo principal é `WWECollection.exe`; `Collection.exe` acompanha o pacote como backend de configuração e inicialização.
 
@@ -32,7 +32,7 @@ A interface segue o layout do COGBox: carrossel dos quatro jogos, mouse, teclado
 
 **Perfis e saves** cria backups e restaura saves. Os perfis são criados, trocados e excluídos na placa do jogador, no alto da biblioteca; excluir pede confirmação e move a pasta do perfil para `_old-files`. **Conteúdo** cadastra a ISO (ou procura as ISOs numa pasta), importa DLC (2009–2011), abre as ferramentas nativas do 2011 (Mod Maker, músicas, filmes de entrada) e reúne tudo do port de cada jogo: versão instalada, atualização, novidades da versão mais recente com a data de lançamento e o botão de relatar problema. **Sobre** mostra versões, créditos, licenças, o idioma da interface (português ou inglês), a atualização da própria Collection (versão, procurar agora, novidades da versão mais recente com a data) e o botão **Relatar um problema do launcher**, que abre a página de Issues do GitHub da Collection. Cada botão mostra uma dica com a sua função ao passar o mouse. Conquistas, Social e Fabricator do COGBox não existem aqui: são serviços dos jogos Gears of War.
 
-**Capas e fundos.** O ZIP não traz capas nem fundos. Ao abrir (e em **BAIXAR CAPAS**), o launcher baixa os que faltam: primeiro as artes restauradas publicadas na release `artes` deste projeto no GitHub; se não houver, as do LaunchBox Games Database e do banco comunitário x360db. Você pode soltar uma imagem sua na janela para trocar a capa do jogo selecionado.
+**Capas e fundos.** O ZIP não traz capas nem fundos, e nada é baixado sozinho. Depois de adicionar a ISO de um jogo, escolha-o no carrossel e clique em **BAIXAR CAPAS**: o launcher baixa a capa e o fundo desse jogo, primeiro das artes restauradas publicadas na release `artes` deste projeto no GitHub; se não houver, do LaunchBox Games Database e do banco comunitário x360db. Você pode soltar uma imagem sua na janela para trocar a capa do jogo selecionado.
 
 **Música.** O botão **MÚSICA** (ou a tecla M) liga e desliga a música do menu, como no COGBox. A música é lida da sua própria cópia do jogo: as faixas da trilha do 2008, 2009 e 2010 vêm da ISO, decodificadas pelo FFmpeg que acompanha o pacote, e as 19 músicas do menu do 2011 vêm da instalação do 2011, pelo vgmstream que o próprio port traz. Sem a ISO cadastrada, nada toca.
 

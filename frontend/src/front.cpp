@@ -105,7 +105,9 @@ static void update_covers(App &a, bool force)
 }
 
 void covers_load(App &a) { update_covers(a, false); }
-void covers_reload_after_device_reset(App &a) { update_covers(a, true); }
+static SDL_Texture *g_wweLogo = nullptr;     // 0.1.2: o simbolo da WWE no canto (brand_draw)
+static SDL_Renderer *g_wweLogoRen = nullptr;
+void covers_reload_after_device_reset(App &a) { g_wweLogoRen = nullptr; g_wweLogo = nullptr; update_covers(a, true); }
 
 // GitHub #241: a picture (.png / .jpg) dropped on the launcher becomes that game's own cover (covers\gears2.png etc.),
 // e.g. a SteamGridDB 600x900 PNG. Any other own cover of that game is replaced. False if it isn't a picture we can read.
@@ -252,32 +254,33 @@ static bool art_download_one(int game, const char *what)
     return art_write(file, data);
 }
 
-static bool art_download_start(const App &a, bool requested)
+// 0.1.2 (pedido do usuario): nada e baixado sozinho. BAIXAR CAPAS baixa a capa e o fundo so do jogo escolhido no
+// carrossel, e so depois que a ISO dele foi adicionada; cada jogo (2008 a 2011) a seu tempo. As fontes e a gravacao sao as
+// mesmas do COGBox (art_download_one acima).
+static bool art_download_start(int game)
 {
-    std::vector<std::pair<int, const char *>> games;   // (jogo, "boxart" | "background")
-    for (int g = 0; g < G_ALL; ++g) {
-        if (requested || !a.cover[g].tex) games.push_back({ g, "boxart" });
-        if (requested || !a.backdrop[g].tex) games.push_back({ g, "background" });
-    }
+    if (game < 0 || game >= G_ALL) return false;
+    const std::vector<std::pair<int, const char *>> games = { { game, "boxart" }, { game, "background" } };
     int idle = 0;
-    if (games.empty() || !g_artState.compare_exchange_strong(idle, 1)) return false;
-    std::thread([games = std::move(games), requested] {
+    if (!g_artState.compare_exchange_strong(idle, 1)) return false;
+    std::thread([games] {
         size_t downloaded = 0;
-        for (const auto &[game, what] : games) downloaded += art_download_one(game, what);
-        g_artState = requested ? (downloaded == games.size() ? 2 : downloaded == 0 ? 3 : 4)
-                               : (downloaded ? 5 : 0);
+        for (const auto &[g, what] : games) downloaded += art_download_one(g, what);
+        g_artState = downloaded == games.size() ? 2 : downloaded == 0 ? 3 : 4;
     }).detach();
     return true;
 }
 
 void collection_download_covers(App &a)
 {
-    if (art_download_start(a, true)) set_message(a, "Baixando capas…", false);
-}
-
-void art_download_missing(const App &a)
-{
-    art_download_start(a, false);
+    const int g = a.front;
+    if (g < 0 || g >= G_ALL) return;
+    if (a.st[g].dataDir.empty() && a.st[g].ready != R_COPY_MISSING) {
+        set_message(a, trf("Adicione a ISO do {1} antes de baixar a capa e o fundo dele.", { game_def(g).shortName }), true);
+        return;
+    }
+    if (art_download_start(g))
+        set_message(a, trf("Baixando a capa e o fundo do {1}…", { game_def(g).shortName }), false);
 }
 
 int art_download_poll()
@@ -465,6 +468,80 @@ static void hover_tip(ImVec2 p0, ImVec2 p1, const char *text)
     ImGui::TextUnformatted(text);
     ImGui::PopTextWrapPos();
     ImGui::EndTooltip();
+}
+
+// ---- 0.1.2: o canto da biblioteca - o simbolo da WWE e o nome no estilo do logo do SmackDown vs. Raw -------------------
+// O simbolo vem de src/gen/wwe_logo.h (tools/make_wwe_logo.py: Wikimedia Commons "File:WWE official logo.svg",
+// {{PD-textlogo}}; marca registrada da WWE - LEGAL.md). O nome e desenhado pela Colecao com a fonte do titulo (Anton):
+// SMACKDOWN em azul cromado, VS num selo, RAW em vermelho, inclinados e com contorno escuro, como nas capas; nenhuma
+// imagem do logo do jogo e usada.
+#include "gen/wwe_logo.h"
+static SDL_Texture *wwe_logo_texture(SDL_Renderer *ren)
+{
+    if (g_wweLogo && g_wweLogoRen == ren) return g_wweLogo;
+    if (g_wweLogo) SDL_DestroyTexture(g_wweLogo);
+    g_wweLogo = nullptr;
+    g_wweLogoRen = ren;
+    int w = 0, h = 0, n = 0;
+    unsigned char *px = stbi_load_from_memory(wwe_logo_png, (int)sizeof wwe_logo_png, &w, &h, &n, 4);
+    if (!px) return nullptr;
+    g_wweLogo = SDL_CreateTexture(ren, SDL_PIXELFORMAT_ABGR8888, SDL_TEXTUREACCESS_STATIC, w, h);
+    if (g_wweLogo) {
+        SDL_UpdateTexture(g_wweLogo, nullptr, px, w * 4);
+        SDL_SetTextureBlendMode(g_wweLogo, SDL_BLENDMODE_BLEND);
+        SDL_SetTextureScaleMode(g_wweLogo, SDL_SCALEMODE_LINEAR);
+    }
+    stbi_image_free(px);
+    return g_wweLogo;
+}
+
+// Uma palavra do nome: contorno escuro, degrade de cima para baixo e inclinada para a direita. Devolve a largura.
+static float wordmark_word(ImDrawList *dl, ImFont *f, float fs, ImVec2 p, const char *t, ImU32 top, ImU32 bottom, bool draw)
+{
+    const ImVec2 ts = f->CalcTextSizeA(fs, FLT_MAX, 0, t);
+    const float slant = 0.16f;
+    if (!draw) return ts.x + ts.y * slant;
+    const int v0 = dl->VtxBuffer.Size;
+    const float o = std::max(1.0f, fs * 0.055f);
+    for (int dx = -1; dx <= 1; dx++)
+        for (int dy = -1; dy <= 1; dy++)
+            if (dx || dy) dl->AddText(f, fs, ImVec2(p.x + dx * o, p.y + dy * o), IM_COL32(8, 8, 14, 235), t);
+    dl->AddText(f, fs, ImVec2(p.x + o * 0.9f, p.y + o * 1.8f), IM_COL32(0, 0, 0, 150), t);   // sombra
+    const int v1 = dl->VtxBuffer.Size;
+    dl->AddText(f, fs, p, IM_COL32_WHITE, t);
+    const int v2 = dl->VtxBuffer.Size;
+    ImGui::ShadeVertsLinearColorGradientKeepAlpha(dl, v1, v2, ImVec2(p.x, p.y + ts.y * 0.18f), ImVec2(p.x, p.y + ts.y * 0.85f), top, bottom);
+    const float base = p.y + ts.y;
+    for (int i = v0; i < v2; i++) dl->VtxBuffer[i].pos.x += (base - dl->VtxBuffer[i].pos.y) * slant;
+    return ts.x + ts.y * slant;
+}
+
+// O canto inteiro (simbolo + nome) a partir de o; altura da linha h. Devolve a largura (draw=false so mede).
+static float brand_draw(App &a, ImDrawList *dl, ImVec2 o, float h, bool draw)
+{
+    float x = o.x;
+    const float lh = h * 1.06f, lw = lh * (float)wwe_logo_w / (float)wwe_logo_h;
+    if (draw) {
+        if (SDL_Texture *t = wwe_logo_texture(a.ren))
+            dl->AddImage((ImTextureID)(intptr_t)t, ImVec2(x, o.y - h * 0.04f), ImVec2(x + lw, o.y - h * 0.04f + lh));
+    }
+    x += lw + h * 0.30f;
+    const float fs = FS(F_TITLE);
+    const float ty = o.y + (h - F_TITLE->CalcTextSizeA(fs, FLT_MAX, 0, "S").y) * 0.5f;
+    x += wordmark_word(dl, F_TITLE, fs, ImVec2(x, ty), "SMACKDOWN", IM_COL32(214, 232, 255, 255), IM_COL32(24, 78, 190, 255), draw);
+    // VS: um selo escuro com borda de metal, entre as duas palavras
+    const float vs = fs * 0.52f;
+    const ImVec2 vt = F_TITLE->CalcTextSizeA(vs, FLT_MAX, 0, "VS");
+    const float r = std::max(vt.x, vt.y) * 0.62f;
+    const ImVec2 c(x + h * 0.12f + r, o.y + h * 0.52f);
+    if (draw) {
+        dl->AddCircleFilled(c, r + S(1.5f), IM_COL32(200, 205, 215, 255), 28);
+        dl->AddCircleFilled(c, r, IM_COL32(18, 18, 24, 255), 28);
+        wordmark_word(dl, F_TITLE, vs, ImVec2(c.x - vt.x * 0.55f, c.y - vt.y * 0.5f), "VS", IM_COL32(255, 255, 255, 255), IM_COL32(170, 175, 190, 255), true);
+    }
+    x = c.x + r + h * 0.14f;
+    x += wordmark_word(dl, F_TITLE, fs, ImVec2(x, ty), "RAW", IM_COL32(255, 132, 118, 255), IM_COL32(176, 12, 24, 255), draw);
+    return x - o.x;
 }
 
 static void draw_ring(ImDrawList *dl, ImVec2 center, float scale)
@@ -873,9 +950,7 @@ void front_draw(App &a, ImVec2 size)
 
     // the corner mark
     {
-        ImVec2 m(S(26), S(20));
-        draw_ring(dl, ImVec2(m.x + S(17), m.y + S(15)), S(1));
-        dl->AddText(F_TITLE, FS(F_TITLE), ImVec2(m.x + S(42), m.y), U(col::text), "WWE SMACKDOWN VS. RAW");
+        brand_draw(a, dl, ImVec2(S(26), S(18)), T(40), true);   // 0.1.2: simbolo da WWE + nome no estilo SvR
     }
 
     {
@@ -887,8 +962,8 @@ void front_draw(App &a, ImVec2 size)
             profile = settings.get("Launcher", "Profile");
             refreshAt = now + 0.25;
         }
-        const float brandWidth = F_TITLE->CalcTextSizeA(FS(F_TITLE), FLT_MAX, 0, "WWE SMACKDOWN VS. RAW").x;
-        player_plate(a, dl, ImVec2(S(26 + 42 + 22) + brandWidth, S(18)), nav, profile);
+        const float brandWidth = brand_draw(a, dl, ImVec2(S(26), S(18)), T(40), false);
+        player_plate(a, dl, ImVec2(S(26 + 22) + brandWidth, S(18)), nav, profile);
     }
 
     if (nLib == 0) empty_draw(a, size, nav);
@@ -1045,8 +1120,8 @@ void front_draw(App &a, ImVec2 size)
                 th_button(label, bs, false, F_BOLD, false);
             }
             if (ImGui::IsItemHovered(ImGuiHoveredFlags_DelayNormal))
-                ImGui::SetTooltip("%s", tr("Baixa a capa e o fundo de cada jogo (x360db e LaunchBox) para uso offline. "
-                                  "Artes somente leitura e fundos PNG seus não são substituídos."));
+                ImGui::SetTooltip("%s", tr("Baixa a capa e o fundo do jogo escolhido, depois que a ISO dele foi adicionada. "
+                                  "Nada é baixado sozinho. Artes somente leitura e fundos PNG seus não são substituídos."));
         }
         // COGBox (Shagg 1 Nov): MUSIC liga / desliga a musica da biblioteca (music.cpp); M e R3 tambem. Na Colecao a musica
         // vem so da copia do jogo (ISO): sem ela o botao ainda alterna LIGADA / DESLIGADA, mas nada toca (pedido do usuario).

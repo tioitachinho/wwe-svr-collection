@@ -1,3 +1,13 @@
+## 0.1.2 (teste local) — 27/12/2026
+
+**Automatizados** (`out/wwe-svr-collection-0.1.2.zip`, SHA-256 `F8C4115919865324A95F8898FB0246E6AE4EFDEC261DB13D81D2C6A63D2F38FC`)
+- Builds do zero: 0 erros; `ctest` do backend 3/3. `Collection.exe` e ports iguais aos da 0.1.1.
+- ZIP: 399 arquivos, 398 conferidos, 0 divergências; sem ISO/XEX/PAC/APK/DLSS. Defender: nenhuma ameaça nos programas da coleção.
+- Pasta extraída: abrir não baixa nada; BAIXAR CAPAS no 2009 sem ISO mostra o aviso e não baixa nada; no 2008 com ISO real baixa só a capa e o fundo dele, e as artes aparecem ao reabrir (capturas).
+- Atualização de uma cópia sintética da 0.1.1 publicada para a 0.1.2 e reversão: código 0; save, `Collection.ini`, TOML e capa preservados.
+
+**Não testado:** jogos abertos nesta versão.
+
 ## 0.1.1 final — 22/12/2026
 
 **Teste do usuário (r3, em jogo):** tudo funcionando; pediu os ports atualizados no pacote.

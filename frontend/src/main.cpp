@@ -917,8 +917,7 @@ int WINAPI WinMain(HINSTANCE, HINSTANCE, LPSTR, int)
         a.screen = a.zoomTo = SCR_PAGE;
     }
     covers_load(a);
-    if (g_playArg.empty() && (!getenv("COGBOX_SHOT") || getenv("COGBOX_SHOT_COVER_FIXTURE")) &&
-        !getenv("COGBOX_SHOT_CLICK")) art_download_missing(a);
+    // 0.1.2: as capas nao sao mais baixadas ao abrir (so pelo BAIXAR CAPAS, jogo a jogo, depois da ISO)
     if (g_playArg.empty()) startup_notices(a);
 
     // 0.2.0: started from a game's desktop shortcut - play it straight away when it's ready, else show its box
@@ -982,10 +981,9 @@ int WINAPI WinMain(HINSTANCE, HINSTANCE, LPSTR, int)
         play_poll(a);
         music_update(a);   // Shagg 1 Nov (music.cpp)
         switch (art_download_poll()) {
-        case 2: covers_load(a); set_message(a, "Download de capas concluído.", false); break;
-        case 3: set_message(a, "Não foi possível baixar as capas do x360db.", true); break;
-        case 4: covers_load(a); set_message(a, "Algumas capas não puderam ser baixadas.", true); break;
-        case 5: covers_load(a); break;
+        case 2: covers_load(a); set_message(a, "Capa e fundo baixados.", false); break;
+        case 3: set_message(a, "Não foi possível baixar a capa nem o fundo.", true); break;
+        case 4: covers_load(a); set_message(a, "Só uma das duas imagens (capa ou fundo) pôde ser baixada.", true); break;
         }
 
         install_poll(a);

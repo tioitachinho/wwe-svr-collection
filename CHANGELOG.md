@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.2 Early Access
+
+- Covers and backgrounds are no longer downloaded by themselves (not at startup either): after adding a game's ISO, BAIXAR CAPAS downloads the cover and background of the game chosen in the carousel, one game at a time, from the same sources and with the same code as before (COGBox's art download).
+- The library's top-left corner shows the WWE symbol (Wikimedia Commons, PD-textlogo, trademark of WWE; see LEGAL.md) in place of the ring mark, and the name SMACKDOWN VS RAW drawn in the style of the games' logo (blue and red, slanted, outlined, VS in a badge).
+
 ## 0.1.1 Early Access — 2026-12-22
 
 - Profiles: a DELETE button beside each profile (player plate > PROFILES), adapted from COGBox's "Delete this profile": it asks first (a second, red DELETE) and erases nothing; the profile's folder moves to the Collection's `_old-files` folder. Deleting the active profile switches back to the installation data.

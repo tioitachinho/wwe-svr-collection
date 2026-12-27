@@ -1,3 +1,9 @@
+## 0.1.2 (teste local, sobre a 0.1.1 publicada) — 27/12/2026
+
+- [x] Mudanças da 0.1.2 de 04/12 (`3f950a8`) aplicadas sobre o `main` publicado (`aab3235`): capas só pelo BAIXAR CAPAS, símbolo da WWE, nome no estilo SvR, `LEGAL.md`. Correções e ports da 0.1.1 mantidos.
+- [x] `out/wwe-svr-collection-0.1.2.zip` (220.497.004 bytes, `F8C4115919865324A95F8898FB0246E6AE4EFDEC261DB13D81D2C6A63D2F38FC`). Substitui o `Collection-Windows-x64-v0_1_2-teste.zip` de 04/12.
+- [ ] Teste e aprovação visual do usuário. Não publicada.
+
 ## 0.1.1 final (não publicada) — 22/12/2026
 
 - [x] r3 aprovado pelo usuário em jogo.

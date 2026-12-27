@@ -20,7 +20,7 @@
 #include "proton.h"   // proton049
 
 #define COGBOX_VERSION "0.6.9"
-#define COLLECTION_VERSION "0.1.1"   // WWE SmackDown vs. Raw Collection (canto da biblioteca, aba SOBRE)
+#define COLLECTION_VERSION "0.1.2"   // WWE SmackDown vs. Raw Collection (canto da biblioteca, aba SOBRE)
 #define COGBOX_NAME "WWE SmackDown vs. Raw Collection"
 
 namespace gs = cogbox::gears;
@@ -182,7 +182,6 @@ void backdrop_draw(App &a, ImDrawList *dl, ImVec2 size, int g, float alpha);
 std::vector<int> library_games(const App &a);
 int library_slot(const App &a, int g);
 int art_download_poll();
-void art_download_missing(const App &a);
 // page.cpp
 void page_draw(App &a, ImVec2 size);
 // fabricator_ui.cpp: the FABRICATOR screen (LIBRARY, STORE, CREATOR), and a file or folder dropped on it (the CREATOR
