@@ -4,7 +4,8 @@
 - [x] `out/wwe-svr-collection-0.1.2.zip` (220.532.906 bytes, `14A13944034C4E71BCAA52E0C13FDC4CCFE6FCE1FA93DBDC8F0C40D4A092D000`). Substitui o `Collection-Windows-x64-v0_1_2-teste.zip` de 04/12.
 - [x] Ícone do `WWECollection.exe` (arquivo, janela, barra de tarefas) com o símbolo da WWE, a pedido do usuário. O launcher não tem ícone na bandeja.
 - [x] Preparada para publicação: sem dados pessoais no código, nos commits e no ZIP; textos revisados; texto da release em `out/publicacao-0.1.2/`.
-- [ ] Teste do usuário nos jogos e ordem para publicar.
+- [x] Publicada em 27/12/2026 por ordem do usuário: `main` em c687973 e release `v0.1.2`; download público com o mesmo SHA-256 e botão ATUALIZAR PARA 0.1.2 visto na 0.1.1.
+- [ ] Jogos abertos nesta versão: sem registro de teste.
 
 ## 0.1.1 final (publicada) — 22/12/2026
 
