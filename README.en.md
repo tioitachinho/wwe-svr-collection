@@ -32,7 +32,7 @@ The interface follows COGBox's layout: a carousel of the four games, mouse, keyb
 
 **Profiles and saves** backs up and restores saves. Profiles are created, switched and deleted from the player plate at the top of the library; deleting asks first and moves the profile's folder to `_old-files`. **Content** registers the ISO (or searches a folder for the ISOs), imports DLC (2009–2011), opens the 2011 native tools (Mod Maker, music, entrance movies) and gathers everything about each game's port: installed version, update, what's new in the latest version with its release date, and the report-a-problem button. **About** shows versions, credits, licenses, the interface language (Portuguese or English), the Collection's own update (version, check now, what's new in the latest version with its release date) and **Relatar um problema do launcher** (Report a launcher problem), which opens the Collection's GitHub Issues page. Every button shows a tip with its purpose on mouse-over. COGBox's Achievements, Social and Fabricator are not part of the Collection: they are services of the Gears of War games.
 
-**Covers and backgrounds.** The ZIP has no covers or backgrounds, and nothing is downloaded by itself. After adding a game's ISO, choose it in the carousel and click **BAIXAR CAPAS** (DOWNLOAD COVERS): the launcher downloads that game's cover and background, first from the restored artwork published in this project's `artes` GitHub release; failing that, the LaunchBox Games Database and the community x360db database. You can drop your own picture on the window to replace the selected game's cover.
+**Covers and backgrounds.** The ZIP has no covers or backgrounds, and nothing is downloaded by itself. After adding a game's ISO, choose it in the carousel and click **BAIXAR CAPAS** (GET BOX ART in the English interface): the launcher downloads that game's cover and background, first from the restored artwork published in this project's `artes` GitHub release; failing that, the LaunchBox Games Database and the community x360db database. You can drop your own picture on the window to replace the selected game's cover.
 
 **Music.** The **MÚSICA** button (or the M key) turns the menu music on and off, as in COGBox. The music is read from your own copy of the game: the 2008, 2009 and 2010 soundtrack tracks come from the ISO, decoded by the FFmpeg shipped with the package, and the 19 2011 menu songs come from the 2011 installation, through the vgmstream the port itself ships. Without a registered ISO, nothing plays.
 
@@ -57,11 +57,11 @@ Each `ports/<year>` folder carries its release's own licenses and notices and a 
 
 The package is Windows x64, built with the Windows SDK. The creator's test PC is an AMD Ryzen 7 2700, NVIDIA GeForce GTX 1060 6 GB and 8 GB of RAM; this is not an official requirement.
 
-This version's tests are summarised in `CHANGELOG.md`. They cover starting each game and returning to the launcher in isolated copies, not full gameplay. Back up your saves before using features that write data. The package's SHA-256 manifest is `SHA256SUMS.csv`.
+This version's tests are summarised in `CHANGELOG.md`. They do not cover full gameplay. Back up your saves before using features that write data. The package's SHA-256 manifest is `SHA256SUMS.csv`.
 
 ## AI-assisted development
 
-The project was led by a person with no prior programming training or knowledge. ChatGPT helped with planning and writing instructions; OpenAI Codex made code changes; Claude (Anthropic) reviewed the project state and documentation and made the code and packaging changes of the 0.1.0 refinement. The creator set the goals, evaluated the results and approved the changes. This does not claim that the creator personally wrote all the code or reviewed every line.
+The project was led by a person with no prior programming training or knowledge. ChatGPT helped with planning and writing instructions; OpenAI Codex made code changes; Claude (Anthropic) reviewed the project state and documentation and made the code and packaging changes from version 0.1.0 onwards. The creator set the goals, evaluated the results and approved the changes. This does not claim that the creator personally wrote all the code or reviewed every line.
 
 ## Credits and licenses
 

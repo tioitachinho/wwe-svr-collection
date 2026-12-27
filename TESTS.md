@@ -1,12 +1,13 @@
 ## 0.1.2 (teste local) — 27/12/2026
 
-**Automatizados** (`out/wwe-svr-collection-0.1.2.zip`, SHA-256 `EFEAEB08D3FF277E193A9A5CDEE9FA44C3B34C52407D4464031BE60B8E1E4E47`)
+**Automatizados** (`out/wwe-svr-collection-0.1.2.zip`, SHA-256 `14A13944034C4E71BCAA52E0C13FDC4CCFE6FCE1FA93DBDC8F0C40D4A092D000`)
 - Builds do zero: 0 erros; `ctest` do backend 3/3. `Collection.exe` e ports iguais aos da 0.1.1.
 - ZIP: 399 arquivos, 398 conferidos, 0 divergências; sem ISO/XEX/PAC/APK/DLSS. Defender: nenhuma ameaça nos programas da coleção.
 - Pasta extraída: abrir não baixa nada; BAIXAR CAPAS no 2009 sem ISO mostra o aviso e não baixa nada; no 2008 com ISO real baixa só a capa e o fundo dele, e as artes aparecem ao reabrir (capturas).
 - Atualização de uma cópia sintética da 0.1.1 publicada para a 0.1.2 e reversão: código 0; save, `Collection.ini`, TOML e capa preservados.
 
-- Ícone: extraído do `WWECollection.exe` (16 a 256 px, conferido em imagem) e lido da janela aberta (classe da janela, 32 px): símbolo da WWE nos dois. O teste de atualização e o das capas foram feitos no pacote anterior desta versão, que só difere no ícone e nos textos.
+- Ícone: extraído do `WWECollection.exe` (16 a 256 px, conferido em imagem) e lido da janela aberta (classe da janela, 32 px): símbolo da WWE nos dois. O teste das capas foi feito no primeiro pacote desta versão, que só difere no ícone e nos textos.
+- ZIP final: integridade, dados pessoais (0 achados), Defender no ZIP inteiro, abertura do launcher, atualização da 0.1.1 e reversão refeitos.
 
 **Não testado:** jogos abertos nesta versão.
 

@@ -39,7 +39,7 @@ A interface segue o layout do COGBox: carrossel dos quatro jogos, mouse, teclado
 ## Atualizações
 
 - **Ports:** a Collection avisa quando o autor publica uma versão nova de um port. Em **Configurações > Conteúdo**, **Atualizar port** baixa a versão do GitHub do autor, confere o arquivo e troca só os programas do port, com volta automática se algo falhar.
-- **Collection:** quando sai uma versão nova, o botão vermelho **ATUALIZAR PARA** aparece no alto da biblioteca: um clique baixa, confere e instala, e a Collection fecha e abre de novo sozinha. Em **Configurações > Sobre** também dá para escolher o ZIP de uma versão nova para atualizar, ou desfaça a última atualização. O mesmo pode ser feito na pasta da coleção com `powershell -NoProfile -ExecutionPolicy Bypass -File .\Update-Collection.ps1 -Package <zip> -Sha256 <hash>` (e `-Rollback` para desfazer). A atualização preserva a ISO, a extração do 2011, saves, DLC, mods, músicas, a configuração de cada port (`svr<ano>.toml`), os ports que você já atualizou, `covers/`, `Collection.ini` e `WWECollection.ini`, e guarda uma cópia do que substituir em `update-backups/`.
+- **Collection:** quando sai uma versão nova, o botão vermelho **ATUALIZAR PARA** aparece no alto da biblioteca: um clique baixa, confere e instala, e a Collection fecha e abre de novo sozinha. Em **Configurações > Sobre** também dá para escolher o ZIP de uma versão nova para atualizar, ou desfazer a última atualização. O mesmo pode ser feito na pasta da coleção com `powershell -NoProfile -ExecutionPolicy Bypass -File .\Update-Collection.ps1 -Package <zip> -Sha256 <hash>` (e `-Rollback` para desfazer). A atualização preserva a ISO, a extração do 2011, saves, DLC, mods, músicas, a configuração de cada port (`svr<ano>.toml`), os ports que você já atualizou, `covers/`, `Collection.ini` e `WWECollection.ini`, e guarda uma cópia do que substituir em `update-backups/`.
 - Feche a Collection e os jogos antes de atualizar.
 
 ## Ports incluídos
@@ -57,11 +57,11 @@ Cada pasta `ports/<ano>` traz as licenças e avisos da própria release e um `SO
 
 O pacote é Windows x64, compilado com o Windows SDK. O computador de teste do criador é AMD Ryzen 7 2700, NVIDIA GeForce GTX 1060 6 GB e 8 GB de RAM; isso não é requisito oficial.
 
-Os testes desta versão estão resumidos em `CHANGELOG.md`. Eles cobrem a abertura de cada jogo e o retorno ao launcher em cópias isoladas, não gameplay completo. Faça backup dos seus saves antes de usar funções que gravam dados. O manifesto SHA-256 do pacote é `SHA256SUMS.csv`.
+Os testes desta versão estão resumidos em `CHANGELOG.md`. Eles não cobrem gameplay completo. Faça backup dos seus saves antes de usar funções que gravam dados. O manifesto SHA-256 do pacote é `SHA256SUMS.csv`.
 
 ## Desenvolvimento assistido por IA
 
-O projeto foi conduzido por uma pessoa sem formação ou conhecimentos prévios de programação. O ChatGPT auxiliou no planejamento e na elaboração de instruções; o OpenAI Codex executou alterações de código; o Claude (Anthropic) revisou o estado do projeto e a documentação e executou as alterações de código e de empacotamento do refino da versão 0.1.0. O criador definiu os objetivos, avaliou os resultados e aprovou as alterações incorporadas. Esta descrição não afirma que o criador escreveu pessoalmente todo o código ou revisou individualmente cada linha.
+O projeto foi conduzido por uma pessoa sem formação ou conhecimentos prévios de programação. O ChatGPT auxiliou no planejamento e na elaboração de instruções; o OpenAI Codex executou alterações de código; o Claude (Anthropic) revisou o estado do projeto e a documentação e executou as alterações de código e de empacotamento a partir da versão 0.1.0. O criador definiu os objetivos, avaliou os resultados e aprovou as alterações incorporadas. Esta descrição não afirma que o criador escreveu pessoalmente todo o código ou revisou individualmente cada linha.
 
 ## Créditos e licenças
 

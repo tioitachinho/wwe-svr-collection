@@ -1,10 +1,11 @@
 # Changelog
 
-## 0.1.2 Early Access
+## 0.1.2 Early Access — 2026-12-27
 
 - Covers and backgrounds are no longer downloaded by themselves (not at startup either): after adding a game's ISO, BAIXAR CAPAS downloads the cover and background of the game chosen in the carousel, one game at a time, from the same sources and with the same code as before (COGBox's art download).
 - The library's top-left corner shows the WWE symbol (Wikimedia Commons, PD-textlogo, trademark of WWE; see LEGAL.md) in place of the ring mark, and the name SMACKDOWN VS RAW drawn in the style of the games' logo (blue and red, slanted, outlined, VS in a badge).
 - `WWECollection.exe` uses the same WWE symbol as its icon (file, window and taskbar), made by `frontend/tools/make_wwe_icon.ps1`.
+- Tested on Windows x64: package integrity, cover download with and without an ISO, and the update from 0.1.1 with rollback. The ports, the backend and the code that starts the games are the same as in 0.1.1; the automated tests of this version did not open the games.
 
 ## 0.1.1 Early Access — 2026-12-22
 
