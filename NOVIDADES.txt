@@ -3,6 +3,7 @@ WWE SmackDown vs. Raw Collection - o que mudou em cada versão (a primeira seç�
 ## 0.1.2
 - Capas e fundos não são mais baixados sozinhos: adicione a ISO, escolha o jogo no carrossel e clique em BAIXAR CAPAS (um jogo de cada vez).
 - O canto da biblioteca tem o símbolo da WWE e o nome SMACKDOWN VS RAW no estilo do logo das capas.
+- O programa e a barra de tarefas usam o mesmo símbolo da WWE como ícone.
 
 ## 0.1.1
 - Perfis: botão EXCLUIR ao lado de cada perfil (placa do jogador > PERFIS). Pede confirmação; nada é apagado: a pasta do perfil vai para a pasta _old-files da coleção.
