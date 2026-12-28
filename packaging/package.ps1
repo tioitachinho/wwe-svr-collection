@@ -285,6 +285,8 @@ if ($FullUi) {
         'Install-PortRelease.ps1' = Join-Path $PSScriptRoot 'Install-PortRelease.ps1'
         'Apply-CollectionUpdate.ps1' = Join-Path $PSScriptRoot 'Apply-CollectionUpdate.ps1'
         'Update-Collection.ps1'  = Join-Path $PSScriptRoot 'Update-Collection.ps1'
+        # RecompLauncher: o recomplauncher.json do repositorio no topo do ZIP, ao lado do WWECollection.exe
+        'recomplauncher.json'    = Join-Path $root 'recomplauncher.json'
     }
 
     $stagingSource = Get-Item -LiteralPath $ReleaseStaging
