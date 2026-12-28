@@ -744,8 +744,72 @@ void overlay_poll(App &a)
     else if (a.overlay && ours) overlay_close(a, true);
 }
 
+// 0.1.3: os ports 2008-2010 abrem sem icone na janela e na barra de tarefas (os exes deles nao tem nenhum; o 2011 tem o
+// seu). Sem mexer nos executaveis: enquanto um deles roda, a colecao poe na janela do jogo (WM_SETICON, grande e pequeno)
+// o simbolo da WWE que ja e o icone do WWECollection.exe (collection.rc). Confere a cada segundo, porque o port pode
+// recriar a janela (tela cheia, troca de modo).
+static HICON g_gameIconBig = nullptr, g_gameIconSmall = nullptr;
+static bool game_icons_load()
+{
+    if (g_gameIconBig) return true;
+    static bool tried = false;
+    if (tried) return false;
+    tried = true;
+    const HINSTANCE self = GetModuleHandleW(nullptr);
+    g_gameIconBig = (HICON)LoadImageW(self, MAKEINTRESOURCEW(1), IMAGE_ICON, GetSystemMetrics(SM_CXICON), GetSystemMetrics(SM_CYICON), 0);
+    g_gameIconSmall = (HICON)LoadImageW(self, MAKEINTRESOURCEW(1), IMAGE_ICON, GetSystemMetrics(SM_CXSMICON), GetSystemMetrics(SM_CYSMICON), 0);
+    if (!g_gameIconSmall) g_gameIconSmall = g_gameIconBig;
+    return g_gameIconBig != nullptr;
+}
+
+struct IconSearch { std::wstring exe; int count, windows; };
+static BOOL CALLBACK icon_window(HWND h, LPARAM lp)
+{
+    auto *s = reinterpret_cast<IconSearch *>(lp);
+    if (!IsWindowVisible(h) || GetWindow(h, GW_OWNER)) return TRUE;
+    DWORD pid = 0;
+    GetWindowThreadProcessId(h, &pid);
+    HANDLE p = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, FALSE, pid);
+    if (!p) return TRUE;
+    wchar_t path[MAX_PATH * 2];
+    DWORD n = (DWORD)std::size(path);
+    const bool named = QueryFullProcessImageNameW(p, 0, path, &n) != 0;
+    CloseHandle(p);
+    if (!named) return TRUE;
+    const wchar_t *base = wcsrchr(path, L'\\');
+    base = base ? base + 1 : path;
+    // (svr2008.exe ou svr2008_vulkan.exe: o nome do port sem o .exe, no começo)
+    if (_wcsnicmp(base, s->exe.c_str(), s->exe.size()) != 0) return TRUE;
+    // o icone da janela e o nosso? se nao for (janela nova, ou o port trocou), poe de novo
+    DWORD_PTR iconBig = 0, iconSmall = 0;
+    SendMessageTimeoutW(h, WM_GETICON, ICON_BIG, 0, SMTO_ABORTIFHUNG, 200, &iconBig);
+    SendMessageTimeoutW(h, WM_GETICON, ICON_SMALL, 0, SMTO_ABORTIFHUNG, 200, &iconSmall);
+    if ((HICON)iconBig != g_gameIconBig || (HICON)iconSmall != g_gameIconSmall) {
+        SendMessageTimeoutW(h, WM_SETICON, ICON_BIG, (LPARAM)g_gameIconBig, SMTO_ABORTIFHUNG, 200, nullptr);
+        SendMessageTimeoutW(h, WM_SETICON, ICON_SMALL, (LPARAM)g_gameIconSmall, SMTO_ABORTIFHUNG, 200, nullptr);
+        s->count++;
+    }
+    s->windows++;
+    return TRUE;
+}
+
+static void game_icon_poll(App &a)
+{
+    static Uint64 next = 0;
+    if (!a.run.proc || !a.run.collectionAction.empty() || a.run.game < 0 || a.run.game == G_GEARS1) return;
+    const Uint64 now = SDL_GetTicks();
+    if (now < next) return;
+    next = now + 1000;
+    if (!game_icons_load()) return;
+    std::wstring stem = widen(game_def(a.run.game).exeName);
+    if (stem.size() > 4) stem.resize(stem.size() - 4);
+    IconSearch s{ stem, 0, 0 };
+    EnumWindows(icon_window, reinterpret_cast<LPARAM>(&s));
+}
+
 void play_poll(App &a)
 {
+    game_icon_poll(a);   // 0.1.3
     if (a.raiseUntil) {   // to-do 20
         // review 0.4.5: at most every 250 ms, and given up once another program has the front (the player chose it)
         static uint64_t next = 0;

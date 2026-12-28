@@ -1,3 +1,11 @@
+## 0.1.3 (teste local) — 28/12/2026
+
+**Automatizados** (`out/wwe-svr-collection-0.1.3.zip`, SHA-256 `E457E5E8EDD2A0558F02583270E96AC78FEED3659F0CA20BD4D7BCC83F757B23`)
+- Build do frontend: 0 erros. `Collection.exe` e ports iguais aos da 0.1.2. ZIP: 398 arquivos conferidos, 0 divergências. Defender: nenhuma ameaça nos programas da coleção.
+- Ícone, com uma janela de teste no lugar do `svr2008.exe`, `svr2009.exe` e `svr2010.exe` e JOGAR clicado pelo launcher: posto em até 1 s nos três; retirado de propósito aos 4 s, voltou em até 1 s.
+
+**Não testado:** o ícone nos jogos de verdade.
+
 ## 0.1.2 (teste local) — 27/12/2026
 
 **Automatizados** (`out/wwe-svr-collection-0.1.2.zip`, SHA-256 `14A13944034C4E71BCAA52E0C13FDC4CCFE6FCE1FA93DBDC8F0C40D4A092D000`)

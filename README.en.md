@@ -1,4 +1,4 @@
-# WWE SmackDown vs. Raw Collection 0.1.2 Early Access
+# WWE SmackDown vs. Raw Collection 0.1.3 Early Access
 
 The Collection brings the PC ports of WWE SmackDown vs. Raw 2008, 2009, 2010 and 2011 together in one interface. The main application is `WWECollection.exe`; `Collection.exe` ships next to it as the configuration and launch backend.
 

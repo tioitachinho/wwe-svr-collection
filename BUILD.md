@@ -1,3 +1,7 @@
+# 0.1.3
+
+Igual à 0.1.2 abaixo (mesmos ports e mesmo `Collection.exe`), com `-Name wwe-svr-collection-0.1.3`.
+
 # 0.1.2
 
 Igual à 0.1.1 abaixo (mesmos ports e mesmo `Collection.exe`), com `-Name wwe-svr-collection-0.1.2`.

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.3 Early Access
+
+- SvR 2008, 2009 and 2010: while a game started from the Collection runs, its window and taskbar button show the WWE symbol (the ports' executables have no icon). The Collection sets it on the window from outside; the ports' files are not changed. SvR 2011 keeps its own icon.
+
 ## 0.1.2 Early Access — 2026-12-27
 
 - Covers and backgrounds are no longer downloaded by themselves (not at startup either): after adding a game's ISO, BAIXAR CAPAS downloads the cover and background of the game chosen in the carousel, one game at a time, from the same sources and with the same code as before (COGBox's art download).

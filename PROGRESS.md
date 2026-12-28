@@ -1,3 +1,11 @@
+## 0.1.3 (teste local, só o ícone nos jogos) — 28/12/2026
+
+- [x] Ícone (símbolo da WWE) na janela e na barra de tarefas do 2008, 2009 e 2010, posto pelo launcher a cada segundo (da `v0.1.3-correcoes`, agora com o ícone do próprio `WWECollection.exe`). Sem a tradução.
+- [x] `out/wwe-svr-collection-0.1.3.zip` (220.532.668 bytes, `E457E5E8EDD2A0558F02583270E96AC78FEED3659F0CA20BD4D7BCC83F757B23`). Substitui o `Collection-Windows-x64-v0_1_3-teste-r2.zip`.
+- [ ] Teste do usuário nos três jogos. Não publicada.
+- Tradução (análise de 28/12): 2009 pela pasta `mods`; 2008 e 2010 por pasta extraída da ISO; no 2011 o port desliga o online se o `string.pac` mudar. Espera decisão do usuário.
+- Ports novos fora deste pacote: 2009 v4.2 e 2010 v3.2 (27/12/2026).
+
 ## 0.1.2 (teste local, sobre a 0.1.1 publicada) — 27/12/2026
 
 - [x] Mudanças da 0.1.2 de 04/12 (`3f950a8`) aplicadas sobre o `main` publicado (`aab3235`): capas só pelo BAIXAR CAPAS, símbolo da WWE, nome no estilo SvR, `LEGAL.md`. Correções e ports da 0.1.1 mantidos.

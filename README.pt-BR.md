@@ -1,4 +1,4 @@
-# WWE SmackDown vs. Raw Collection 0.1.2 Early Access
+# WWE SmackDown vs. Raw Collection 0.1.3 Early Access
 
 A Collection reúne em uma única interface os ports de PC de WWE SmackDown vs. Raw 2008, 2009, 2010 e 2011. O aplicativo principal é `WWECollection.exe`; `Collection.exe` acompanha o pacote como backend de configuração e inicialização.
 
