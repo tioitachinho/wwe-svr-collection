@@ -4,7 +4,7 @@ O usuário ouviu a música do 2007 na 0.1.4.1 r1, pediu a versão mostrada como 
 
 - [x] `out/publicacao-0.1.4-corrigida/wwe-svr-collection-0.1.4.zip` (267.176.462 bytes, `5798B2A6BD3FF9FE2F7B3990C276E7ED8E57174207BD8A57E9B94EF60F6DABF9`); o download público tem o mesmo SHA-256. O antigo (3 downloads) está em `out/publicacao-0.1.4`. A tag não mudou.
 - [x] Quem já tinha a 0.1.4 não recebe aviso (o launcher compara só o número); está nas notas da release.
-- [ ] Código da correção no `main`: falta a autorização do usuário.
+- [x] Código da correção no `main` (`950e461`), autorizado pelo usuário.
 
 ## 0.1.4.1 r1 (música do 2007 na biblioteca) — 30/12/2026
 

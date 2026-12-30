@@ -82,7 +82,13 @@ A autorização para a 4.1 foi cumprida. As demais subetapas aguardam autorizaç
 ### Versões depois da 0.1.3 (decisão do usuário, 30/12/2026)
 
 - **0.1.4:** SvR 2007 no launcher, como os outros jogos, e tradução para português do 2010 e do 2007 com as regras da do 2009. Só pacote de teste até o usuário aprovar.
-- **0.1.5:** mudança do visual do launcher. Não começar antes da 0.1.4 aprovada.
+- **0.1.5:** mudança do visual do launcher e ícones L1/R1 (LB/RB no controle de Xbox) em dois lugares, pedidos pelo usuário em 30/12/2026: nas abas das configurações (L1 à esquerda da primeira, R1 à direita da última) e na biblioteca, onde alternam entre JOGAR e CONFIGURAÇÕES. PlayStation mostra L1/R1, Xbox mostra LB/RB; sem controle, somem. L1/R1 já funcionam nas duas telas (`page.cpp`, `front.cpp`); falta mostrar os ícones. Estilo escolhido pelo usuário em 30/12/2026: a prévia v3 de 02/12 (abaixo), com o fundo menos desfocado. **Não começar antes de o usuário mandar.** A aba CONQUISTAS do rascunho antigo só entra se o usuário quiser.
+  - Estilo v3 (descrição passada pelo assistente do projeto; a imagem não está neste PC): título no estilo do logo SmackDown VS. RAW com "COLLECTION" espaçado embaixo; faixa fina no topo vermelha, dourada e azul; linha dupla vermelha/azul acima da barra de atalhos, que fica embaixo.
+  - Jogo escolhido: nome grande em branco com o ano em dourado, etiqueta vermelha inclinada com o ano e números gigantes do ano translúcidos atrás. Capas em fileira à direita, a selecionada maior e com moldura dourada. Incluir o 2007.
+  - Botões: JOGAR vermelho inclinado, CONFIGURAÇÕES cinza-escuro inclinado, caixa alta condensada; no topo, botões pequenos arredondados (Música, Baixar capas, Sair). Avisos em cartões escuros que somem.
+  - Fundo: arte do jogo escolhido com transição suave, escurecida nas bordas. O usuário pediu menos desfoque: arte reconhecível, mas suave (partir de cerca de metade do desfoque da v3), sem perder a leitura do texto.
+  - Conferir na prévia: a descrição traz SmackDown em vermelho e RAW em azul; no launcher atual e nos logos dos jogos é o contrário.
+  - Primeiro passo, quando autorizado: imagem de prévia para o usuário aprovar o desfoque, antes de mexer no launcher.
 - **2008 e 2011:** sem tradução por enquanto. O 2008 não tem suporte a mods; o do 2011 depende da resposta do autor do port ao pedido que o usuário envia.
 
 ## Regras entre sessões
