@@ -20,7 +20,7 @@
 #include "proton.h"   // proton049
 
 #define COGBOX_VERSION "0.6.9"
-#define COLLECTION_VERSION "0.1.4"   // WWE SmackDown vs. Raw Collection (canto da biblioteca, aba SOBRE)
+#define COLLECTION_VERSION "0.1.5"   // WWE SmackDown vs. Raw Collection (canto da biblioteca, aba SOBRE)
 #define COGBOX_NAME "WWE SmackDown vs. Raw Collection"
 
 namespace gs = cogbox::gears;
@@ -165,6 +165,10 @@ bool untested_version(const App &a, int g);
 void report_share(App &a, int g, const std::string &zip, const std::string &what);
 // Job 523: a controller button's name for the connected pad - "A" on Xbox, "Cross" on PlayStation (A B X Y LB RB Back Start).
 const char *pad_name(const App &a, const char *xbox);
+// 0.1.5 (front.cpp): a barra de atalhos no pe da janela. kind 0 = botao do controle (nome do Xbox), 1 = tecla
+struct LegendItem { int kind; const char *key; std::string label; };
+float legend_height();
+void legend_draw(App &a, ImDrawList *dl, ImVec2 size, std::vector<LegendItem> it);
 bool pad_capturing(const App &a);   // 0.6.3: the controller layout list is waiting for a button (see App::padCaptureFrame)
 void set_borderless(App &a, bool on);   // job 523: saved in CogBox.ini [Window] Borderless
 void set_fullscreen(App &a, bool on);   // job 523: saved in CogBox.ini [Window] Fullscreen

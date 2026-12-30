@@ -25,7 +25,31 @@ static const float kCoverAspect = 0.70f;      // an Xbox 360 case: about 0.70 wi
 static const float kDepth = 0.075f;           // the case's thickness, per height
 
 // ---- covers ----------------------------------------------------------------------------------------------------------
-static SDL_Texture *load_texture(SDL_Renderer *ren, const std::string &path, int &w, int &h)
+// 0.1.5: o fundo dos jogos com um desfoque leve (o nivel escolhido pelo usuario: 2 px numa janela de 1280). Tres medias
+// moveis por linha e por coluna, que juntas dao um desfoque suave; so a copia na memoria muda, nunca o arquivo da arte.
+static void soften(unsigned char *px, int w, int h)
+{
+    const float sigma = 2.0f * w / 1280.0f;
+    const int r = std::max(1, (int)(sqrtf(4.0f * sigma * sigma + 1.0f) * 0.5f));   // (3 passagens de largura 2r + 1)
+    std::vector<unsigned char> line((size_t)std::max(w, h) * 4);
+    auto run = [&](unsigned char *p, int n, size_t step) {
+        for (int pass = 0; pass < 3; pass++) {
+            for (int i = 0; i < n; i++) memcpy(&line[(size_t)i * 4], p + i * step, 4);
+            for (int c = 0; c < 3; c++) {
+                int sum = 0;
+                for (int k = -r; k <= r; k++) sum += line[(size_t)std::clamp(k, 0, n - 1) * 4 + c];
+                for (int i = 0; i < n; i++) {
+                    p[i * step + c] = (unsigned char)((sum + r) / (2 * r + 1));
+                    sum += line[(size_t)std::min(i + r + 1, n - 1) * 4 + c] - line[(size_t)std::max(i - r, 0) * 4 + c];
+                }
+            }
+        }
+    };
+    for (int y = 0; y < h; y++) run(px + (size_t)y * w * 4, w, 4);
+    for (int x = 0; x < w; x++) run(px + (size_t)x * 4, h, (size_t)w * 4);
+}
+
+static SDL_Texture *load_texture(SDL_Renderer *ren, const std::string &path, int &w, int &h, bool soft = false)
 {
     std::string data;
     if (!read_file(path, data, 32u << 20)) return nullptr;
@@ -44,6 +68,7 @@ static SDL_Texture *load_texture(SDL_Renderer *ren, const std::string &path, int
                 }
         w = nw; h = nh;
     }
+    if (soft) soften(px, w, h);
     SDL_Texture *t = SDL_CreateTexture(ren, SDL_PIXELFORMAT_ABGR8888, SDL_TEXTUREACCESS_STATIC, w, h);
     if (t) {
         SDL_UpdateTexture(t, nullptr, px, w * 4);
@@ -66,7 +91,7 @@ struct CoverFileStamp {
 
 template<size_t N>
 static void refresh_cover(App &a, Cover &cover, const std::string &base,
-                          const char *const (&suffixes)[N], std::array<CoverFileStamp, N> &previous, bool force)
+                          const char *const (&suffixes)[N], std::array<CoverFileStamp, N> &previous, bool force, bool soft = false)
 {
     std::array<CoverFileStamp, N> current{};
     for (size_t i = 0; i < N; ++i) {
@@ -85,7 +110,7 @@ static void refresh_cover(App &a, Cover &cover, const std::string &base,
     cover = Cover{};
     for (size_t i = 0; i < N; ++i) {
         if (!current[i].present) continue;
-        cover.tex = load_texture(a.ren, base + suffixes[i], cover.w, cover.h);
+        cover.tex = load_texture(a.ren, base + suffixes[i], cover.w, cover.h, soft);
         if (cover.tex) break;
     }
 }
@@ -100,7 +125,7 @@ static void update_covers(App &a, bool force)
     for (int g = 0; g < G_ALL; ++g) {
         const auto base = join(dir, game_def(g).key);
         refresh_cover(a, a.cover[g], base, covers, coverFiles[g], force);
-        refresh_cover(a, a.backdrop[g], base, backdrops, backdropFiles[g], force);
+        refresh_cover(a, a.backdrop[g], base, backdrops, backdropFiles[g], force, true);
     }
 }
 
@@ -470,6 +495,10 @@ static void hover_tip(ImVec2 p0, ImVec2 p1, const char *text)
     ImGui::EndTooltip();
 }
 
+// 0.1.5: as medidas do desenho aprovado, em pixels de uma janela de 1280 de largura (S() conta em unidades do COGBox:
+// a janela inicial tem 1640).
+static float PX(float v) { return S(v * 1640.0f / 1280.0f); }
+
 // ---- 0.1.2: o canto da biblioteca - o simbolo da WWE e o nome no estilo do logo do SmackDown vs. Raw -------------------
 // O simbolo vem de src/gen/wwe_logo.h (tools/make_wwe_logo.py: Wikimedia Commons "File:WWE official logo.svg",
 // {{PD-textlogo}}; marca registrada da WWE - LEGAL.md). O nome e desenhado pela Colecao com a fonte do titulo (Anton):
@@ -516,31 +545,31 @@ static float wordmark_word(ImDrawList *dl, ImFont *f, float fs, ImVec2 p, const 
     return ts.x + ts.y * slant;
 }
 
-// O canto inteiro (simbolo + nome) a partir de o; altura da linha h. Devolve a largura (draw=false so mede).
+// O canto inteiro a partir de o: o simbolo e, ao lado, SMACKDOWN VS. RAW com COLLECTION espacado embaixo (0.1.5).
+// Devolve a largura (draw=false so mede).
 static float brand_draw(App &a, ImDrawList *dl, ImVec2 o, float h, bool draw)
 {
     float x = o.x;
-    const float lh = h * 1.06f, lw = lh * (float)wwe_logo_w / (float)wwe_logo_h;
+    const float lw = h * (float)wwe_logo_w / (float)wwe_logo_h;
     if (draw) {
         if (SDL_Texture *t = wwe_logo_texture(a.ren))
-            dl->AddImage((ImTextureID)(intptr_t)t, ImVec2(x, o.y - h * 0.04f), ImVec2(x + lw, o.y - h * 0.04f + lh));
+            dl->AddImage((ImTextureID)(intptr_t)t, ImVec2(x, o.y), ImVec2(x + lw, o.y + h));
     }
-    x += lw + h * 0.30f;
-    const float fs = FS(F_TITLE);
-    const float ty = o.y + (h - F_TITLE->CalcTextSizeA(fs, FLT_MAX, 0, "S").y) * 0.5f;
-    x += wordmark_word(dl, F_TITLE, fs, ImVec2(x, ty), "SMACKDOWN", IM_COL32(214, 232, 255, 255), IM_COL32(24, 78, 190, 255), draw);
-    // VS: um selo escuro com borda de metal, entre as duas palavras
-    const float vs = fs * 0.52f;
-    const ImVec2 vt = F_TITLE->CalcTextSizeA(vs, FLT_MAX, 0, "VS");
-    const float r = std::max(vt.x, vt.y) * 0.62f;
-    const ImVec2 c(x + h * 0.12f + r, o.y + h * 0.52f);
-    if (draw) {
-        dl->AddCircleFilled(c, r + S(1.5f), IM_COL32(200, 205, 215, 255), 28);
-        dl->AddCircleFilled(c, r, IM_COL32(18, 18, 24, 255), 28);
-        wordmark_word(dl, F_TITLE, vs, ImVec2(c.x - vt.x * 0.55f, c.y - vt.y * 0.5f), "VS", IM_COL32(255, 255, 255, 255), IM_COL32(170, 175, 190, 255), true);
+    x += lw + h * 0.24f;
+    const float left = x, fs = h * 0.85f, ty = o.y - h * 0.15f;
+    x += wordmark_word(dl, F_TITLE, fs, ImVec2(x, ty), "SMACKDOWN", IM_COL32(140, 184, 255, 255), IM_COL32(48, 112, 240, 255), draw) + h * 0.06f;
+    const float vs = fs * 0.62f;
+    x += wordmark_word(dl, F_TITLE, vs, ImVec2(x, ty + (fs - vs) * 0.78f), "VS.", IM_COL32(255, 255, 255, 255), IM_COL32(214, 220, 232, 255), draw) + h * 0.06f;
+    x += wordmark_word(dl, F_TITLE, fs, ImVec2(x, ty), "RAW", IM_COL32(255, 104, 112, 255), IM_COL32(222, 28, 52, 255), draw);
+    if (draw) {   // COLLECTION: as letras repartidas pela largura do nome
+        const char *word = "COLLECTION";
+        const float cs = h * 0.35f, step = (x - left - h * 0.36f) / 9.0f;
+        for (int i = 0; word[i]; i++) {
+            const char one[2] = { word[i], 0 };
+            dl->AddText(F_HEAD, cs, ImVec2(left + step * i + S(1), o.y + h * 0.66f + S(1)), IM_COL32(0, 0, 0, 170), one);
+            dl->AddText(F_HEAD, cs, ImVec2(left + step * i, o.y + h * 0.66f), IM_COL32(207, 214, 230, 255), one);
+        }
     }
-    x = c.x + r + h * 0.14f;
-    x += wordmark_word(dl, F_TITLE, fs, ImVec2(x, ty), "RAW", IM_COL32(255, 132, 118, 255), IM_COL32(176, 12, 24, 255), draw);
     return x - o.x;
 }
 
@@ -608,7 +637,7 @@ void backdrop_draw(App &a, ImDrawList *dl, ImVec2 size, int g, float alpha)
     float s = std::max(size.x / b.w, size.y / b.h), w = b.w * s, h = b.h * s;
     ImVec2 p((size.x - w) * 0.5f, (size.y - h) * 0.5f);
     int v = (int)(255 * alpha * (hasBackdrop ? 1.0f : 0.65f));
-    dl->AddImage((ImTextureID)(intptr_t)b.tex, p, ImVec2(p.x + w, p.y + h), ImVec2(0, 0), ImVec2(1, 1), IM_COL32(150, 150, 150, v));
+    dl->AddImage((ImTextureID)(intptr_t)b.tex, p, ImVec2(p.x + w, p.y + h), ImVec2(0, 0), ImVec2(1, 1), IM_COL32(255, 255, 255, v));
 }
 
 // 0.1.1: "Excluir perfil", adapted from COGBox's profile_delete (front.cpp, 0.6.0): nothing is erased. The profile's
@@ -640,23 +669,19 @@ static float player_plate(App &a, ImDrawList *dl, ImVec2 o, bool nav, const std:
     std::string name = a.ini.get(sec, key);
     const bool unset = name.find_first_not_of(' ') == std::string::npos;
     const std::string shown = unset ? std::string(tr("Definir nome")) : name;
-    const std::string plabel = tr("JOGADOR");
-    const float h = T(40), r = h * 0.5f - S(5);
+    const float h = PX(38), r = h * 0.5f - PX(5);
     const float nameW = F_BOLD->CalcTextSizeA(FS(F_BOLD), FLT_MAX, 0, shown.c_str()).x;
-    const float lblW = F_SMALL->CalcTextSizeA(FS(F_SMALL), FLT_MAX, 0, plabel.c_str()).x;
-    const float w = S(10) + r * 2 + S(12) + std::max(nameW, lblW) + S(18);
+    const float w = PX(6) + r * 2 + PX(9) + nameW + PX(17);
     ImGui::SetCursorScreenPos(o);
     ImGui::PushItemFlag(ImGuiItemFlags_NoNav, true);   // the D-pad keeps turning the carousel
     const bool click = ImGui::InvisibleButton("##playerplate", ImVec2(w, h));
     const bool hov = ImGui::IsItemHovered();
     ImGui::PopItemFlag();
     const bool psel = a.padConnected && a.frontSel == 10;   // 0.4.6: chosen with the D-pad (top row)
-    th_plate(dl, o, ImVec2(o.x + w, o.y + h), S(6), hov || psel);
-    // GitHub #443 (Steam Deck tester: "no highlighting when hovered"): the lit plate only changed its edge and a shade -
-    // lifted under the mouse as a button is (a lighter body; the edge and rivets stay)
-    if (hov) th_plate_fill(dl, ImVec2(o.x + S(1.5f), o.y + S(1.5f)), ImVec2(o.x + w - S(1.5f), o.y + h - S(1.5f)), S(5), IM_COL32(255, 255, 255, 30));
+    dl->AddRectFilled(o, ImVec2(o.x + w, o.y + h), hov || psel ? IM_COL32(48, 55, 72, 242) : IM_COL32(12, 16, 25, 204), h * 0.5f);
+    dl->AddRect(o, ImVec2(o.x + w, o.y + h), U(col::text, psel ? 0.95f : hov ? 0.5f : 0.2f), h * 0.5f, 0, S(psel ? 2.0f : 1.0f));
     // the badge: a dark disc, a crimson ring, the first letter (or a head-and-shoulders mark when no name is set)
-    const ImVec2 c(o.x + S(10) + r, o.y + h * 0.5f);
+    const ImVec2 c(o.x + PX(6) + r, o.y + h * 0.5f);
     dl->AddCircleFilled(c, r, U(ImVec4(0.05f, 0.05f, 0.06f, 1)), 32);
     // 0.4.6: the icon the player chose ([Profile] Icon, player_icon.cpp) in the ring; missing -> the letter as before
     SDL_Texture *icon = nullptr;
@@ -674,13 +699,10 @@ static float player_plate(App &a, ImDrawList *dl, ImVec2 o, bool nav, const std:
         dl->PathArcTo(ImVec2(c.x, c.y + r * 0.62f), r * 0.52f, 3.14159f, 6.28318f, 20);
         dl->PathFillConvex(U(col::dim));
     } else {
-        const ImVec2 ts = F_HEAD->CalcTextSizeA(FS(F_HEAD), FLT_MAX, 0, letter.c_str());
-        dl->AddText(F_HEAD, FS(F_HEAD), ImVec2(c.x - ts.x * 0.5f, c.y - ts.y * 0.5f), U(col::text), letter.c_str());
+        const ImVec2 ts = F_HEAD->CalcTextSizeA(r * 1.4f, FLT_MAX, 0, letter.c_str());
+        dl->AddText(F_HEAD, r * 1.4f, ImVec2(c.x - ts.x * 0.5f, c.y - ts.y * 0.5f), U(col::text), letter.c_str());
     }
-    const float tx = c.x + r + S(12);
-    const float ls = FS(F_SMALL), ns = FS(F_BOLD), ty = o.y + (h - ls - ns) * 0.5f;
-    dl->AddText(F_SMALL, ls, ImVec2(tx, ty), U(col::red), plabel.c_str());
-    dl->AddText(F_BOLD, ns, ImVec2(tx, ty + ls), U(unset ? col::dim : col::text), shown.c_str());
+    dl->AddText(F_BOLD, FS(F_BOLD), ImVec2(c.x + r + PX(9), o.y + (h - FS(F_BOLD)) * 0.5f), U(unset ? col::dim : col::text), shown.c_str());
     const std::string popup = "##playername";
     if (hov && !ImGui::IsPopupOpen(popup.c_str())) hover_tip(o, ImVec2(o.x + w, o.y + h),
         "Editar nome, avatar ou selecionar um perfil da coleção.");
@@ -883,6 +905,81 @@ static void pad_log(App &a, bool nav)
     }
 }
 
+// 0.1.5: a barra de atalhos no pe da janela, com a linha dupla vermelha e azul - a legenda do COGBox (0.4.6), que era so da
+// biblioteca, agora tambem nas configuracoes (page.cpp).
+float legend_height() { return PX(48); }
+void legend_draw(App &a, ImDrawList *dl, ImVec2 size, std::vector<LegendItem> it)
+{
+        const float top = size.y - legend_height();
+        dl->AddRectFilled(ImVec2(0, top), size, IM_COL32(5, 7, 13, 217));
+        dl->AddRectFilled(ImVec2(0, top), ImVec2(size.x, top + PX(2)), U(col::redHi));
+        dl->AddRectFilled(ImVec2(0, top + PX(3)), ImVec2(size.x, top + PX(5)), IM_COL32(42, 107, 255, 255));
+        if (it.empty()) return;
+        float fs = FS(F_SMALL);
+        const float gap = S(22), pad_x = S(6);
+        auto key_text = [&](const LegendItem &x) -> std::string {
+            if (x.kind != 0) return x.key;
+            if (!strcmp(x.key, "LT+RT")) return std::string(pad_name(a, "LT")) + "+" + pad_name(a, "RT");
+            return pad_name(a, x.key);
+        };
+        float ih = fs * 1.35f;
+        auto icon_w = [&](const LegendItem &x) {
+            const std::string n = key_text(x);
+            const bool face = x.kind == 0 && (!strcmp(x.key, "A") || !strcmp(x.key, "B") || !strcmp(x.key, "X") || !strcmp(x.key, "Y"));
+            return face ? ih : F_BOLD->CalcTextSizeA(fs, FLT_MAX, 0, n.c_str()).x + pad_x * 2;
+        };
+        auto measure = [&] {
+            float t = 0;
+            for (const LegendItem &x : it) t += icon_w(x) + S(6) + F_SMALL->CalcTextSizeA(fs, FLT_MAX, 0, x.label.c_str()).x + (x.label.empty() ? 0 : gap);
+            return t - gap;
+        };
+        float total = measure();
+        // review 0.4.6: a narrow window / long language - a smaller legend that fits instead of running off the edges
+        if (total > size.x - S(32)) {
+            fs *= std::max(0.6f, (size.x - S(32)) / total);
+            ih = fs * 1.35f;
+            total = measure();
+        }
+        float x0 = std::max(S(16), (size.x - total) * 0.5f);
+        const float y0 = size.y - (legend_height() - S(6)) * 0.5f - ih * 0.5f;
+        for (const LegendItem &x : it) {
+            const float w = icon_w(x);
+            const ImVec2 c(x0 + w * 0.5f, y0 + ih * 0.5f);
+            const bool face = x.kind == 0 && (!strcmp(x.key, "A") || !strcmp(x.key, "B") || !strcmp(x.key, "X") || !strcmp(x.key, "Y"));
+            if (face) {
+                const float r = ih * 0.5f;
+                if (!a.padPs) {   // Xbox: the coloured face button with its letter
+                    const ImU32 fill = !strcmp(x.key, "A") ? IM_COL32(80, 170, 60, 255) : !strcmp(x.key, "B") ? IM_COL32(200, 50, 50, 255)
+                                     : !strcmp(x.key, "X") ? IM_COL32(40, 110, 200, 255) : IM_COL32(220, 180, 40, 255);
+                    dl->AddCircleFilled(c, r, fill, 24);
+                    const ImVec2 ts = F_BOLD->CalcTextSizeA(fs, FLT_MAX, 0, x.key);
+                    dl->AddText(F_BOLD, fs, ImVec2(c.x - ts.x * 0.5f, c.y - ts.y * 0.5f), IM_COL32(255, 255, 255, 255), x.key);
+                } else {          // PlayStation: the shape on a dark button
+                    dl->AddCircleFilled(c, r, IM_COL32(40, 40, 46, 255), 24);
+                    const float q = r * 0.48f;
+                    if (!strcmp(x.key, "A")) {   // cross
+                        const ImU32 k = IM_COL32(120, 160, 230, 255);
+                        dl->AddLine(ImVec2(c.x - q, c.y - q), ImVec2(c.x + q, c.y + q), k, S(2));
+                        dl->AddLine(ImVec2(c.x - q, c.y + q), ImVec2(c.x + q, c.y - q), k, S(2));
+                    } else if (!strcmp(x.key, "B")) dl->AddCircle(c, q, IM_COL32(230, 90, 100, 255), 20, S(2));
+                    else if (!strcmp(x.key, "X")) dl->AddRect(ImVec2(c.x - q, c.y - q), ImVec2(c.x + q, c.y + q), IM_COL32(220, 120, 200, 255), 0, 0, S(2));
+                    else dl->AddTriangle(ImVec2(c.x, c.y - q), ImVec2(c.x + q, c.y + q * 0.8f), ImVec2(c.x - q, c.y + q * 0.8f), IM_COL32(60, 200, 170, 255), S(2));
+                }
+            } else {   // a key cap / shoulder, trigger, stick or menu button: its name in a rounded box
+                const std::string ns = key_text(x);
+                const char *n = ns.c_str();
+                dl->AddRectFilled(ImVec2(x0, y0), ImVec2(x0 + w, y0 + ih), IM_COL32(48, 48, 54, 255), S(4));
+                dl->AddRect(ImVec2(x0, y0), ImVec2(x0 + w, y0 + ih), IM_COL32(110, 110, 118, 255), S(4), 0, S(1));
+                const ImVec2 ts = F_BOLD->CalcTextSizeA(fs, FLT_MAX, 0, n);
+                dl->AddText(F_BOLD, fs, ImVec2(c.x - ts.x * 0.5f, c.y - ts.y * 0.5f), IM_COL32(235, 235, 235, 255), n);
+            }
+            x0 += w + S(6);
+            const ImVec2 ls = F_SMALL->CalcTextSizeA(fs, FLT_MAX, 0, x.label.c_str());
+            dl->AddText(F_SMALL, fs, ImVec2(x0, y0 + (ih - ls.y) * 0.5f), U(col::dim), x.label.c_str());
+            x0 += x.label.empty() ? 0 : ls.x + gap;
+        }
+}
+
 void front_draw(App &a, ImVec2 size)
 {
     ImDrawList *dl = ImGui::GetWindowDrawList();
@@ -957,7 +1054,9 @@ void front_draw(App &a, ImVec2 size)
 
     // the corner mark
     {
-        brand_draw(a, dl, ImVec2(S(26), S(18)), T(40), true);   // 0.1.2: simbolo da WWE + nome no estilo SvR
+        // 0.1.5: a faixa vermelha, dourada e azul no alto da janela
+        th_tape(dl, ImVec2(0, 0), size.x, PX(4));
+        brand_draw(a, dl, ImVec2(PX(26), PX(20)), PX(44), true);   // 0.1.2: simbolo da WWE + nome no estilo SvR
     }
 
     {
@@ -969,64 +1068,112 @@ void front_draw(App &a, ImVec2 size)
             profile = settings.get("Launcher", "Profile");
             refreshAt = now + 0.25;
         }
-        const float brandWidth = brand_draw(a, dl, ImVec2(S(26), S(18)), T(40), false);
-        const float plateX = S(26 + 22) + brandWidth;
-        plateRight = plateX + player_plate(a, dl, ImVec2(plateX, S(18)), nav, profile);
+        const float brandWidth = brand_draw(a, dl, ImVec2(PX(26), PX(20)), PX(44), false);
+        const float plateX = PX(26 + 28) + brandWidth;
+        plateRight = plateX + player_plate(a, dl, ImVec2(plateX, PX(23)), nav, profile);
     }
 
     if (nLib == 0) empty_draw(a, size, nav);
     else {
-        // the boxes, farthest first
-        // the box gives up height to the bigger text under it (name, status line, buttons, hint line)
-        float under = FS(F_HEAD) * 1.25f + FS(F_BODY) + T(36) + FS(F_SMALL) * 2 + S(70);   // Shagg 1 Nov: + the drop tip
-        float H = std::min(std::min(size.y * 0.56f, size.y - under - S(100)), size.x * 0.33f / kCoverAspect);
-        float cx = size.x * 0.5f, cy = S(90) + H * 0.5f, spacing = H * kCoverAspect * 1.25f;
-        std::vector<int> order(lib.begin(), lib.end());
-        auto dist = [&](int g) { return fabsf(wrap_d(library_slot(a, g) - a.carPos, nLib)); };
-        std::sort(order.begin(), order.end(), [&](int x, int y) { return dist(x) > dist(y); });
-        for (int g : order) {
-            float dd = wrap_d(library_slot(a, g) - a.carPos, nLib), ad = std::min(1.0f, fabsf(dd));
-            // 0.4.6 (Shagg 4 Nov): at most three whole covers - the front one and one each side; a fourth fades out
-            // while the carousel turns and is not drawn at all once it would be past the side ones
-            const float away = fabsf(dd);
-            if (away >= 1.5f) continue;
-            const float edgeFade = away > 1.0f ? std::max(0.0f, 1.0f - (away - 1.0f) * 2.0f) : 1.0f;
-            float scale = 1.0f - 0.30f * ad, h = H * scale;
-            float yaw = std::max(-1.0f, std::min(1.0f, dd)) * 35.0f;
-            float light = 1.0f - 0.45f * ad;
-            bool ready = a.st[g].ready == R_READY;
-            if (!ready) light *= 0.55f;
-            ImVec2 c(cx + dd * spacing, cy + (H - h) * 0.5f);
-            // a click on a side box turns to it; on the front box, plays (when ready) or opens the page
-            ImVec2 r0(c.x - h * kCoverAspect * 0.5f, c.y - h * 0.5f), r1(c.x + h * kCoverAspect * 0.5f, c.y + h * 0.5f);
-            bool hov = nav && ImGui::IsMouseHoveringRect(r0, r1) && ImGui::IsWindowHovered();
-            if (hov && ad < 0.1f) light = std::min(1.0f, light * 1.12f + 0.04f);
-            int v0 = ImGui::GetWindowDrawList()->VtxBuffer.Size;
-            draw_box(a, g, c, h, yaw, light, true);
-            // boxes not in front: see-through (Shagg 18:41), more so the further round they are
-            float alpha = (1.0f - 0.45f * ad) * edgeFade;
-            ImDrawList *bdl = ImGui::GetWindowDrawList();
-            for (int vi = v0; alpha < 0.999f && vi < bdl->VtxBuffer.Size; vi++) {
-                ImU32 &c32 = bdl->VtxBuffer[vi].col;
+        // 0.1.5: o jogo escolhido grande, com moldura dourada, e os outros em fileira a direita dele, na ordem dos anos.
+        // Girar move a fileira: quem sai da frente some para a esquerda e entra no fim dela.
+        const float legend = legend_height();
+        const float rowL = size.x * 0.482f, avail = size.x - rowL - PX(30);
+        const int others = std::max(0, nLib - 1);
+        const float kSmall = 0.392f, gapBig = PX(26), gapSmall = PX(14);
+        const float room = avail - gapBig - gapSmall * std::max(0, others - 1);
+        const float H = std::min((size.y - legend - PX(90)) * 0.56f, room / (kCoverAspect * (1.0f + kSmall * others)));
+        const float W = H * kCoverAspect, sw = W * kSmall;
+        const float cy = PX(84) + (size.y - legend - PX(84)) * 0.44f;
+        auto place = [&](float off, float &x, float &hh) {   // o centro e a altura da capa na posicao off (0 = a da frente)
+            const float first = rowL + W + gapBig + sw * 0.5f, t = std::min(1.0f, off);
+            hh = H * (1.0f + (kSmall - 1.0f) * t);
+            x = off <= 1.0f ? rowL + W * 0.5f + (first - rowL - W * 0.5f) * t : first + (off - 1.0f) * (sw + gapSmall);
+        };
+        auto cover = [&](int g, float off, float alpha, bool click) {
+            if (alpha <= 0.01f) return;
+            float x, h;
+            if (off >= 0) place(off, x, h);
+            else { x = rowL + W * 0.5f + off * W * 0.35f; h = H * (1.0f + off * 0.12f); }
+            const float ad = std::min(1.0f, fabsf(off));
+            const bool ready = a.st[g].ready == R_READY;
+            float light = (1.0f - 0.14f * ad) * (ready ? 1.0f : 0.62f);
+            const ImVec2 r0(x - h * kCoverAspect * 0.5f, cy - h * 0.5f), r1(x + h * kCoverAspect * 0.5f, cy + h * 0.5f);
+            const bool hov = click && nav && ImGui::IsMouseHoveringRect(r0, r1) && ImGui::IsWindowHovered();
+            if (hov) light = std::min(1.0f, light * 1.15f + 0.05f);
+            const int v0 = dl->VtxBuffer.Size;
+            for (int i = 6; i >= 1; i--)   // a sombra
+                dl->AddRectFilled(ImVec2(r0.x - PX(2) * i, r0.y - PX(1) * i), ImVec2(r1.x + PX(2) * i, r1.y + PX(3) * i), IM_COL32(0, 0, 0, 22), PX(4) * i);
+            draw_box(a, g, ImVec2(x, cy), h, 0, light, false);
+            const float gold = std::max(0.0f, 1.0f - ad * 2.0f);
+            if (gold > 0) {
+                for (int i = 1; i <= 5; i++)
+                    dl->AddRect(ImVec2(r0.x - PX(3 + 2.6f * i), r0.y - PX(3 + 2.6f * i)), ImVec2(r1.x + PX(3 + 2.6f * i), r1.y + PX(3 + 2.6f * i)),
+                                IM_COL32(240, 191, 76, (int)(gold * (34 - 6 * i))), PX(5 + 2 * i), 0, PX(3));
+                dl->AddRect(ImVec2(r0.x - PX(4), r0.y - PX(4)), ImVec2(r1.x + PX(4), r1.y + PX(4)), IM_COL32(240, 191, 76, (int)(255 * gold)), PX(5), 0, PX(3));
+            }
+            for (int vi = v0; alpha < 0.999f && vi < dl->VtxBuffer.Size; vi++) {
+                ImU32 &c32 = dl->VtxBuffer[vi].col;
                 c32 = (c32 & 0x00FFFFFF) | ((ImU32)(((c32 >> 24) & 0xFF) * alpha) << 24);
             }
-            if (hov && ImGui::IsMouseClicked(0)) {
-                if (ad > 0.5f) turn(a, dd > 0 ? 1 : -1);
+            if (hov && ad > 0.5f && ImGui::IsMouseClicked(0)) {   // uma capa da fileira: gira ate ela
+                const int steps = (library_slot(a, g) - library_slot(a, a.front) + nLib) % nLib;
+                for (int i = 0; i < steps; i++) turn(a, 1);
             }
             if (hov && ad < 0.1f && ImGui::IsMouseDoubleClicked(0) && ready) play_start(a, g);
+        };
+        for (int i = nLib - 1; i >= 0; i--) {
+            float off = fmodf(library_slot(a, lib[i]) - a.carPos + 2.0f * nLib, (float)nLib);
+            if (nLib > 1 && off > nLib - 1.0f) {   // entre o fim da fileira e a frente
+                const float t = off - (nLib - 1.0f);
+                cover(lib[i], (float)(nLib - 1), 1.0f - t, false);
+                cover(lib[i], t - 1.0f, t, false);
+            } else cover(lib[i], off, 1.0f, true);
         }
 
         // under the front box: what the player has, play time, then Play and Settings
         int g = a.front;
         const GameDef &gd = game_def(g);
         GameState &st = a.st[g];
-        float y = cy + H * 0.5f + S(14);
-        auto centred = [&](ImFont *f, float fs, ImVec4 c, const std::string &t, float yy) {
-            ImVec2 ts = f->CalcTextSizeA(fs, FLT_MAX, 0, t.c_str());
-            dl->AddText(f, fs, ImVec2(cx - ts.x * 0.5f, yy), U(c), t.c_str());
-            return ts.y;
+        // 0.1.5: a coluna da esquerda - o ano gigante atras, a etiqueta, o nome com o ano dourado, a situacao e os botoes
+        const float lx = PX(64), colW = rowL - PX(40) - lx;
+        const std::string full = gd.name;
+        const size_t cut = full.find(" vs.");
+        const std::string l1 = cut == std::string::npos ? full : full.substr(0, cut);
+        const std::string year = gd.year;
+        std::string l2 = cut == std::string::npos ? std::string() : full.substr(cut + 1);
+        if (l2.size() >= year.size() && l2.compare(l2.size() - year.size(), year.size(), year) == 0) l2.resize(l2.size() - year.size());
+        float ns = std::min(PX(96), H * 0.31f);
+        ns *= std::min(1.0f, colW / F_TITLE->CalcTextSizeA(ns, FLT_MAX, 0, l1.c_str()).x);
+        const float lh = ns * 0.71f;   // (a letra do titulo tem muito espaco em cima e embaixo)
+        float y = cy - PX(36) - ns * 1.10f;
+        {   // o ano gigante: desenhado pequeno e ampliado, para nao encher o atlas de letras
+            const float big = std::min(PX(400), H * 1.27f), base = big * 0.4f;
+            const ImVec2 o(PX(18), cy - big * 0.67f);
+            const int v0 = dl->VtxBuffer.Size;
+            dl->AddText(F_TITLE, base, ImVec2(0, 0), IM_COL32(255, 255, 255, 19), year.c_str());
+            for (int i = v0; i < dl->VtxBuffer.Size; i++) {
+                ImVec2 &q = dl->VtxBuffer[i].pos;
+                q = ImVec2(o.x + q.x * 2.5f + (big - q.y * 2.5f) * 0.2f, o.y + q.y * 2.5f);
+            }
+        }
+        {   // a etiqueta vermelha com o ano
+            const float ts = PX(21.5f), th = PX(28), k = th * 0.25f;
+            const float tw = F_HEAD->CalcTextSizeA(ts, FLT_MAX, 0, year.c_str()).x + PX(32);
+            dl->AddQuadFilled(ImVec2(lx + k, y), ImVec2(lx + tw, y), ImVec2(lx + tw - k, y + th), ImVec2(lx, y + th), U(col::red));
+            dl->AddText(F_HEAD, ts, ImVec2(lx + PX(16), y + (th - ts) * 0.5f), U(col::text), year.c_str());
+            y += th + PX(8);
+        }
+        auto bold = [&](ImVec2 p, ImU32 c, const std::string &t) {
+            p.y -= ns * 0.16f;
+            dl->AddText(F_TITLE, ns, ImVec2(p.x + PX(1), p.y + PX(3)), IM_COL32(0, 0, 0, 170), t.c_str());
+            dl->AddText(F_TITLE, ns, p, c, t.c_str());
+            return F_TITLE->CalcTextSizeA(ns, FLT_MAX, 0, t.c_str()).x;
         };
-        y += centred(F_HEAD, FS(F_HEAD) * 1.25f, col::text, gd.name, y) + S(2);
+        bold(ImVec2(lx, y), U(col::text), l1);
+        y += lh;
+        bold(ImVec2(lx + bold(ImVec2(lx, y), U(col::text), l2), y), U(col::amber), year);
+        y += lh + PX(14);
         std::string line, lineTip;
         switch (st.ready) {
         case R_READY:
@@ -1051,22 +1198,30 @@ void front_draw(App &a, ImVec2 size)
         }
         {
             const std::string shown = tr(line);   // 0.2.0
-            const float lw = F_BODY->CalcTextSizeA(FS(F_BODY), FLT_MAX, 0, shown.c_str()).x, y0 = y;
-            y += centred(F_BODY, FS(F_BODY), st.ready == R_READY && lineTip.empty() ? col::dim : col::amber, shown, y) + S(14);
-            if (!lineTip.empty()) hover_tip(ImVec2(cx - lw * 0.5f, y0), ImVec2(cx + lw * 0.5f, y), tr(lineTip.c_str()));
+            const bool fine = st.ready == R_READY && lineTip.empty();
+            const float lead = PX(18), fs = FS(F_BODY), y0 = y;
+            th_lamp(dl, ImVec2(lx + PX(5), y + fs * 0.55f), PX(4.5f), st.ready == R_READY ? (lineTip.empty() ? 1 : 2) : 2);
+            dl->AddText(F_BODY, fs, ImVec2(lx + lead, y), U(fine ? col::text : col::amber), shown.c_str(), nullptr, colW - lead);
+            const ImVec2 ls = F_BODY->CalcTextSizeA(fs, FLT_MAX, colW - lead, shown.c_str());
+            y += ls.y + PX(16);
+            if (!lineTip.empty()) hover_tip(ImVec2(lx, y0), ImVec2(lx + lead + ls.x, y), tr(lineTip.c_str()));
         }
 
-        float bw = T(140), bh = T(36), gap = S(14);
+        const float bh = PX(50), gap = PX(4);
         bool running = a.run.proc != nullptr, busy = a.job.state.load() == 1;
         // the controller's choice shows only while a controller is connected; A presses it
         bool sel0 = a.padConnected && a.frontSel == 0, sel1 = a.padConnected && a.frontSel == 1;
         const bool padA = nav && a.padConnected && ImGui::IsKeyPressed(ImGuiKey_GamepadFaceDown, false);
         // Collection: the first button grows to its label ("SOLTE SUA COPIA AQUI" is longer than COGBox's labels)
         const char *dropLabel = "SOLTE SUA CÓPIA AQUI";
-        const float bw0 = st.ready != R_READY && st.ready != R_NO_PORT ?
-            std::max(bw, F_HEAD->CalcTextSizeA(FS(F_HEAD), FLT_MAX, 0, dropLabel).x + S(28)) : bw;
-        const float rowW = bw0 + bw + gap;
-        ImGui::SetCursorScreenPos(ImVec2(cx - rowW * 0.5f, y));
+        auto wide = [&](const char *t) { return F_HEAD->CalcTextSizeA(FS(F_HEAD), FLT_MAX, 0, tr(t)).x + PX(68); };
+        const float bw = std::max(PX(124), wide(running ? "EM EXECUÇÃO" : "JOGAR")), bw0 = wide(dropLabel), bw1 = wide("CONFIGURAÇÕES");
+        // 0.1.5: L1 / R1 (LB / RB) dos dois lados dos botoes que eles escolhem; sem controle, nao aparecem
+        const float kh = PX(26), kl = a.padConnected ? th_pad_key(dl, ImVec2(0, 0), kh, pad_name(a, "LB"), false) + PX(6) : 0;
+        if (lx + kl * 2 + bw0 + bw1 > rowL - PX(12)) y = std::max(y, cy + H * 0.5f + PX(16));   // janela estreita: abaixo da capa
+        if (a.padConnected) th_pad_key(dl, ImVec2(lx + (kl - PX(6)) * 0.5f, y + bh * 0.5f), kh, pad_name(a, "LB"));
+        const float bx = lx + kl;
+        ImGui::SetCursorScreenPos(ImVec2(bx, y));
         if (st.ready == R_READY) {
             // A presses the choice LB / RB made (a.frontSel); Enter plays
             if (th_button_red(running ? "EM EXECUÇÃO" : "JOGAR", ImVec2(bw, bh), !running && !busy, F_HEAD, sel0) ||
@@ -1079,27 +1234,34 @@ void front_draw(App &a, ImVec2 size)
             th_button_red("JOGAR", ImVec2(bw, bh), false, F_HEAD, sel0);
         }
         ImGui::SameLine(0, gap);
-        if (th_button("CONFIGURAÇÕES", ImVec2(bw, bh), true, F_HEAD, sel1) ||
+        if (th_button("CONFIGURAÇÕES", ImVec2(bw1, bh), true, F_HEAD, sel1) ||
             (nav && (ImGui::IsKeyPressed(ImGuiKey_Tab, false) || ImGui::IsKeyPressed(ImGuiKey_GamepadFaceLeft, false) || (padA && a.frontSel == 1)))) {
             a.page = g; a.zoomTo = SCR_PAGE; a.zoomStart = now; a.tab = 0; a.barSel = -1;
         }
         if (ImGui::IsItemHovered(ImGuiHoveredFlags_DelayNormal)) ImGui::SetTooltip("%s", tr("Abre as configurações deste jogo."));
+        if (a.padConnected) {
+            const float kw = th_pad_key(dl, ImVec2(0, 0), kh, pad_name(a, "RB"), false);
+            th_pad_key(dl, ImVec2(ImGui::GetItemRectMax().x + PX(6) + kw * 0.5f, y + bh * 0.5f), kh, pad_name(a, "RB"));
+        }
         // Shagg 1 Nov: the drop tip, under the buttons (and the folder button when it shows)
         {
             // 0.4.6: the empty screen's short line; the full list of what can be dropped is its tooltip
             const std::string tip = tr("Arraste a mídia para identificar o jogo ou uma imagem para trocar a capa selecionada.");
-            const float ty = y + bh + S(14), tw = F_SMALL->CalcTextSizeA(FS(F_SMALL), FLT_MAX, 0, tip.c_str()).x;
-            const float th = centred(F_SMALL, FS(F_SMALL), col::dim, tip, ty);
-            hover_tip(ImVec2(cx - tw * 0.5f, ty), ImVec2(cx + tw * 0.5f, ty + th),
-                      "Aceita ISO, Games on Demand e pastas de mídia extraída.");
+            const float ty = y + bh + PX(22);
+            const ImVec2 ts = F_SMALL->CalcTextSizeA(FS(F_SMALL), FLT_MAX, colW, tip.c_str());
+            if (ty + ts.y <= size.y - legend_height() - PX(48)) {   // (janela baixa: nao encosta no credito do canto)
+                dl->AddText(F_SMALL, FS(F_SMALL), ImVec2(lx, ty), U(col::dim), tip.c_str(), nullptr, colW);
+                hover_tip(ImVec2(lx, ty), ImVec2(lx + ts.x, ty + ts.y),
+                          "Aceita ISO, Games on Demand e pastas de mídia extraída.");
+            }
         }
     }   // the carousel (nLib > 0)
 
     // 0.4.6 (Shagg 4 Nov): one toolbar, top right, right to left: EXIT, box art, ADD GAME, MUSIC - the launcher's own
     // actions together (EXIT was alone at the bottom left); the same keys / pad buttons as before
     {
-        const float bh = T(28), gap = S(10);
-        float y = S(22);
+        const float bh = PX(32), gap = PX(9);
+        float y = PX(26);
         float right = size.x - S(24);
         auto place = [&](float w) { right -= w; ImGui::SetCursorScreenPos(ImVec2(right, y)); const float x = right; right -= gap; return x; };
         // EXIT (asks first, like Esc / Start; to-do 21)
@@ -1109,7 +1271,7 @@ void front_draw(App &a, ImVec2 size)
             place(es.x);
             ImGui::PushItemFlag(ImGuiItemFlags_NoNav, true);   // the D-pad keeps turning the carousel
             const bool can = !a.run.proc && !a.modal.open && a.job.state.load() != 1;
-            if ((th_button((lbl + "##frontexit").c_str(), es, can, F_BOLD, a.padConnected && a.frontSel == 13) ||
+            if ((th_button_pill((lbl + "##frontexit").c_str(), es, can, F_BOLD, a.padConnected && a.frontSel == 13) ||
                  (nav && a.padConnected && a.frontSel == 13 && ImGui::IsKeyPressed(ImGuiKey_GamepadFaceDown, false))) && can)
                 ask_quit(a);
             if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled | ImGuiHoveredFlags_DelayNormal))
@@ -1121,12 +1283,12 @@ void front_draw(App &a, ImVec2 size)
             ImVec2 bs(F_BOLD->CalcTextSizeA(FS(F_BOLD), FLT_MAX, 0, label).x + S(36), bh);
             place(bs.x);
             const bool enabled = !a.run.proc && g_artState.load() == 0;
-            if (enabled && (th_button(label, bs, true, F_BOLD, a.padConnected && a.frontSel == 12) ||
+            if (enabled && (th_button_pill(label, bs, true, F_BOLD, a.padConnected && a.frontSel == 12) ||
                 (nav && (ImGui::IsKeyPressed(ImGuiKey_GamepadFaceUp, false) ||
                          (a.padConnected && a.frontSel == 12 && ImGui::IsKeyPressed(ImGuiKey_GamepadFaceDown, false)))))) {
                 collection_download_covers(a);
             } else if (!enabled) {
-                th_button(label, bs, false, F_BOLD, false);
+                th_button_pill(label, bs, false, F_BOLD, false);
             }
             if (ImGui::IsItemHovered(ImGuiHoveredFlags_DelayNormal))
                 ImGui::SetTooltip("%s", tr("Baixa a capa e o fundo do jogo escolhido, depois que a ISO dele foi adicionada. "
@@ -1141,7 +1303,7 @@ void front_draw(App &a, ImVec2 size)
             place(ms.x);
             const bool key = !ImGui::GetIO().WantTextInput && !a.modal.open && !ImGui::IsPopupOpen("", ImGuiPopupFlags_AnyPopupId) &&
                              ImGui::IsKeyPressed(ImGuiKey_M, false);
-            if (th_button(ml, ms, true, F_BOLD, a.padConnected && a.frontSel == 11) || (nav && ImGui::IsKeyPressed(ImGuiKey_GamepadR3, false)) ||
+            if (th_button_pill(ml, ms, true, F_BOLD, a.padConnected && a.frontSel == 11) || (nav && ImGui::IsKeyPressed(ImGuiKey_GamepadR3, false)) ||
                 (nav && a.padConnected && a.frontSel == 11 && ImGui::IsKeyPressed(ImGuiKey_GamepadFaceDown, false)) || key)
                 music_set_on(a, !music_on(a));
             if (ImGui::IsItemHovered(ImGuiHoveredFlags_DelayNormal))
@@ -1166,7 +1328,7 @@ void front_draw(App &a, ImVec2 size)
                 const bool idle = us != 1 && us != 2 && !port_updating();
                 const bool usel = a.padConnected && a.frontSel == 14;
                 const bool padPress = nav && usel && ImGui::IsKeyPressed(ImGuiKey_GamepadFaceDown, false);
-                if ((th_button_red((lbl + "##colupdate").c_str(), ub, idle, F_BOLD, usel) || padPress) && idle) {
+                if ((th_button_pill((lbl + "##colupdate").c_str(), ub, idle, F_BOLD, usel, true) || padPress) && idle) {
                     if (a.run.proc) set_message(a, "Feche o jogo primeiro, depois atualize.", true);
                     else if (getenv("WWE_SHOW_UPDATE")) set_message(a, "Teste: nenhuma versão nova publicada.", false);
                     else { collection_update_start(); set_message(a, "Atualizando a coleção. Ela fecha e abre de novo sozinha.", false); }
@@ -1190,7 +1352,7 @@ void front_draw(App &a, ImVec2 size)
             const bool idle = !portState && cus != 1 && cus != 2;
             const bool psel = a.padConnected && a.frontSel == 15;
             const bool padPress = nav && psel && ImGui::IsKeyPressed(ImGuiKey_GamepadFaceDown, false);
-            if ((th_button_red((lbl + "##portupdate").c_str(), pb, idle, F_BOLD, psel) || padPress) && idle) {
+            if ((th_button_pill((lbl + "##portupdate").c_str(), pb, idle, F_BOLD, psel, true) || padPress) && idle) {
                 if (a.run.proc) set_message(a, "Feche o jogo primeiro, depois atualize.", true);
                 else port_update_start(portOffer);
             }
@@ -1225,7 +1387,7 @@ void front_draw(App &a, ImVec2 size)
         if (cloud) {
             const std::string t = tr("Em uma pasta na nuvem");
             const ImVec2 ts = F_BODY->CalcTextSizeA(FS(F_BODY), FLT_MAX, 0, t.c_str());
-            const ImVec2 p0(S(24), size.y - S(64) - ts.y);
+            const ImVec2 p0(PX(24), size.y - legend_height() - PX(12) - ts.y);
             ImGui::GetWindowDrawList()->AddText(F_BODY, FS(F_BODY), p0, U(col::amber), t.c_str());
             hover_tip(p0, ImVec2(p0.x + ts.x, p0.y + ts.y),
                       "Instale a coleção fora de pastas sincronizadas. O sincronizador pode bloquear arquivos durante o uso.");
@@ -1234,8 +1396,7 @@ void front_draw(App &a, ImVec2 size)
     // the hint line - 0.4.6 (Shagg 4 Nov): a short legend with button / key pictures for the device in use (Xbox
     // colours, PlayStation shapes, key caps), only the main actions (no "press", no install text)
     {
-        struct Item { int kind; const char *key; std::string label; };   // kind 0 = pad button, 1 = keyboard key
-        std::vector<Item> it;
+        std::vector<LegendItem> it;
         const bool pad = a.padConnected && a.lastPad;
         if (pad) {
             it.push_back({ 0, "D-pad", tr("escolher") });
@@ -1251,84 +1412,22 @@ void front_draw(App &a, ImVec2 size)
             it.push_back({ 1, "F11", tr("tela cheia") });
             it.push_back({ 1, "Esc", tr("sair") });
         }
-        float fs = FS(F_SMALL);
-        const float gap = S(22), pad_x = S(6);
-        auto key_text = [&](const Item &x) -> std::string {
-            if (x.kind != 0) return x.key;
-            if (!strcmp(x.key, "LT+RT")) return std::string(pad_name(a, "LT")) + "+" + pad_name(a, "RT");
-            return pad_name(a, x.key);
-        };
-        float ih = fs * 1.35f;
-        auto icon_w = [&](const Item &x) {
-            const std::string n = key_text(x);
-            const bool face = x.kind == 0 && (!strcmp(x.key, "A") || !strcmp(x.key, "B") || !strcmp(x.key, "X") || !strcmp(x.key, "Y"));
-            return face ? ih : F_BOLD->CalcTextSizeA(fs, FLT_MAX, 0, n.c_str()).x + pad_x * 2;
-        };
-        auto measure = [&] {
-            float t = 0;
-            for (const Item &x : it) t += icon_w(x) + S(6) + F_SMALL->CalcTextSizeA(fs, FLT_MAX, 0, x.label.c_str()).x + gap;
-            return t - gap;
-        };
-        float total = measure();
-        // review 0.4.6: a narrow window / long language - a smaller legend that fits instead of running off the edges
-        if (total > size.x - S(32)) {
-            fs *= std::max(0.6f, (size.x - S(32)) / total);
-            ih = fs * 1.35f;
-            total = measure();
-        }
-        float x0 = std::max(S(16), (size.x - total) * 0.5f);
-        const float y0 = size.y - ih - S(10);
-        for (const Item &x : it) {
-            const float w = icon_w(x);
-            const ImVec2 c(x0 + w * 0.5f, y0 + ih * 0.5f);
-            const bool face = x.kind == 0 && (!strcmp(x.key, "A") || !strcmp(x.key, "B") || !strcmp(x.key, "X") || !strcmp(x.key, "Y"));
-            if (face) {
-                const float r = ih * 0.5f;
-                if (!a.padPs) {   // Xbox: the coloured face button with its letter
-                    const ImU32 fill = !strcmp(x.key, "A") ? IM_COL32(80, 170, 60, 255) : !strcmp(x.key, "B") ? IM_COL32(200, 50, 50, 255)
-                                     : !strcmp(x.key, "X") ? IM_COL32(40, 110, 200, 255) : IM_COL32(220, 180, 40, 255);
-                    dl->AddCircleFilled(c, r, fill, 24);
-                    const ImVec2 ts = F_BOLD->CalcTextSizeA(fs, FLT_MAX, 0, x.key);
-                    dl->AddText(F_BOLD, fs, ImVec2(c.x - ts.x * 0.5f, c.y - ts.y * 0.5f), IM_COL32(255, 255, 255, 255), x.key);
-                } else {          // PlayStation: the shape on a dark button
-                    dl->AddCircleFilled(c, r, IM_COL32(40, 40, 46, 255), 24);
-                    const float q = r * 0.48f;
-                    if (!strcmp(x.key, "A")) {   // cross
-                        const ImU32 k = IM_COL32(120, 160, 230, 255);
-                        dl->AddLine(ImVec2(c.x - q, c.y - q), ImVec2(c.x + q, c.y + q), k, S(2));
-                        dl->AddLine(ImVec2(c.x - q, c.y + q), ImVec2(c.x + q, c.y - q), k, S(2));
-                    } else if (!strcmp(x.key, "B")) dl->AddCircle(c, q, IM_COL32(230, 90, 100, 255), 20, S(2));
-                    else if (!strcmp(x.key, "X")) dl->AddRect(ImVec2(c.x - q, c.y - q), ImVec2(c.x + q, c.y + q), IM_COL32(220, 120, 200, 255), 0, 0, S(2));
-                    else dl->AddTriangle(ImVec2(c.x, c.y - q), ImVec2(c.x + q, c.y + q * 0.8f), ImVec2(c.x - q, c.y + q * 0.8f), IM_COL32(60, 200, 170, 255), S(2));
-                }
-            } else {   // a key cap / shoulder, trigger, stick or menu button: its name in a rounded box
-                const std::string ns = key_text(x);
-                const char *n = ns.c_str();
-                dl->AddRectFilled(ImVec2(x0, y0), ImVec2(x0 + w, y0 + ih), IM_COL32(48, 48, 54, 255), S(4));
-                dl->AddRect(ImVec2(x0, y0), ImVec2(x0 + w, y0 + ih), IM_COL32(110, 110, 118, 255), S(4), 0, S(1));
-                const ImVec2 ts = F_BOLD->CalcTextSizeA(fs, FLT_MAX, 0, n);
-                dl->AddText(F_BOLD, fs, ImVec2(c.x - ts.x * 0.5f, c.y - ts.y * 0.5f), IM_COL32(235, 235, 235, 255), n);
-            }
-            x0 += w + S(6);
-            const ImVec2 ls = F_SMALL->CalcTextSizeA(fs, FLT_MAX, 0, x.label.c_str());
-            dl->AddText(F_SMALL, fs, ImVec2(x0, y0 + (ih - ls.y) * 0.5f), U(col::dim), x.label.c_str());
-            x0 += ls.x + gap;
-        }
+        legend_draw(a, dl, size, it);
     }
     {   // job 529 (Shagg 21:17): the maker's mark, bottom right, just above the hint line
         const char *mark = tr("Feito por TioItachinho");
         ImVec2 ms = F_BOLD->CalcTextSizeA(FS(F_BOLD), FLT_MAX, 0, mark);
-        ImVec2 mp(size.x - ms.x - S(24), size.y - FS(F_SMALL) * 1.35f - ms.y - S(20));   // review 0.4.6: above the legend's button pictures
+        ImVec2 mp(size.x - ms.x - PX(24), size.y - legend_height() - ms.y - PX(12));   // review 0.4.6: above the legend's button pictures
         ImDrawList *wl = ImGui::GetWindowDrawList();
         wl->AddText(F_BOLD, FS(F_BOLD), ImVec2(mp.x + S(1), mp.y + S(1)), U(col::shadow, 0.8f), mark);
         wl->AddText(F_BOLD, FS(F_BOLD), mp, U(col::dim, 0.85f), mark);
         // 0.2.2 (Shagg): the version, just above the mark - here with the credit for the COGBox interface
-        const std::string verText = std::string("v" COLLECTION_VERSION) + tr(" · interface COGBox de Shagg");
+        const std::string verText = std::string("v" COLLECTION_VERSION) + " · " + tr("Visual próprio da WWE Collection · código baseado no COGBox de Shagg (MIT)");
         const char *ver = verText.c_str();
         ImVec2 vs = F_SMALL->CalcTextSizeA(FS(F_SMALL), FLT_MAX, 0, ver);
-        ImVec2 vp(size.x - vs.x - S(24), mp.y - vs.y - S(2));
+        ImVec2 vp(size.x - vs.x - PX(24), mp.y - vs.y - S(2));
         wl->AddText(F_SMALL, FS(F_SMALL), ImVec2(vp.x + S(1), vp.y + S(1)), U(col::shadow, 0.8f), ver);
-        wl->AddText(F_SMALL, FS(F_SMALL), vp, U(col::faint, 0.9f), ver);
+        wl->AddText(F_SMALL, FS(F_SMALL), vp, U(col::dim, 0.9f), ver);
 
     }
 }

@@ -41,11 +41,15 @@ Toca uma música do jogo escolhido, da pasta musicas\<ano>, na biblioteca e na p
 Abre a pasta musicas. Coloque MP3, WAV, M4A, WMA ou FLAC na pasta do ano de cada jogo (por exemplo musicas\2008), e o launcher toca a do jogo escolhido. = Opens the musicas folder. Put MP3, WAV, M4A, WMA or FLAC files in each game's year folder (for example musicas\2008), and the launcher plays the chosen game's.
 Em uma pasta na nuvem = In a cloud folder
 Instale a coleção fora de pastas sincronizadas. O sincronizador pode bloquear arquivos durante o uso. = Install the collection outside synced folders. The sync program can lock files while they are in use.
+capas = box art
 escolher = choose
+trocar de aba = change tab
+voltar = back
+biblioteca = library
 jogar = play
 tela cheia = full screen
 sair = exit
- · interface COGBox de Shagg =  · COGBox interface by Shagg
+Visual próprio da WWE Collection · código baseado no COGBox de Shagg (MIT) = WWE Collection's own design · code based on Shagg's COGBox (MIT)
 Editar nome, avatar ou selecionar um perfil da coleção. = Edit the name, the avatar or choose a collection profile.
 Dados da instalação = Installation data
 ID do perfil novo = New profile ID
@@ -535,7 +539,7 @@ Voltar = Back
 Cancelar = Cancel
 
 # ---- about
-Feita por TioItachinho, licença MIT. Interface baseada no COGBox, de Shagg (MIT). = Made by TioItachinho, MIT license. Interface based on COGBox, by Shagg (MIT).
+Feita por TioItachinho, licença MIT. Visual próprio, com código baseado no COGBox, de Shagg (MIT). = Made by TioItachinho, MIT license. Its own design, with code based on COGBox, by Shagg (MIT).
 Não inclui jogos: use a sua própria cópia. Projeto de fãs, sem vínculo com a WWE, THQ ou Yuke's. = No games included: use your own copy. A fan project, not affiliated with WWE, THQ or Yuke's.
 ATUALIZAÇÃO DA COLEÇÃO = COLLECTION UPDATE
 Versão instalada: {1} (compilada em {2}) = Installed version: {1} (built {2})

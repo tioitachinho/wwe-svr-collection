@@ -42,6 +42,11 @@ bool th_button_red(const char *label, ImVec2 size, bool enabled = true, ImFont *
 bool th_button(const char *label, ImVec2 size, bool enabled = true, ImFont *font = nullptr, bool selected = false);
 // A tab: cut top corners; lit when chosen.
 bool th_tab(const char *label, bool selected, ImVec2 size);
+// 0.1.5 (theme_wwe.cpp): a small round button (red = an update); a controller key (L1, RB ...; returns its width,
+// draw = false only measures); the red, gold and blue line.
+bool th_button_pill(const char *label, ImVec2 size, bool enabled = true, ImFont *font = nullptr, bool selected = false, bool red = false);
+float th_pad_key(ImDrawList *dl, ImVec2 centre, float h, const char *label, bool draw = true);
+void th_tape(ImDrawList *dl, ImVec2 a, float x1, float h, float alpha = 1.0f);
 // A status light: a small round lamp and a label (green ok, amber warn, red bad).
 void th_lamp(ImDrawList *dl, ImVec2 c, float r, int state);   // 0 off, 1 ok, 2 warn, 3 bad
 

@@ -3175,21 +3175,42 @@ void page_draw(App &a, ImVec2 size)
     // 0.6.5 (Shagg): the bigger window - the panel reaches to about 40 px from each side (it used to stop at 980 wide)
     float pw = std::min(size.x - S(100), S(1540)), ph = std::min(size.y - S(40), S(940));
     if (a.overlay) { pw = std::min(size.x * 0.76f, S(1420)); ph = std::min(size.y * 0.82f, S(880)); }   // overlay: painel no meio do jogo
-    ImVec2 p0((size.x - pw) * 0.5f, (size.y - ph) * 0.5f), p1(p0.x + pw, p0.y + ph);
+    // 0.1.5: a barra de atalhos fica embaixo; o painel ocupa o resto
+    const float room = a.overlay ? size.y : size.y - legend_height();
+    if (!a.overlay) ph = std::min(ph, room - S(34));
+    ImVec2 p0((size.x - pw) * 0.5f, (room - ph) * 0.5f), p1(p0.x + pw, p0.y + ph);
     // COGBox (Shagg 18:41): see-through, so the game's art shows behind the settings (pedido do usuario, 01/12/2026:
     // transparente como no COGBox fora do jogo). Dentro do jogo (overlay), o painel continua escuro para ler sobre a partida.
     if (a.overlay) {
         th_plate(dl, p0, p1, S(18), false, 0.97f);
         th_plate_fill(dl, ImVec2(p0.x + S(6), p0.y + S(6)), ImVec2(p1.x - S(6), p1.y - S(6)), S(14), U(ImVec4(0.02f, 0.025f, 0.03f, 0.55f)));
     } else {
-        th_plate(dl, p0, p1, S(18), false, 0.45f);
-        th_plate_fill(dl, ImVec2(p0.x + S(6), p0.y + S(6)), ImVec2(p1.x - S(6), p1.y - S(6)), S(14), U(ImVec4(0.02f, 0.025f, 0.03f, 0.30f)));
+        th_plate(dl, p0, p1, S(18), false, 0.80f);
+        std::vector<LegendItem> it;
+        if (a.padConnected && a.lastPad) {
+            it.push_back({ 0, "LB", "" });
+            it.push_back({ 0, "RB", tr("trocar de aba") });
+            it.push_back({ 0, "A", tr("escolher") });
+            it.push_back({ 0, "B", tr("voltar") });
+        } else {
+            it.push_back({ 1, "PgUp", "" });
+            it.push_back({ 1, "PgDn", tr("trocar de aba") });
+            it.push_back({ 1, "Esc", tr("biblioteca") });
+        }
+        legend_draw(a, dl, size, it);
     }
 
     // header: the box, the name, the lamps
     float hh = std::max(S(108), S(22) + FS(F_TITLE) + FS(F_BODY) + S(16));
-    draw_box(a, g, ImVec2(p0.x + S(60), p0.y + S(64)), S(92), -12, 1.0f, false);
+    draw_box(a, g, ImVec2(p0.x + S(60), p0.y + S(62)), S(88), 0, 1.0f, false);
     dl->AddText(F_TITLE, FS(F_TITLE), ImVec2(p0.x + S(112), p0.y + S(22)), U(col::text), d.name);
+    {   // 0.1.5: o ano em dourado
+        const std::string full = d.name, year = d.year;
+        if (full.size() > year.size() && full.compare(full.size() - year.size(), year.size(), year) == 0) {
+            const float nx = F_TITLE->CalcTextSizeA(FS(F_TITLE), FLT_MAX, 0, full.substr(0, full.size() - year.size()).c_str()).x;
+            dl->AddText(F_TITLE, FS(F_TITLE), ImVec2(p0.x + S(112) + nx, p0.y + S(22)), U(col::amber), year.c_str());
+        }
+    }
     const auto readiness = a.st[g].ready;
     const char *status = readiness == R_READY ? "Pronto para jogar" :
         readiness == R_NO_PORT ? "Port ausente na pasta da coleção" :
@@ -3230,13 +3251,23 @@ void page_draw(App &a, ImVec2 size)
         a.tab = (a.tab + step + tabCount) % tabCount;
     }
     // COGBox: one row of tabs of equal width across the panel; a narrow window falls back to rows of labels' widths
-    const float tabLeft = p0.x + S(24), tabRight = p1.x - S(24), gap = S(6);
+    // 0.1.5: L1 / R1 (LB / RB) nas pontas da fileira de abas; sem controle, nao aparecem
+    float tabLeft = p0.x + S(24), tabRight = p1.x - S(24);
+    const float gap = S(6);
+    if (a.padConnected) {
+        const float kh = std::min(S(34), tabH * 0.8f);
+        const float kl = th_pad_key(dl, ImVec2(0, 0), kh, pad_name(a, "LB"), false), kr = th_pad_key(dl, ImVec2(0, 0), kh, pad_name(a, "RB"), false);
+        th_pad_key(dl, ImVec2(tabLeft + kl * 0.5f, ty + tabH * 0.5f), kh, pad_name(a, "LB"));
+        th_pad_key(dl, ImVec2(tabRight - kr * 0.5f, ty + tabH * 0.5f), kh, pad_name(a, "RB"));
+        tabLeft += kl + S(8);
+        tabRight -= kr + S(8);
+    }
     float widest = 0;
     for (int i = 0; i < tabCount; ++i) widest = std::max(widest, F_HEAD->CalcTextSizeA(FS(F_HEAD), FLT_MAX, 0, tabs[i]).x + S(22));
     const float equal = (tabRight - tabLeft) / tabCount;
     float tabX = tabLeft, tabY = ty;
     for (int i = 0; i < tabCount; ++i) {
-        const float width = equal >= widest ? equal - S(4) :
+        const float width = equal >= widest ? equal - S(1) :
             F_HEAD->CalcTextSizeA(FS(F_HEAD), FLT_MAX, 0, tabs[i]).x + S(22);
         if (tabX > tabLeft && tabX + width > tabRight) {
             tabX = tabLeft;
@@ -3278,7 +3309,6 @@ void page_draw(App &a, ImVec2 size)
             if (ImGui::IsKeyPressed(ImGuiKey_GamepadDpadUp) || ImGui::IsKeyPressed(ImGuiKey_GamepadLStickUp)) { a.barSel = -1; ImGui::SetNavCursorVisible(true); }
         }
     }
-    dl->AddLine(ImVec2(p0.x + S(24), tabsBottom), ImVec2(p1.x - S(24), tabsBottom), U(col::redHi, 0.7f), S(2));
 
     // the rows
     float barH = S(64);
@@ -3506,7 +3536,7 @@ void page_draw(App &a, ImVec2 size)
                 ui_section("WWE SMACKDOWN VS. RAW COLLECTION");
                 lamp_line(1, "WWE SmackDown vs. Raw Collection " COLLECTION_VERSION " Early Access");
                 lamp_line(a.st[g].ready == R_NO_PORT ? 3 : 1, "Port: " + port_credit(a, g));   // (a versao instalada de fato)
-                ui_note("Feita por TioItachinho, licença MIT. Interface baseada no COGBox, de Shagg (MIT).");
+                ui_note("Feita por TioItachinho, licença MIT. Visual próprio, com código baseado no COGBox, de Shagg (MIT).");
                 ui_note("Não inclui jogos: use a sua própria cópia. Projeto de fãs, sem vínculo com a WWE, THQ ou Yuke's.");
                 // ETAPA 4.3: a atualizacao da propria colecao sem PowerShell (Update-Collection.ps1 pelo Apply-CollectionUpdate.ps1,
                 // que espera esta janela fechar, aplica, mostra o resultado e abre a colecao de novo).

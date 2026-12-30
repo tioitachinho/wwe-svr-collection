@@ -1,4 +1,4 @@
-# WWE SmackDown vs. Raw Collection 0.1.4 Early Access
+# WWE SmackDown vs. Raw Collection 0.1.5 Early Access
 
 The Collection brings the PC ports of WWE SmackDown vs. Raw 2007, 2008, 2009, 2010 and 2011 together in one interface. The main application is `WWECollection.exe`; `Collection.exe` ships next to it as the configuration and launch backend.
 
@@ -27,7 +27,7 @@ Details in [Which ISO to use](README.md#qual-iso-usar--which-iso-to-use). Three 
 
 ## Interface and settings
 
-The interface follows COGBox's layout: a carousel of the five games, mouse, keyboard and controller, fullscreen (F11) and per-game settings pages. The **Display, Graphics, Controls, Gameplay and Audio** pages show only the options each port actually reads — the same as the in-game F1 menu (2007–2010) and the 2011 launcher's Settings tab. They are written to the port's `svr<year>.toml` when you press **SALVAR** (Save) or **Jogar**. Options a port doesn't offer are not shown.
+The interface has its own design, with code based on COGBox: the five games in a row in the library, mouse, keyboard and controller, fullscreen (F11) and per-game settings pages. The **Display, Graphics, Controls, Gameplay and Audio** pages show only the options each port actually reads — the same as the in-game F1 menu (2007–2010) and the 2011 launcher's Settings tab. They are written to the port's `svr<year>.toml` when you press **SALVAR** (Save) or **Jogar**. Options a port doesn't offer are not shown.
 
 **In game, F1** opens the Collection's settings panel on top of the game, in all five titles (Back + Start, or Share + Start, on a controller as well). On 2011 the port's Online menu moves to F3, and the F12 "Report a problem" screen is turned off: to report a problem, use **Relatar um problema do port** (Report a port problem) in the Content tab, which opens the port's GitHub Issues page. In 2007, 2009 and 2010, **F5** opens the port's mod list, to switch each one on or off.
 
@@ -73,4 +73,4 @@ The project was led by a person with no prior programming training or knowledge.
 
 ## Credits and licenses
 
-See `CREDITS.md`, `LICENSE`, `LEGAL.md` and `THIRD_PARTY_NOTICES.md`. The interface adapts code from COGBox by Shagg under MIT. The Collection is not affiliated with, sponsored or endorsed by WWE, THQ, Yuke's or Microsoft.
+See `CREDITS.md`, `LICENSE`, `LEGAL.md` and `THIRD_PARTY_NOTICES.md`. The design is WWE Collection's own and the interface code is based on COGBox by Shagg, under MIT. The Collection is not affiliated with, sponsored or endorsed by WWE, THQ, Yuke's or Microsoft.

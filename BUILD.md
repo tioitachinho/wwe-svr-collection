@@ -2,6 +2,12 @@
 
 Mude o número em `frontend/src/app.h` (`COLLECTION_VERSION`), escreva a entrada no alto do `CHANGELOG.md` com `### Novidades` e `### What's new`, e as versões dos ports em `packaging/ports.ps1`; o `package.ps1` refaz o `NOVIDADES.txt` e as notas da release e para, com a lista do que falta, se versão, leia-me, ports ou jogos não baterem. Só conferir: `powershell -File packaging\release-info.ps1 -Run`. Teste das conferências: `packaging\test-release-info.ps1`.
 
+# 0.1.5
+
+Igual à 0.1.4 abaixo, com os mesmos ports e o mesmo `Collection.exe` (só o frontend muda) e `-Name wwe-svr-collection-0.1.5-r1`. O `CMakeLists.txt` do frontend troca o `theme.cpp` do COGBox por `theme_wwe.cpp`; o original fica na pasta, fora do build.
+
+Justificativa técnica: `theme.cpp` desenha a identidade do Gears of War (placas de metal, engrenagens, cidade em ruínas), e a coleção usa identidade própria. `theme_wwe.cpp` parte dele e mantém a interface (`theme.h`), as fontes e o estilo do ImGui; só o desenho é novo. A barra de atalhos, as capas, as fontes e a navegação continuam sendo as do COGBox, adaptadas.
+
 # 0.1.4
 
 Igual à 0.1.3 abaixo, com `-Port2007 out/ports-0.1.4/2007/SVR2007-NATIVE.zip` (v3.2, `e93932877b5617cbeb8a6cc24395f2e1d17c7d69ddbfc742ba7bd52eec29ed4e`, conferido com o da API do GitHub) e o `Collection.exe` novo (conhece o 2007; `cmake -S launcher`). O pacote exige `traducao/ptbr-2007.wpt`, `ptbr-2009.wpt` e `ptbr-2010.wpt` na pasta de montagem. O port do 2007 vai em `port-2007/`, e a coleção o move para `ports/2007` ao abrir (`port_2007_place`, em `page.cpp`): o atualizador das versões 0.1.0 a 0.1.3 recusa um pacote com `ports/2007`.

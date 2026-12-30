@@ -556,9 +556,19 @@ static void draw_ui(App &a, ImVec2 size)
     else th_background(bg, size, now, tint);
     // the game's own background art (when downloaded), crossfading with the box in front, darker on a page
     if (a.overlay) {}
-    else if (tg >= 0) backdrop_draw(a, bg, size, tg, 0.78f);   // the settings page too shows the game's art (Shagg 18:41)
-    else if (!lib.empty()) { backdrop_draw(a, bg, size, g0, 0.85f * (1 - f)); backdrop_draw(a, bg, size, g1, 0.85f * f); }
-    if (tg < 0) bg->AddRectFilledMultiColor(ImVec2(0, size.y * 0.45f), size, IM_COL32(0, 0, 0, 0), IM_COL32(0, 0, 0, 0), IM_COL32(0, 0, 0, 142), IM_COL32(0, 0, 0, 142));
+    else if (tg >= 0) backdrop_draw(a, bg, size, tg, 1.0f);   // the settings page too shows the game's art (Shagg 18:41)
+    else if (!lib.empty()) { backdrop_draw(a, bg, size, g0, 1.0f); backdrop_draw(a, bg, size, g1, f); }
+    // 0.1.5: a arte escurecida para o texto ler bem: mais a esquerda (o nome e os botoes), no alto e no pe
+    if (!a.overlay) {
+        auto dark = [](float al) { return IM_COL32(5, 7, 13, (int)(255 * al)); };
+        if (tg < 0) {
+            const float xs[4] = { 0, size.x * 0.30f, size.x * 0.52f, size.x }, al[4] = { 0.75f, 0.58f, 0.40f, 0.44f };
+            for (int i = 0; i < 3; i++)
+                bg->AddRectFilledMultiColor(ImVec2(xs[i], 0), ImVec2(xs[i + 1], size.y), dark(al[i]), dark(al[i + 1]), dark(al[i + 1]), dark(al[i]));
+            bg->AddRectFilledMultiColor(ImVec2(0, 0), ImVec2(size.x, size.y * 0.22f), dark(0.8f), dark(0.8f), dark(0), dark(0));
+            bg->AddRectFilledMultiColor(ImVec2(0, size.y * 0.70f), size, dark(0), dark(0), dark(0.9f), dark(0.9f));
+        } else bg->AddRectFilled(ImVec2(0, 0), size, dark(0.45f));
+    }
 
     // Carousel <-> page: the screen changes at the end of the frame that asked for it (screen_fade_frame_end); the
     // old picture then cross-fades into the new one. (Before 0.3.8: a 0.5 s dip through black - the whole window,
@@ -575,7 +585,7 @@ static void draw_ui(App &a, ImVec2 size)
         ImVec2 ts = F_BODY->CalcTextSizeA(FS(F_BODY), size.x - S(120), size.x - S(120), a.message.c_str());
         float top = a.screen == SCR_FRONT ? S(84) : S(4);   // above the boxes / over the page's frame, never over buttons
         ImVec2 p0((size.x - ts.x) * 0.5f - S(18), top), p1(p0.x + ts.x + S(36), p0.y + ts.y + S(18));
-        th_plate_fill(fg, p0, p1, S(8), U(ImVec4(0.05f, 0.05f, 0.06f, 0.94f), al));
+        th_plate_fill(fg, p0, p1, S(8), U(ImVec4(0.04f, 0.055f, 0.09f, 0.96f), al));
         fg->AddRectFilled(ImVec2(p0.x, p0.y), ImVec2(p0.x + S(4), p1.y), U(a.messageBad ? col::bad : col::good, al));
         fg->AddText(F_BODY, FS(F_BODY), ImVec2(p0.x + S(18), p0.y + S(9)), U(col::text, al), a.message.c_str(), nullptr, size.x - S(120));
     }

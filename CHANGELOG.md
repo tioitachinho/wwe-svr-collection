@@ -1,5 +1,45 @@
 # Changelog
 
+## 0.1.5 Early Access
+
+### Novidades
+
+VISUAL NOVO
+- O launcher ganhou um visual próprio, nas cores do SmackDown (azul) e do Raw (vermelho): biblioteca, configurações, avisos, perfis e o painel que abre com F1 durante o jogo.
+- Na biblioteca, o jogo escolhido aparece grande, com o nome e os botões à esquerda, e os outros ficam em fileira ao lado. Clique em uma capa para escolher o jogo.
+- O fundo de cada jogo fica levemente desfocado, para o texto ficar fácil de ler.
+- As funções continuam as mesmas, nos mesmos lugares das configurações.
+
+BOTÕES DO CONTROLE NA TELA
+- Com um controle conectado, os ícones L1 e R1 aparecem ao lado de JOGAR e CONFIGURAÇÕES e nas pontas das abas das configurações, onde eles funcionam.
+- No controle de Xbox, aparecem como LB e RB. Sem controle, os ícones somem.
+- As configurações também mostram, embaixo, os botões ou teclas para trocar de aba e voltar.
+
+CRÉDITOS
+- O texto no canto da biblioteca agora diz que o visual é próprio da WWE Collection e que o código é baseado no COGBox, de Shagg (MIT). A licença e os créditos do COGBox continuam na aba Sobre e na pasta licenses.
+
+### What's new
+
+NEW LOOK
+- The launcher has its own design, in the colours of SmackDown (blue) and Raw (red): library, settings, messages, profiles and the panel that opens with F1 during the game.
+- In the library, the chosen game is shown large, with its name and buttons on the left, and the others sit in a row beside it. Click a cover to choose that game.
+- Each game's background is slightly blurred, so the text is easy to read.
+- Everything still works the same way, in the same places in the settings.
+
+CONTROLLER BUTTONS ON SCREEN
+- With a controller connected, the L1 and R1 icons appear next to PLAY and SETTINGS and at the ends of the settings tabs, where they work.
+- On an Xbox controller, they appear as LB and RB. Without a controller, the icons are hidden.
+- The settings also show, at the bottom, the buttons or keys to change tabs and go back.
+
+CREDITS
+- The text in the corner of the library now says that the design is WWE Collection's own and that the code is based on COGBox, by Shagg (MIT). COGBox's license and credits are still in the About tab and in the licenses folder.
+
+### Details
+
+- `frontend/src/theme_wwe.cpp` replaces COGBox's `theme.cpp` in the build (the original stays in the folder); the font, style and API code is COGBox's.
+- The background is softened in memory when it is loaded; the image files are not changed.
+- The library's shortcut bar (`legend_draw`) is now shared with the settings page.
+
 ## 0.1.4 Early Access — 2026-12-30
 
 ### Novidades

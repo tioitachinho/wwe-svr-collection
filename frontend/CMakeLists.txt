@@ -21,6 +21,8 @@ add_subdirectory("${COLLECTION_MEDIA_SOURCE}" "${CMAKE_CURRENT_BINARY_DIR}/colle
 file(GLOB launcher_sources CONFIGURE_DEPENDS src/*.cpp)
 # collection_media uses the same COGBox reader with the 2011 disc fingerprint extension.
 list(FILTER launcher_sources EXCLUDE REGEX "/x360fs[.]cpp$")
+# 0.1.5: o visual da colecao (theme_wwe.cpp) no lugar do theme.cpp do COGBox, que fica como referencia.
+list(FILTER launcher_sources EXCLUDE REGEX "/theme[.]cpp$")
 file(GLOB lzma_sources CONFIGURE_DEPENDS third_party/lzma/*.c)
 set(imgui third_party/imgui)
 add_executable(WWECollection WIN32 ${launcher_sources} ${lzma_sources}
