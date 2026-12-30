@@ -1,6 +1,6 @@
 # WWE SmackDown vs. Raw Collection
 
-Launcher e interface para os ports nativos de WWE SmackDown vs. Raw 2008–2011. Versão atual: 0.1.3 Early Access.
+Launcher e interface para os ports nativos de WWE SmackDown vs. Raw 2007–2011. Versão atual: 0.1.4 Early Access.
 
 ## Projeto de fã / Fan project
 
@@ -10,19 +10,21 @@ This Collection was made by a fan of the games **with no programming training or
 
 ## Qual ISO usar / Which ISO to use
 
-Os ports só funcionam com a edição **Xbox 360 EUA/Europa** de cada jogo. Outras edições ou regiões e as versões de outras plataformas (PS3, Wii, PS2, PSP) não funcionam. A ISO deve ser feita da sua própria cópia do jogo; a Collection não fornece ISOs nem links. Os ports não publicam hash da ISO; os dados abaixo vêm dos READMEs dos ports de 2008–2010 e do instalador do port de 2011.
+Os ports só funcionam com a edição **Xbox 360 EUA/Europa** de cada jogo. Outras edições ou regiões e as versões de outras plataformas (PS3, Wii, PS2, PSP) não funcionam. A ISO deve ser feita da sua própria cópia do jogo; a Collection não fornece ISOs nem links. Os ports não publicam hash da ISO; os dados abaixo vêm dos READMEs dos ports de 2007–2010 e do instalador do port de 2011.
 
 | Jogo | Edição | Title ID | Media ID | Tamanho |
 |---|---|---|---|---|
+| SmackDown vs. Raw 2007 | Xbox 360, EUA/Europa | `545107E0` | `31981C72` | cerca de 7,8 GB |
 | SmackDown vs. Raw 2008 | Xbox 360, EUA/Europa | `5451080B` | `5E35F037` | cerca de 7,8 GB |
 | SmackDown vs. Raw 2009 | Xbox 360, EUA/Europa | `54510826` | `7AFA4596` | cerca de 7,3 GB |
 | SmackDown vs. Raw 2010 | Xbox 360, EUA/Europa | `54510844` | `518DE415` | cerca de 7,3 GB |
 | SmackDown vs. Raw 2011 | Xbox 360, EUA/Europa | `5451085D` | não informado pelo port | não informado pelo port |
 
-The ports only work with the **Xbox 360 USA/Europe** edition of each game. Other editions or regions and the versions for other platforms (PS3, Wii, PS2, PSP) do not work. The ISO must be made from your own copy of the game; the Collection provides no ISOs or links. The ports publish no ISO hash; the data below comes from the 2008–2010 ports' READMEs and the 2011 port's installer.
+The ports only work with the **Xbox 360 USA/Europe** edition of each game. Other editions or regions and the versions for other platforms (PS3, Wii, PS2, PSP) do not work. The ISO must be made from your own copy of the game; the Collection provides no ISOs or links. The ports publish no ISO hash; the data below comes from the 2007–2010 ports' READMEs and the 2011 port's installer.
 
 | Game | Edition | Title ID | Media ID | Size |
 |---|---|---|---|---|
+| SmackDown vs. Raw 2007 | Xbox 360, USA/Europe | `545107E0` | `31981C72` | about 7.8 GB |
 | SmackDown vs. Raw 2008 | Xbox 360, USA/Europe | `5451080B` | `5E35F037` | about 7.8 GB |
 | SmackDown vs. Raw 2009 | Xbox 360, USA/Europe | `54510826` | `7AFA4596` | about 7.3 GB |
 | SmackDown vs. Raw 2010 | Xbox 360, USA/Europe | `54510844` | `518DE415` | about 7.3 GB |

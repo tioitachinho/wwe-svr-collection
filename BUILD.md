@@ -1,3 +1,13 @@
+# Versão nova: onde mudar as informações
+
+Mude o número em `frontend/src/app.h` (`COLLECTION_VERSION`), escreva a entrada no alto do `CHANGELOG.md` com `### Novidades` e `### What's new`, e as versões dos ports em `packaging/ports.ps1`; o `package.ps1` refaz o `NOVIDADES.txt` e as notas da release e para, com a lista do que falta, se versão, leia-me, ports ou jogos não baterem. Só conferir: `powershell -File packaging\release-info.ps1 -Run`. Teste das conferências: `packaging\test-release-info.ps1`.
+
+# 0.1.4
+
+Igual à 0.1.3 abaixo, com `-Port2007 out/ports-0.1.4/2007/SVR2007-NATIVE.zip` (v3.2, `e93932877b5617cbeb8a6cc24395f2e1d17c7d69ddbfc742ba7bd52eec29ed4e`, conferido com o da API do GitHub) e o `Collection.exe` novo (conhece o 2007; `cmake -S launcher`). O pacote exige `traducao/ptbr-2007.wpt`, `ptbr-2009.wpt` e `ptbr-2010.wpt` na pasta de montagem. O port do 2007 vai em `port-2007/`, e a coleção o move para `ports/2007` ao abrir (`port_2007_place`, em `page.cpp`): o atualizador das versões 0.1.0 a 0.1.3 recusa um pacote com `ports/2007`.
+
+Os `.wpt` do 2007 e do 2010 são feitos com a mesma ferramenta e o mesmo formato do 2009. Os letreiros da placa "Descanse em paz" (2007) usam só instruções: a placa da ISO é copiada sobre as letras antigas, e as novas são recortadas.
+
 # 0.1.3
 
 Igual à 0.1.2 abaixo (mesmo `Collection.exe`), com `-Name wwe-svr-collection-0.1.3` e dois ports novos em `out/ports-0.1.3`: 2009 v4.2 (`f6ec9f3779c2ed5afe2a5b622786790b583ffd0993ac742c145c3ef74978aff5`) e 2010 v3.3 (`96379da20a707602ced8e29f93995a5bea72f89d6173619f39576aeb5a663f1f`), SHA-256 conferidos com os da API do GitHub.

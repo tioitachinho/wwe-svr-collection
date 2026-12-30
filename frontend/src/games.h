@@ -18,7 +18,8 @@
 
 // Gears 1 (2006) was added after the others: it is the last index so saved settings / CogBox.ini keep their meaning;
 // the front screen shows the games in release order (game_at_slot).
-enum GameId { G_GEARS2, G_GEARS3, G_JUDGMENT, G_GEARS1, G_COUNT, G_ALL = G_COUNT };
+// 0.1.4: SvR 2007 added the same way (last index, first box).
+enum GameId { G_GEARS2, G_GEARS3, G_JUDGMENT, G_GEARS1, G_SVR2007, G_COUNT, G_ALL = G_COUNT };
 inline bool game_is_port(int g) { return g >= 0 && g < G_COUNT; }
 
 // Job 647 (GitHub #45, region discs): code = SHA-1 of the XEX from its image (PE data) offset on. The European and

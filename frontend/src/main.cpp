@@ -540,8 +540,8 @@ static void draw_ui(App &a, ImVec2 size)
     ImGui::Begin("##root", nullptr, ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoSavedSettings |
                                         ImGuiWindowFlags_NoBringToFrontOnFocus | ImGuiWindowFlags_NoScrollWithMouse);
     ImDrawList *bg = ImGui::GetBackgroundDrawList();
-    static const ImVec4 tints[G_ALL + 1] = {   // (the last: no game) ImVec4(0.30f, 0.45f, 0.70f, 1), ImVec4(0.75f, 0.50f, 0.22f, 1), ImVec4(0.70f, 0.22f, 0.16f, 1),
-                                         ImVec4(0.45f, 0.52f, 0.40f, 1), ImVec4(0.50f, 0.50f, 0.54f, 1) };
+    static const ImVec4 tints[G_ALL + 1] = {   // (the last: no game) - as cores que ja valiam para os quatro primeiros
+        ImVec4(0.45f, 0.52f, 0.40f, 1), ImVec4(0.50f, 0.50f, 0.54f, 1), ImVec4(0, 0, 0, 0), ImVec4(0, 0, 0, 0), ImVec4(0, 0, 0, 0), ImVec4(0, 0, 0, 0) };
     // the tint follows the box in front (blended while turning); carPos is a slot of the library carousel (front.cpp)
     const std::vector<int> lib = library_games(a);
     const int nLib = std::max(1, (int)lib.size()), s0 = (int)floorf(a.carPos);
@@ -894,6 +894,7 @@ int WINAPI WinMain(HINSTANCE, HINSTANCE, LPSTR, int)
     audio_devices_refresh(a, true);   // GitHub #425 (again when the AUDIO tab opens and at Play)
     a.proton = proton::detect_here(a.gpus);   // proton049: Proton version, SteamOS, Steam Deck model (empty on Windows)
     a.hasAvx2 = cpu_has_avx2();
+    port_2007_place(a);   // 0.1.4: antes de ler quais ports existem
     refresh_games(a, true);
     {
         std::string text;

@@ -255,7 +255,7 @@ static bool art_download_one(int game, const char *what)
 }
 
 // 0.1.2 (pedido do usuario): nada e baixado sozinho. BAIXAR CAPAS baixa a capa e o fundo so do jogo escolhido no
-// carrossel, e so depois que a ISO dele foi adicionada; cada jogo (2008 a 2011) a seu tempo. As fontes e a gravacao sao as
+// carrossel, e so depois que a ISO dele foi adicionada; cada jogo (2007 a 2011) a seu tempo. As fontes e a gravacao sao as
 // mesmas do COGBox (art_download_one acima).
 static bool art_download_start(int game)
 {
@@ -353,7 +353,7 @@ static void draw_cover_flat(App &a, ImDrawList *dl, int g, ImVec2 o, float w, fl
     }
     const GameDef &d = game_def(g);
     static const ImVec4 tints[G_ALL] = { ImVec4(0.20f, 0.30f, 0.42f, 1), ImVec4(0.42f, 0.30f, 0.16f, 1), ImVec4(0.40f, 0.12f, 0.10f, 1),
-                                         ImVec4(0.26f, 0.30f, 0.24f, 1) };
+                                         ImVec4(0.26f, 0.30f, 0.24f, 1), ImVec4(0.30f, 0.26f, 0.34f, 1) };
     ImVec4 t = tints[g];
     auto L = [&](ImVec4 c) { return U(ImVec4(c.x * light, c.y * light, c.z * light, c.w)); };
     ImVec2 b(o.x + w, o.y + h);
@@ -775,7 +775,7 @@ static float player_plate(App &a, ImDrawList *dl, ImVec2 o, bool nav, const std:
             if (!delAsk.empty()) {
                 ImGui::PushTextWrapPos(ImGui::GetCursorPosX() + S(318));
                 ImGui::TextColored(col::bad, "%s", trf("Excluir o perfil {1}?", { delAsk }).c_str());
-                ImGui::TextColored(col::dim, "%s", tr("Os saves deste perfil nos quatro jogos, o nome e o avatar saem da coleção. "
+                ImGui::TextColored(col::dim, "%s", tr("Os saves deste perfil nos cinco jogos, o nome e o avatar saem da coleção. "
                                                       "Nada é apagado: a pasta do perfil vai para a pasta _old-files da coleção, "
                                                       "de onde pode ser recuperada."));
                 if (delAsk == profile)

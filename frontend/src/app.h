@@ -20,7 +20,7 @@
 #include "proton.h"   // proton049
 
 #define COGBOX_VERSION "0.6.9"
-#define COLLECTION_VERSION "0.1.3"   // WWE SmackDown vs. Raw Collection (canto da biblioteca, aba SOBRE)
+#define COLLECTION_VERSION "0.1.4"   // WWE SmackDown vs. Raw Collection (canto da biblioteca, aba SOBRE)
 #define COGBOX_NAME "WWE SmackDown vs. Raw Collection"
 
 namespace gs = cogbox::gears;
@@ -304,9 +304,10 @@ void collection_run_action(App &a, int game, const wchar_t *operation, const cha
 void port_updates_poll(App &a);              // page.cpp: versao nova dos ports (aviso e botao)
 bool port_update_available(App &a, int g);
 int port_update_offer(App &a, int front, std::string *latest, int *state, int *percent);   // o port do botao vermelho da biblioteca (-1: nenhum)
+void port_2007_place(App &a);                // 0.1.4: port-2007 do pacote -> ports\2007
 bool port_updating(int g = -1);             // baixando ou instalando um port (-1: qualquer um)
 void port_update_start(int g);
-bool ptbr_working();                        // montando a traducao do 2009
+bool ptbr_working();                        // montando uma traducao
 // a atualizacao da propria colecao (page.cpp): a versao nova publicada (vazio: nenhuma), o estado do download
 // (0 parado, 1 baixando, 2 pronto, 4 falhou), o clique e a aplicacao pelo Apply-CollectionUpdate.ps1
 std::string collection_update_newer();

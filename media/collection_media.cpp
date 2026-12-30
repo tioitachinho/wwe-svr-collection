@@ -20,8 +20,9 @@ struct Revision {
     std::uint32_t media_id;
 };
 
-// 2008–2010 README requirements and the 2011 launcher verifier in the audited clones.
+// 2007–2010 README requirements and the 2011 launcher verifier in the audited clones.
 constexpr Revision revisions[] = {
+    {2007, 0x545107E0, 0x31981C72},
     {2008, 0x5451080B, 0x5E35F037},
     {2009, 0x54510826, 0x7AFA4596},
     {2010, 0x54510844, 0x518DE415},

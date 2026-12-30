@@ -58,10 +58,10 @@ function Write-DurableText([string]$Path, [string]$Value) {
 }
 
 function Get-Target([string]$Title, [string]$Relative) {
-    if ($Title -notmatch '^20(08|09|10|11)$' -or $Relative -notmatch '^[a-zA-Z0-9_. -]+\.(exe|dll)$') {
+    if ($Title -notmatch '^20(07|08|09|10|11)$' -or $Relative -notmatch '^[a-zA-Z0-9_. -]+\.(exe|dll)$') {
         throw "Caminho de binario fora do escopo: $Title/$Relative"
     }
-    if ($Relative -notmatch '^(?:svr20(?:08|09|10|11)(?:_vulkan)?|SvR2011 (?:Launcher|Updater))\.exe$' -and
+    if ($Relative -notmatch '^(?:svr20(?:07|08|09|10|11)(?:_vulkan)?|SvR2011 (?:Launcher|Updater))\.exe$' -and
         $Relative -notmatch '^(?:rex[a-z0-9_-]+|dxcompiler|dxil|d3d12core|SDL3|nvngx_dlss|msvcp140(?:_atomic_wait)?|vcruntime140(?:_1)?)\.dll$') {
         throw "Binario sem escopo gerenciado: $Relative"
     }
@@ -161,7 +161,7 @@ try {
     $seen = @{}
     foreach ($package in $manifest.packages) {
         $title = [string]$package.title
-        if ($seen.ContainsKey($title) -or $title -notmatch '^20(08|09|10|11)$') { throw 'Titulo duplicado ou desconhecido.' }
+        if ($seen.ContainsKey($title) -or $title -notmatch '^20(07|08|09|10|11)$') { throw 'Titulo duplicado ou desconhecido.' }
         $seen[$title] = $true
         $folder = Join-Path $ports $title
         if (-not (Test-Path -LiteralPath (Join-Path $folder "svr$title.exe") -PathType Leaf)) { throw "Port ausente: $title" }

@@ -1,8 +1,68 @@
+## 0.1.4 — pacote final montado, NÃO publicado — 30/12/2026
+
+- [x] `out/publicacao-0.1.4/wwe-svr-collection-0.1.4.zip` (267.173.625 bytes, `14F0EBC29CE35927333D201F054DEA02EB29C24D2888A11462CAE32F54B89227`) e `NOTAS-DA-RELEASE.md` na mesma pasta. Igual ao r6 aprovado; só o `CHANGELOG.md` ganhou a data.
+- [ ] Publicar: só com ordem do usuário. Se for outro dia, trocar a data no CHANGELOG e montar de novo (muda o SHA-256).
+
+## 0.1.4 r6 (novidades mais claras) — 30/12/2026
+
+Pedido do usuário: deixar claro, na caixa do que mudou, que a tradução do 2007 e do 2010 foi criada.
+
+- [x] Novidades divididas por assunto, com títulos em maiúsculas, em português e inglês; a montagem aceita títulos e confere itens e títulos nas duas línguas.
+- [x] `out/wwe-svr-collection-0.1.4-r6.zip` (267.173.630 bytes, `103666EB28F4C67966DE03108B6D4E2416A289B424210A03B21C63D22DA094CE`), extraído em `out/teste-0.1.4-r6/Collection`. Só textos mudam em relação ao r5.
+- [ ] Aprovação do usuário para publicar. Sem push.
+
+## 0.1.4 r5 (informações da versão conferidas na montagem) — 30/12/2026
+
+Reclamação do usuário: a cada versão, as informações ficavam desatualizadas e era ele quem percebia.
+
+- [x] Novidades e notas da release saem do CHANGELOG; versões dos ports, de `packaging/ports.ps1`; número da versão, de `app.h`. A montagem para se algo não bate (ver BUILD.md). Código próprio: o COGBox não tem essa conferência.
+- [x] `out/wwe-svr-collection-0.1.4-r5.zip` (267.173.199 bytes, `35D98A0173193E7D3E92ABE153E844D0A3A04EDC89EDCA1DBF59B0F064DDA033`), extraído em `out/teste-0.1.4-r5/Collection`. Só o `CHANGELOG.md` muda em relação ao r4.
+- [ ] Aprovação do usuário para publicar. Sem push. O pacote final exige a data no título da entrada do CHANGELOG.
+
+## 0.1.4 r4 (teste local, verificação geral da versão) — 30/12/2026
+
+Pedido do usuário: conferir se o launcher traz as informações da 0.1.4 e verificar todo o resto.
+
+- [x] Corrigido: o `NOVIDADES.txt` não tinha a seção da 0.1.4 (a aba Sobre mostrava o texto da 0.1.3 como se fosse da 0.1.4). Leia-me em português e inglês: F5 dos mods e o aviso de reinstalar a tradução do 2009.
+- [x] Rascunho das notas em `out/publicacao-0.1.4/NOTAS-DA-RELEASE.md`; falta o SHA-256 do pacote final.
+- [x] `out/wwe-svr-collection-0.1.4-r4.zip` (267.172.120 bytes, `563A059AFCE5EFA69F2712B94A1A1D287EFD50CA5A5C797875E66695A9F7A5F5`), extraído em `out/teste-0.1.4-r4/Collection`. Programas e traduções iguais aos do r3.
+- [ ] Aprovação do usuário para publicar. Sem push.
+
+## 0.1.4 r3 (teste local, avisos do 2009 e termos essenciais) — 30/12/2026
+
+Pedido do usuário: traduzir os avisos de luta também no 2009; só nomes próprios e coisas não essenciais ficam no original.
+
+- [x] 2009: DESISTÊNCIA, PIN, TOQUE NA CORDA, TEMPO ESGOTADO, CONTAGEM FORA, PRIMEIRO SANGUE, GOLPE DE ASSINATURA, LEVANTE-SE!, Arrombar, Mexa, Troca especial e Troque!. O aviso da música saía "MSICA" (a fonte não tem o ú minúsculo): virou "Tema de entrada".
+- [x] 2010: TROCA ESPECIAL, TROQUE!, PRIMEIRO SANGUE, MEDIDOR DE HYPE e nomes de países. 2007: "Finalizador" em dois avisos.
+- [x] Textos: categorias de peso nos três; instruções de troca de parceiro; vestiário no 2007 e no 2010; "córner" no 2009.
+- [x] `out/wwe-svr-collection-0.1.4-r3.zip` (267.171.503 bytes, `D83460011F70FEDFE755E0F1FD4A5F0530BAF1F8FB46239BB83C7C2234ED9D7A`), extraído em `out/teste-0.1.4-r3/Collection`. Programas iguais aos do r2.
+- [ ] Teste do usuário. Não publicada, sem push.
+- [x] Decisão do usuário (30/12): deixar como estão as imagens que o jogo em inglês também usa ("TONIGHT", "STILL TO COME", "None"/"No", "SECURITY", adesivos do Highlight Reel).
+
+## 0.1.4 r2 (teste local, revisão da tradução do 2007 e do 2010) — 30/12/2026
+
+Pedido do usuário: revisar os dois jogos e traduzir o que tivesse faltado, com a lógica do 2009.
+
+- [x] Conferidos 6.467 textos (2007) e 55.315 (2010) e as imagens com texto. Faltavam no 2010: 2 textos, 206 falas das histórias de exemplo, 283 linhas do contrato online (tradução não oficial), cerca de 176 textos das telas de carregamento e as imagens das cenas; nos dois, letreiros de luta (PINFALL, COUNT OUT, TIME OUT, ROPE BREAK...); no 2007, 2 fotos de dicas e a palavra "Corner".
+- [x] BAIXAR CAPAS do 2007 usa a capa e o fundo do usuário na release "artes". Sem mudança de código: `art_download_one` já procura lá primeiro para qualquer jogo.
+- [x] `out/wwe-svr-collection-0.1.4-r2.zip` (267.020.203 bytes, `B84C5EE8FED98985227829BA3FD236754CDD4083A55590397B510FC076A4CCC4`), extraído em `out/teste-0.1.4-r2/Collection`. Programas iguais aos do r1; mudam só os dois `.wpt` e o CHANGELOG.
+- [ ] Teste do usuário. Não publicada, sem push.
+- [ ] Se o usuário quiser: igualar no 2009 os letreiros PINFALL, GIVE UP, COUNT OUT, TIME OUT e ROPE BREAK, ainda em inglês na 0.1.3.
+
+## 0.1.4 r1 (teste local, SvR 2007 e tradução do 2007 e do 2010) — 30/12/2026
+
+Pedido do usuário: traduzir o 2010 e incluir o 2007 no launcher; o rework gráfico fica para a 0.1.5.
+
+- [x] 2007 (port v3.2) no launcher como os outros. No pacote ele vai em `port-2007/`, porque o atualizador da 0.1.3 recusa pastas novas dentro de `ports/`; a coleção muda para `ports/2007` ao abrir (`port_2007_place`).
+- [x] 2010 e 2007 em português no lugar do italiano, com as regras do 2009: `traducao/ptbr-2010.wpt` e `traducao/ptbr-2007.wpt`, montados da ISO do jogador, com Instalar e Remover na aba Conteúdo.
+- [x] `out/wwe-svr-collection-0.1.4-r1.zip` (266.356.040 bytes, `233054945F2EF3BCAEBCA4B3CB93412CDE6E92830DC8EAE6BB0BA2FAC5533EE9`), extraído em `out/teste-0.1.4-r1/Collection`. Branch local `v0.1.4-2007-2010`.
+- [ ] Teste do usuário. Não publicada, sem push.
+
 ## 0.1.3 (pacote de publicação, refeito do r5) — 30/12/2026
 
 - [x] `out/wwe-svr-collection-0.1.3.zip` (221.669.443 bytes, `F04744D4CB903E3565A33BD5FEE95FF5C8F3337234E96BE072B7D04F7BE51C7C`). O anterior, com o fundo original dos letreiros, está em `out/0.1.3-anterior/20261230-r4-fundo-original` e não deve ser publicado.
 - [x] Notas em `out/publicacao-0.1.3/NOTAS-DA-RELEASE.md`, com os ports 2008 3.2, 2009 4.2, 2010 3.3 e 2011 2.2.9.
-- [ ] Publicar: aguarda a ordem do usuário. Sem commit, push, tag ou release.
+- [x] Publicada em 30/12/2026 com a ordem do usuário: https://github.com/tioitachinho/wwe-svr-collection/releases/tag/v0.1.3 (código `666fbe4` no `main`).
 
 ## 0.1.3 r5 (teste local) — 30/12/2026
 

@@ -801,7 +801,7 @@ int expected_render_scale(Game g, const Settings& s, const Environment& e) {
 }
 bool performance_1080_base(Game g, const Settings& s, const Environment& e) {
     static const char* const k_lines[kGameCount] = { "gow2_native_lines", "gow3_native_lines", "gowj_native_lines",
-                                                     "gow1_native_lines" };
+                                                     "gow1_native_lines", "" };
     if (!cap_exe(e, k_lines[static_cast<int>(g)]) || !cap_exe(e, "gow2_renderer_edram_extended") ||
         !cap_exe(e, "_native_lines: UI scene viewport"))
         return false;
@@ -818,7 +818,7 @@ std::vector<std::string> gpu_list(const Environment& env) {
 }
 std::string gpu_main(const Environment& env) { return env.gpu_name.empty() ? main_gpu(env.gpus) : env.gpu_name; }
 
-const char* section_name(int g) { return g == 0 ? "Gears2" : g == 1 ? "Gears3" : g == 2 ? "Judgment" : "Gears1"; }
+const char* section_name(int g) { return g == 0 ? "Gears2" : g == 1 ? "Gears3" : g == 2 ? "Judgment" : g == 3 ? "Gears1" : "SvR2007"; }
 int section_game(const std::string& s) {
     for (int g = 0; g < kGameCount; ++g) if (s == section_name(g)) return g;
     return -1;
@@ -924,7 +924,7 @@ Availability framegen_choice_available(int index, const Environment& env, bool v
 // ---- The model ------------------------------------------------------------------------------------------------------
 const std::vector<Option>& options(Game g) {
     static const std::vector<Option> all[kGameCount] = { make_options(Game::Gears2), make_options(Game::Gears3), make_options(Game::Judgment),
-                                                         make_options(Game::Gears1) };
+                                                         make_options(Game::Gears1), make_options(Game::Svr2007) };
     return all[static_cast<int>(g)];
 }
 const Option* find_option(Game g, const std::string& id) {
@@ -1066,7 +1066,7 @@ Availability can(Game g, const std::string& f, Version ver, const Environment& e
         // then Judgment and Gears 1.
         static const char* const k_weaponFeel[kGameCount] = {
             "Gears 2 weapon feel for DualSense pads", "Gears 3 weapon feel for DualSense pads",
-            "Judgment weapon feel for DualSense pads", "Gears 1 weapon feel for DualSense pads"};
+            "Judgment weapon feel for DualSense pads", "Gears 1 weapon feel for DualSense pads", ""};
         if (!cap_rt(env, "DualSense adaptive triggers: games that support it") || !cap_exe(env, k_weaponFeel[gi]))
             return no(not_yet(gi, "needs its next build"));
     } else if (f == "triggerrumble") {   // 0.6.3 (GitHub #245): the runtime's pad_trigger_rumble (SDK patch 104) and the
@@ -1074,7 +1074,7 @@ Availability can(Game g, const std::string& f, Version ver, const Environment& e
         // driver it switches to is not Windows' own.
         static const char* const k_pulses[kGameCount] = {
             "Gears 2 trigger pulses for Xbox pads", "Gears 3 trigger pulses for Xbox pads",
-            "Judgment trigger pulses for Xbox pads", "Gears 1 trigger pulses for Xbox pads"};
+            "Judgment trigger pulses for Xbox pads", "Gears 1 trigger pulses for Xbox pads", ""};
         if (!cap_rt(env, "Xbox impulse triggers: games that support it") || !cap_exe(env, k_pulses[gi]))
             return no(not_yet(gi, "needs its next build"));
         if (env.wine) return no("Not under Proton / Wine.");
@@ -1345,7 +1345,7 @@ Availability available(const Option& o, Game g, Version ver, const Settings& s, 
     } else if (o.id == "FrameGen" && env.wine) { a.ok = false; a.why = env.mac ? "Not on a Mac (CrossOver)." : "Vulkan only on Proton / Wine."; return a; }
     else if (o.id == "FsrVulkan") on = runs_vulkan(s, env) && fsr_vulkan(env);      // review: opt-in, Vulkan builds with AMD's VK DLLs
     else if (o.id == "Sharpen") {   // GitHub #59: the UPSCALED 1080p only (0.6.6: with Ultrawide, or an exe without true 1080p)
-        static const char* const k_nl[kGameCount] = { "gow2_native_lines", "gow3_native_lines", "gowj_native_lines", "gow1_native_lines" };
+        static const char* const k_nl[kGameCount] = { "gow2_native_lines", "gow3_native_lines", "gowj_native_lines", "gow1_native_lines", "" };
         const bool trueLines = cap_exe(env, k_nl[static_cast<int>(g)]) && cap_exe(env, "gow2_renderer_edram_extended") &&
                                cap_exe(env, "_native_lines: UI scene viewport") &&
                                (!s.b("Ultrawide") || cap_exe(env, "the wide picture is scaled the same way"));

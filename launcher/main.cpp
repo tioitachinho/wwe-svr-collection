@@ -28,11 +28,12 @@ struct Game {
     const wchar_t* vulkan;
 };
 
-constexpr std::array<Game, 4> games{{
+constexpr std::array<Game, 5> games{{
     {2008, "2008", L"svr2008.exe", L"svr2008_vulkan.exe"},
     {2009, "2009", L"svr2009.exe", L"svr2009_vulkan.exe"},
     {2010, "2010", L"svr2010.exe", L"svr2010_vulkan.exe"},
     {2011, "2011", L"svr2011.exe", nullptr},
+    {2007, "2007", L"svr2007.exe", L"svr2007_vulkan.exe"},
 }};
 constexpr wchar_t installer_name[] = L"SvR2011 Launcher.exe";
 
@@ -556,7 +557,7 @@ void refresh(App& app)
     EnableWindow(app.controls[Extract], ready && (god_source || (!installed2011 && regular(media))));
     EnableWindow(app.controls[Backend], ready && g.vulkan != nullptr);
     EnableWindow(app.controls[Dlc], ready && g.year >= 2009 && regular(base / g.exe));
-    EnableWindow(app.controls[Mods], ready && (g.year == 2009 || g.year == 2011));
+    EnableWindow(app.controls[Mods], ready && g.year != 2008);
     ShowWindow(app.controls[Tools], g.year == 2011 ? SW_SHOW : SW_HIDE);
     EnableWindow(app.controls[Tools], ready && regular(base / installer_name));
     for (size_t i = 0; i < games.size(); ++i) EnableWindow(app.controls[SelectGame + i], ready && i != app.current);

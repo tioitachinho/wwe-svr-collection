@@ -1,15 +1,15 @@
-# WWE SmackDown vs. Raw Collection 0.1.3 Early Access
+# WWE SmackDown vs. Raw Collection 0.1.4 Early Access
 
-The Collection brings the PC ports of WWE SmackDown vs. Raw 2008, 2009, 2010 and 2011 together in one interface. The main application is `WWECollection.exe`; `Collection.exe` ships next to it as the configuration and launch backend.
+The Collection brings the PC ports of WWE SmackDown vs. Raw 2007, 2008, 2009, 2010 and 2011 together in one interface. The main application is `WWECollection.exe`; `Collection.exe` ships next to it as the configuration and launch backend.
 
-**You only provide each game's ISO.** The four ports are already in the `ports/` folder, copied from each project's official Windows release. The one exception: 2011 comes without the NVIDIA DLSS files (see below). The package contains no disc images, XEX/XEXP, game files, DLC, saves, mods or extracted data. The interface is in Portuguese or English (About tab).
+**You only provide each game's ISO.** The five ports are already in the package (2007's comes in `port-2007/` and moves to `ports/2007` the first time the Collection opens), copied from each project's official Windows release. The one exception: 2011 comes without the NVIDIA DLSS files (see below). The package contains no disc images, XEX/XEXP, game files, DLC, saves, mods or extracted data. The interface is in Portuguese or English (About tab).
 
 ## Installation and first start
 
 1. Extract the whole ZIP to a writable folder outside `Program Files` and outside synced folders (OneDrive, Dropbox, etc.).
-2. Start `WWECollection.exe`. The Collection finds the ports in `ports/2008`, `ports/2009`, `ports/2010` and `ports/2011` by itself.
+2. Start `WWECollection.exe`. The Collection finds the ports in `ports/2007`, `ports/2008`, `ports/2009`, `ports/2010` and `ports/2011` by itself.
 3. Drag the game's ISO onto the window (or use **Configurações > Conteúdo > Escolher a ISO...**; for 2011, **Instalar a ISO...**).
-   - **2008, 2009 and 2010** read the ISO directly. The ISO stays where it is and is only read.
+   - **2007, 2008, 2009 and 2010** read the ISO directly. The ISO stays where it is and is only read.
    - **2011** needs a one-time extraction: after dropping the ISO, confirm **Instalar**. The port's own installer copies the disc (about 5.3 GB) into `ports/2011`. After that the ISO is no longer needed.
 4. Press **Jogar** (Play) when the title shows as ready.
 
@@ -17,6 +17,7 @@ The Collection identifies the game from the ISO and refuses titles or editions t
 
 | Game | Edition | Title ID | Media ID | Size |
 |---|---|---|---|---|
+| SmackDown vs. Raw 2007 | Xbox 360, USA/Europe | `545107E0` | `31981C72` | about 7.8 GB |
 | SmackDown vs. Raw 2008 | Xbox 360, USA/Europe | `5451080B` | `5E35F037` | about 7.8 GB |
 | SmackDown vs. Raw 2009 | Xbox 360, USA/Europe | `54510826` | `7AFA4596` | about 7.3 GB |
 | SmackDown vs. Raw 2010 | Xbox 360, USA/Europe | `54510844` | `518DE415` | about 7.3 GB |
@@ -26,19 +27,21 @@ Details in [Which ISO to use](README.md#qual-iso-usar--which-iso-to-use). Three 
 
 ## Interface and settings
 
-The interface follows COGBox's layout: a carousel of the four games, mouse, keyboard and controller, fullscreen (F11) and per-game settings pages. The **Display, Graphics, Controls, Gameplay and Audio** pages show only the options each port actually reads — the same as the in-game F1 menu (2008–2010) and the 2011 launcher's Settings tab. They are written to the port's `svr<year>.toml` when you press **SALVAR** (Save) or **Jogar**. Options a port doesn't offer are not shown.
+The interface follows COGBox's layout: a carousel of the five games, mouse, keyboard and controller, fullscreen (F11) and per-game settings pages. The **Display, Graphics, Controls, Gameplay and Audio** pages show only the options each port actually reads — the same as the in-game F1 menu (2007–2010) and the 2011 launcher's Settings tab. They are written to the port's `svr<year>.toml` when you press **SALVAR** (Save) or **Jogar**. Options a port doesn't offer are not shown.
 
-**In game, F1** opens the Collection's settings panel on top of the game, in all four titles (Back + Start, or Share + Start, on a controller as well). On 2011 the port's Online menu moves to F3, and the F12 "Report a problem" screen is turned off: to report a problem, use **Relatar um problema do port** (Report a port problem) in the Content tab, which opens the port's GitHub Issues page.
+**In game, F1** opens the Collection's settings panel on top of the game, in all five titles (Back + Start, or Share + Start, on a controller as well). On 2011 the port's Online menu moves to F3, and the F12 "Report a problem" screen is turned off: to report a problem, use **Relatar um problema do port** (Report a port problem) in the Content tab, which opens the port's GitHub Issues page. In 2007, 2009 and 2010, **F5** opens the port's mod list, to switch each one on or off.
 
 **Profiles and saves** backs up and restores saves. Profiles are created, switched and deleted from the player plate at the top of the library; deleting asks first and moves the profile's folder to `_old-files`. **Content** registers the ISO (or searches a folder for the ISOs), imports DLC (2009–2011), opens the 2011 native tools (Mod Maker, music, entrance movies) and gathers everything about each game's port: installed version, update, what's new in the latest version with its release date, and the report-a-problem button. **About** shows versions, credits, licenses, the interface language (Portuguese or English), the Collection's own update (version, check now, what's new in the latest version with its release date) and **Relatar um problema do launcher** (Report a launcher problem), which opens the Collection's GitHub Issues page. Every button shows a tip with its purpose on mouse-over. COGBox's Achievements, Social and Fabricator are not part of the Collection: they are services of the Gears of War games.
 
 **Covers and backgrounds.** The ZIP has no covers or backgrounds, and nothing is downloaded by itself. After adding a game's ISO, choose it in the carousel and click **BAIXAR CAPAS** (GET BOX ART in the English interface): the launcher downloads that game's cover and background, first from the restored artwork published in this project's `artes` GitHub release; failing that, the LaunchBox Games Database and the community x360db database. You can drop your own picture on the window to replace the selected game's cover.
 
-**2009 translation (optional).** **Settings > Content > Install translation** builds the Brazilian Portuguese text of SmackDown vs. Raw 2009 on your PC from your own ISO and puts it in the port's mods folder (about 220 MB). The package has no game files, only the Portuguese text, the drawing of the labels' words and the building instructions (`traducao/ptbr-2009.wpt`); the labels' background comes from your ISO. **Portuguese replaces Italian:** with the translation installed, Italian is no longer in the language list and its place becomes "Português (tradução)". English and the other languages are unchanged, and **Remove translation** brings Italian back.
+**2007, 2009 and 2010 translation (optional).** **Settings > Content > Install translation** builds the Brazilian Portuguese text of the chosen game on your PC from your own ISO and puts it in the port's mods folder (about 450 MB for 2007, 220 MB for 2009 and 360 MB for 2010). The package has no game files, only the Portuguese text, the drawing of the labels' words and the building instructions (`traducao/ptbr-<year>.wpt`); the labels' background comes from your ISO. **Portuguese replaces Italian:** with the translation installed, Italian is no longer in the language list and its place becomes "Português (tradução)". English and the other languages are unchanged, and **Remove translation** brings Italian back. If 2009 was already in Portuguese in 0.1.3, use **Remove translation** and **Install translation** once to get the 0.1.4 fixes. 2008 and 2011 have no translation yet.
 
-**Found a word in Italian or English?** With 2009 set to Portuguese, that is a translation bug: report it in **Settings > Content > Report a translation error** or at https://github.com/tioitachinho/wwe-svr-collection/issues, saying which screen it was on, with a picture if you can. No need to report proper names (wrestlers, moves, events, titles, match types), logos and official names, which stay in the original on purpose, or the voices, which stay in English. Report it here, not to the port's author: the translation belongs to this project.
+**Found a word in Italian or English?** With the game set to Portuguese, that is a translation bug: report it in **Settings > Content > Report a translation error** or at https://github.com/tioitachinho/wwe-svr-collection/issues, saying which game and screen it was on, with a picture if you can. No need to report proper names (wrestlers, moves, events, titles, match types), logos and official names, which stay in the original on purpose, or the voices, which stay in English. Report it here, not to the port's author: the translation belongs to this project.
 
-**Music.** The **MÚSICA** button (or the M key) turns the menu music on and off, as in COGBox. The music is read from your own copy of the game: the 2008, 2009 and 2010 soundtrack tracks come from the ISO, decoded by the FFmpeg shipped with the package, and the 19 2011 menu songs come from the 2011 installation, through the vgmstream the port itself ships. Without a registered ISO, nothing plays.
+**Known limits of the translation.** In 2007, if you leave the game idle on the title screen, the automatic demo closes the game when the language is Italian or Portuguese; this already happens with the disc's own Italian, without the translation, and does not happen in matches. With a PlayStation controller, some match prompts that have the button drawn in the picture itself show the Xbox buttons, because the port only replaces the disc's original pictures.
+
+**Music.** The **MÚSICA** button (or the M key) turns the menu music on and off, as in COGBox. The music is read from your own copy of the game: the 2008, 2009 and 2010 soundtrack tracks come from the ISO (2007's does not play in the Collection's menu yet), decoded by the FFmpeg shipped with the package, and the 19 2011 menu songs come from the 2011 installation, through the vgmstream the port itself ships. Without a registered ISO, nothing plays.
 
 ## Updates
 
@@ -50,6 +53,7 @@ The interface follows COGBox's layout: a carousel of the four games, mouse, keyb
 
 | Game | Port | License | Source code (exact commit) |
 | --- | --- | --- | --- |
+| 2007 | SVR2007-NATIVE v3.2, by nefariousjosiah | GPL-3.0 | github.com/nefariousjosiah/WWE-SVR2007-RECOMP @ `4d6ab222614666856c2958b0b7bda3c61ad5de04` |
 | 2008 | SVR2008-NATIVE v3.2, by nefariousjosiah | GPL-3.0 | github.com/nefariousjosiah/WWE-SVR2008-RECOMP @ `aeb3ebd00fd5320c22e43ceddbf9623c997fa59d` |
 | 2009 | SVR2009-NATIVE v4.2, by nefariousjosiah | GPL-3.0 | github.com/nefariousjosiah/WWE-SVR2009-RECOMP @ `ed23ae7171a990a613983a9aa3c6850d78e077c5` |
 | 2010 | SVR2010-NATIVE v3.3, by nefariousjosiah | GPL-3.0 | github.com/nefariousjosiah/WWE-SVR2010-RECOMP @ `e9e8bc622f21cf0232bdbc8b65458a71bea022fc` |

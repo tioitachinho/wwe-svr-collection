@@ -22,9 +22,11 @@ static const GameDef k_games[G_ALL] = {
       "", false, "", "", {}, {}, "2010", "Adicione sua mídia para jogar", "", "" },
     { G_GEARS1, "WWE SmackDown vs. Raw 2011", "SvR 2011", "2011", "ports/2011", 0x5451085Du, "svr2011.exe", "game.log",
       "", false, "", "", {}, {}, "2011", "Adicione sua mídia para jogar", "", "" },
+    { G_SVR2007, "WWE SmackDown vs. Raw 2007", "SvR 2007", "2007", "ports/2007", 0x545107E0u, "svr2007.exe", "game.log",
+      "", false, "", "", {}, {}, "2007", "Adicione sua mídia para jogar", "", "" },
 };
 
-static const int k_slotGame[G_ALL] = { G_GEARS2, G_GEARS3, G_JUDGMENT, G_GEARS1 };
+static const int k_slotGame[G_ALL] = { G_SVR2007, G_GEARS2, G_GEARS3, G_JUDGMENT, G_GEARS1 };
 int game_at_slot(int slot) { return k_slotGame[((slot % G_ALL) + G_ALL) % G_ALL]; }
 
 const GameDef &game_def(int g) { return k_games[g < 0 || g >= G_ALL ? 0 : g]; }

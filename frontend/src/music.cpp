@@ -51,6 +51,7 @@ const TrackDef kTracks[G_COUNT] = {
     // WarStart.xxx (the front end; the same track is in WarIntermission.xxx): little-endian XMA1, two long waves, 293.7 s
     // and 141.8 s; the 293.7 s one is the menu theme (job 997, Shagg listened; decoded: RMS 2437, peak 22142)
     /* G_GEARS1   */ { { "WarGame/CookedXenon/WarStart.xxx", "WarGame/CookedXenon/WarIntermission.xxx", nullptr }, { nullptr }, { 2, 44100, 293.7f } },
+    /* G_SVR2007  */ {},
 };
 
 const int kRate = 44100;
@@ -466,6 +467,7 @@ Request request_for(const App &a, int g)
         r.copies.push_back("game:" + a.st[g].dataDir);
         return r;
     }
+    // (2007: as musicas ficam num banco XACT, music/DVD_Music.xwb, sem nome nem id de tema; sem musica na biblioteca)
     if (g < 3 && xma && a.st[g].ready == R_READY && !a.st[g].dataDir.empty()) {
         r.copies.push_back("game:" + a.st[g].dataDir);
         return r;

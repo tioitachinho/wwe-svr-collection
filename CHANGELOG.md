@@ -1,5 +1,63 @@
 # Changelog
 
+## 0.1.4 Early Access — 2026-12-30
+
+### Novidades
+
+NOVO JOGO: SMACKDOWN VS. RAW 2007
+- O SvR 2007 agora faz parte da coleção. Funciona igual aos outros jogos: adicione a ISO, configure, jogue, guarde seus saves e baixe a capa.
+
+NOVA TRADUÇÃO: 2007 E 2010 EM PORTUGUÊS
+- Agora o 2007 e o 2010 também podem ser jogados em português, como o 2009.
+- Para instalar: Configurações > Conteúdo > INSTALAR TRADUÇÃO.
+- Traduzidos: menus, avisos de luta, legendas, dicas e telas de carregamento. As vozes continuam em inglês.
+- A tradução é montada no seu PC a partir da sua própria ISO.
+
+MELHORIAS NA TRADUÇÃO DO 2009
+- Os avisos de luta também ficaram em português (PIN, DESISTÊNCIA, CONTAGEM FORA, TEMPO ESGOTADO, TOQUE NA CORDA e outros).
+- Corrigido: o aviso da música no menu aparecia como "MSICA DE ENTRADA". Agora aparece "TEMA DE ENTRADA".
+- Já tinha a tradução do 2009 instalada? Clique em REMOVER TRADUÇÃO e depois em INSTALAR TRADUÇÃO para receber as melhorias. Seus saves não são apagados.
+
+COMO A TRADUÇÃO FUNCIONA
+- O português aparece no lugar do italiano na lista de idiomas do jogo. O inglês continua igual.
+- Para voltar ao original, clique em REMOVER TRADUÇÃO.
+- Viu alguma palavra em inglês ou italiano com o jogo em português? Clique em RELATAR ERRO DA TRADUÇÃO (Configurações > Conteúdo) e mande uma imagem da tela. Nomes de lutadores, golpes, tipos de luta e logos ficam no original de propósito.
+
+PROBLEMA CONHECIDO
+- SvR 2007 em português ou italiano: se o jogo ficar parado na tela de título, ele fecha quando a demonstração começa. Aperte START antes. Isso também acontece com o jogo original em italiano.
+
+### What's new
+
+NEW GAME: SMACKDOWN VS. RAW 2007
+- SvR 2007 is now part of the Collection. It works like the other games: add the ISO, set it up, play, keep your saves and download the cover.
+
+NEW TRANSLATION: 2007 AND 2010 IN BRAZILIAN PORTUGUESE
+- 2007 and 2010 can now be played in Portuguese too, like 2009.
+- To install: Settings > Content > INSTALL TRANSLATION.
+- Translated: menus, match messages, subtitles, tips and loading screens. Voices stay in English.
+- The translation is built on your PC from your own ISO.
+
+IMPROVEMENTS TO THE 2009 TRANSLATION
+- The match messages are now in Portuguese too (pinfall, submission, count out, time out, rope break and others).
+- Fixed: the music caption in the menu showed "MSICA DE ENTRADA". It now shows "TEMA DE ENTRADA".
+- Already had the 2009 translation installed? Click REMOVE TRANSLATION and then INSTALL TRANSLATION to get the improvements. Your saves are not deleted.
+
+HOW THE TRANSLATION WORKS
+- Portuguese takes the place of Italian in the game's language list. English is unchanged.
+- To go back to the original, click REMOVE TRANSLATION.
+- Saw a word in English or Italian with the game in Portuguese? Click REPORT A TRANSLATION ERROR (Settings > Content) and send a picture of the screen. Names of wrestlers, moves, match types and logos stay in the original on purpose.
+
+KNOWN PROBLEM
+- SvR 2007 in Portuguese or Italian: if the game is left idle on the title screen, it closes when the demo starts. Press START before that. This also happens with the original game in Italian.
+
+### Details
+
+- SvR 2007 joins the Collection: its port (SVR2007-NATIVE v3.2, by nefariousjosiah, GPL-3.0) ships in the package and works like the others: ISO recognised by dropping it, settings pages, saves and profiles, box art on demand, WWE symbol on the game's window, port updates and its release notes. It ships in `port-2007/` and moves to `ports/2007` on the first start, because the updaters of 0.1.0–0.1.3 only accept the four earlier ports. The menu music has no 2007 tracks yet.
+- Portuguese (Brazil) translation of SvR 2010 and SvR 2007, with the same rules as 2009: menus, messages, subtitles, and the pictures with text, built on the player's PC from their own ISO (`traducao/ptbr-2010.wpt` and `traducao/ptbr-2007.wpt` carry only Portuguese text, the drawn words and operations). It replaces Italian; English is unchanged; REMOVE TRANSLATION undoes it. Proper names, logos and voices stay as in the original; any other word left in Italian or English should be reported at https://github.com/tioitachinho/wwe-svr-collection/issues.
+- Translation review: in 2010, the texts inside the loading screens, the three sample Story Designer stories, the online agreement (unofficial translation) and three Road to WrestleMania scene pictures; in both games, the match banners (pinfall, count out, rope break, time out...), and in 2007 the words inside two tutorial pictures.
+- The last essential words still in English in the three games are now in Portuguese: in 2009, the banners PINFALL, GIVE UP, COUNT OUT, TIME OUT, ROPE BREAK and First Blood and the prompts Wiggle, Hot Tag, Tag!, Signature Move, Kip-Up! and Lock Pick; in 2010, Hot Tag, Tag!, First Blood and the Hype Meter; in 2007, "Finisher" in two prompts; in the texts, weight classes, tag instructions, locker room and, in 2010, countries. The entrance music caption of 2009 no longer loses its accented letter. If the 2009 translation of 0.1.3 is already installed, use REMOVE TRANSLATION and INSTALL TRANSLATION once to get them.
+- Known limits: in 2007 the title screen's automatic demo closes the game in Italian and in Portuguese (it does with the disc's own Italian too); with a PlayStation controller, some translated match prompts keep the Xbox buttons drawn in them.
+
 ## 0.1.3 Early Access — 2026-12-30
 
 - SvR 2008, 2009 and 2010: while a game started from the Collection runs, its window and taskbar button show the WWE symbol (the ports' executables have no icon). The Collection sets it on the window from outside; the ports' files are not changed. SvR 2011 keeps its own icon.

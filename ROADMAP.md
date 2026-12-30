@@ -79,6 +79,12 @@ A autorização para a 4.1 foi cumprida. As demais subetapas aguardam autorizaç
 
 **Versão 0.1.0 Early Access.** Em 30/11/2026, o usuário decidiu publicar uma versão inicial antes da 1.0: a interface completa (`WWECollection.exe` com o backend `Collection.exe`) e os quatro ports oficiais em `ports/`, sem DLSS, capas, fundos ou mídia. O usuário fornece só a ISO. **Etapa concluída em 30/11/2026.** O candidato aprovado é `out/Collection-Windows-x64-v0_1_0-full-ui-r7.zip` (SHA-256 `0C6260A581D5139B8548901DEB4A8906884ED7DE5C6834622AC3DC816FD1E525`), testado pelo usuário. O código está no repositório privado `tioitachinho/wwe-svr-collection`. A publicação (release e repositório público) aguarda ordem do usuário. A 0.1.0 não conclui nem autoriza as subetapas 4.2–4.6. Os detalhes estão em HANDOFF.md.
 
+### Versões depois da 0.1.3 (decisão do usuário, 30/12/2026)
+
+- **0.1.4:** SvR 2007 no launcher, como os outros jogos, e tradução para português do 2010 e do 2007 com as regras da do 2009. Só pacote de teste até o usuário aprovar.
+- **0.1.5:** mudança do visual do launcher. Não começar antes da 0.1.4 aprovada.
+- **2008 e 2011:** sem tradução por enquanto. O 2008 não tem suporte a mods; o do 2011 depende da resposta do autor do port ao pedido que o usuário envia.
+
 ## Regras entre sessões
 
 Preservar o progresso, as instalações originais e os cinco clones. Usar o código original do COGBox como primeira referência e testar alterações em fixtures ou cópias privadas. Reexecutar validações somente quando a mudança atingir o contrato já testado. Diferenciar implementação, teste automatizado e validação em jogo. Registrar decisões em `ANALYSIS.md` e atualizar `PROGRESS.md`, `BUILD.md` e `TESTS.md` conforme o impacto. Usar agentes e automações quando trouxerem benefício concreto. Solicitar intervenção diante de bloqueios que exijam decisão ou acesso do usuário.

@@ -1,11 +1,11 @@
 [CmdletBinding()]
 param(
-    [Parameter(Mandatory)][ValidatePattern('^20(08|09|10)$')][string]$Title,
+    [Parameter(Mandatory)][ValidatePattern('^20(07|08|09|10)$')][string]$Title,
     [Parameter(Mandatory)][string]$Zip,
     [Parameter(Mandatory)][ValidatePattern('^[a-fA-F0-9]{64}$')][string]$Sha256,
     [string]$Installation
 )
-# WWE SmackDown vs. Raw Collection - instala a release oficial de um port 2008-2010 baixada pela interface (botao
+# WWE SmackDown vs. Raw Collection - instala a release oficial de um port 2007-2010 baixada pela interface (botao
 # ATUALIZAR PORT). Monta o plano do Update-Ports.ps1 com os programas da raiz do ZIP (os mesmos nomes que ele aceita)
 # e o executa: troca transacional, com copia anterior e volta automatica em caso de erro. ISO, saves, TOML, DLC, mods e
 # musicas nao estao no plano e ficam como estao. O 2011 usa o atualizador do proprio port (SvR2011 Updater.exe).
@@ -17,7 +17,7 @@ $root = (Get-Item -LiteralPath $Installation).FullName
 $zipPath = (Get-Item -LiteralPath $Zip).FullName
 if ((Get-FileHash -LiteralPath $zipPath -Algorithm SHA256).Hash -ine $Sha256) { throw 'SHA-256 do ZIP nao confere com o da release.' }
 # (os mesmos padroes de Get-Target no Update-Ports.ps1)
-$exe = '^(?:svr20(?:08|09|10|11)(?:_vulkan)?|SvR2011 (?:Launcher|Updater))\.exe$'
+$exe = '^(?:svr20(?:07|08|09|10|11)(?:_vulkan)?|SvR2011 (?:Launcher|Updater))\.exe$'
 $dll = '^(?:rex[a-z0-9_-]+|dxcompiler|dxil|d3d12core|SDL3|nvngx_dlss|msvcp140(?:_atomic_wait)?|vcruntime140(?:_1)?)\.dll$'
 $files = @()
 $stream = [IO.File]::OpenRead($zipPath)

@@ -1,6 +1,87 @@
+## 0.1.4 final — 30/12/2026
+
+- `out/publicacao-0.1.4/wwe-svr-collection-0.1.4.zip` (267.173.625 bytes, `14F0EBC29CE35927333D201F054DEA02EB29C24D2888A11462CAE32F54B89227`): 451 arquivos, 0 divergências; em relação ao r6 mudam só `CHANGELOG.md` e `SHA256SUMS.csv`. Sem a data no CHANGELOG, a montagem parou.
+- Pacote e código: nenhum dado pessoal do usuário; nenhuma ISO, XEX, `.pac` ou save (os `.dds` são ícones do port do 2011, e os caminhos de outras pessoas vêm dos ports oficiais).
+- `test.ps1`, `test-port-update.ps1`, `test-profiles-update.ps1` e `test-release-info.ps1` passam. Aberto de uma pasta nova: biblioteca com o 2007 e aba Sobre da 0.1.4. Nenhum jogo foi aberto de novo neste pacote.
+
+## 0.1.4 r6 (novidades mais claras) — 30/12/2026
+
+- `out/wwe-svr-collection-0.1.4-r6.zip` (267.173.630 bytes, `103666EB28F4C67966DE03108B6D4E2416A289B424210A03B21C63D22DA094CE`): 451 arquivos, 0 divergências; em relação ao r5 mudam só `CHANGELOG.md`, `NOVIDADES.txt` e `SHA256SUMS.csv`. `test-release-info.ps1` passa (16 erros recusados).
+- Aba Sobre: textos legíveis, títulos separados, sem corte na largura; o resto aparece com a rolagem.
+
+## 0.1.4 r5 (informações da versão) — 30/12/2026
+
+- `packaging/test-release-info.ps1`: 16 erros de propósito recusados, um por vez, e `NOVIDADES.txt` apagado refeito igual.
+- Montagem real com o leia-me na versão 0.1.3 e o port do 2009 na 4.1: parou com os dois erros e não criou o ZIP. Montagem normal: `out/wwe-svr-collection-0.1.4-r5.zip` (267.173.199 bytes, `35D98A0173193E7D3E92ABE153E844D0A3A04EDC89EDCA1DBF59B0F064DDA033`), 451 arquivos, 0 divergências; em relação ao r4 mudam só `CHANGELOG.md` e `SHA256SUMS.csv`. `packaging/test.ps1` passa.
+
+## 0.1.4 r4 (verificação geral) — 30/12/2026
+
+`out/wwe-svr-collection-0.1.4-r4.zip` (267.172.120 bytes, `563A059AFCE5EFA69F2712B94A1A1D287EFD50CA5A5C797875E66695A9F7A5F5`)
+- ZIP: 451 arquivos conferidos, 0 divergências; em relação ao r3 mudam só `NOVIDADES.txt`, os dois leia-me e `SHA256SUMS.csv`. Sem dados pessoais do usuário, ISO, XEX ou `.pac`, no pacote e no código.
+- `test.ps1`, `test-port-update.ps1` e `test-profiles-update.ps1` passam.
+- Atualização da 0.1.3 publicada para o r4 e volta, com a tradução do 2009 instalada: os programas ficam iguais aos de cada pacote; saves, perfil, mod, capa, `Collection.ini` e a tradução ficam. Remover e Instalar trocam a tradução da 0.1.3 pela nova (12 arquivos iguais aos gerados). Depois da volta, `ports/2007` fica na pasta, sem uso pela 0.1.3.
+- Launcher: 0.1.4 na biblioteca e na aba Sobre, com as novidades certas; 2007 com capa e fundo do usuário, Perfis e saves, Conteúdo, símbolo da WWE na janela do jogo e botão vermelho do port (simulado com uma versão 3.3).
+- Ports nas últimas versões oficiais em 30/12/2026: 2007 3.2, 2008 3.2, 2009 4.2, 2010 3.3, 2011 2.2.9.
+
+## 0.1.4 r3 (teste local, avisos do 2009 e termos essenciais) — 30/12/2026
+
+**Automatizados** (`out/wwe-svr-collection-0.1.4-r3.zip` (267.171.503 bytes, `D83460011F70FEDFE755E0F1FD4A5F0530BAF1F8FB46239BB83C7C2234ED9D7A`))
+- ZIP: 451 arquivos conferidos, 0 divergências; em relação ao r2 mudam só `CHANGELOG.md`, `SHA256SUMS.csv` e os três `.wpt`. Sem dados pessoais do usuário, ISO, XEX ou `.pac`. `packaging/test.ps1` passa.
+- `ptbr-2007.wpt` (1.030.577 bytes), `ptbr-2009.wpt` (975.438) e `ptbr-2010.wpt` (2.923.571): nenhum bloco de imagem, metade de cor ou frase do disco nos dados novos.
+- Aba Conteúdo, remover e instalar: 7 (2007), 12 (2009) e 16 (2010) arquivos, iguais aos gerados.
+
+**No jogo, cerca de 60 fps**
+- 2009: luta inteira pelo título, com CONTAGEM FORA, GOLPE DE ASSINATURA, Arrombar e "TEMA DE ENTRADA".
+- 2007: menus e escolha de lutadores ("Superpesado", "Peso-pesado") até o carregamento da luta. 2010: menus até a entrada dos lutadores.
+
+**Não visto no jogo:** no 2009, PIN, DESISTÊNCIA, TOQUE NA CORDA, TEMPO ESGOTADO, PRIMEIRO SANGUE e os avisos de luta de duplas; no 2010, os quatro letreiros novos e os países; no 2007, os dois avisos de Finalizador.
+
+**Fica em inglês:** nomes próprios, golpes, eventos, tipos de luta e logos; KO, DQ e DEMO; e as imagens de cópia única, divididas com o inglês (ver r2).
+
+**Quem já instalou a tradução** (0.1.3, r1 ou r2) precisa Remover e Instalar de novo.
+
+## 0.1.4 r2 (teste local, revisão da tradução do 2007 e do 2010) — 30/12/2026
+
+**Automatizados** (`out/wwe-svr-collection-0.1.4-r2.zip`, 267.020.203 bytes, `B84C5EE8FED98985227829BA3FD236754CDD4083A55590397B510FC076A4CCC4`)
+- ZIP: 451 arquivos conferidos, 0 divergências; em relação ao r1 mudam só `CHANGELOG.md`, `SHA256SUMS.csv` e os dois `.wpt`. Sem dados pessoais do usuário, ISO, XEX ou `.pac`. `packaging/test.ps1` passa.
+- `ptbr-2007.wpt` (1.028.501 bytes) e `ptbr-2010.wpt` (2.896.739 bytes): nenhum bloco de imagem, metade de cor ou frase do disco nos dados novos (2007: 79.566 blocos, 80.849 cores, 19.154 frases; 2010: 151.473, 144.710, 25.731).
+- Aba Conteúdo, remover e instalar: 2007 com 7 arquivos e 2010 com 16 (cerca de 59 s), iguais aos gerados.
+- BAIXAR CAPAS no 2007: "Capa e fundo baixados"; os dois arquivos são idênticos aos da release "artes" e aparecem no carrossel.
+
+**No jogo, em português, cerca de 60 fps**
+- 2010: menus, Story Designer (editor, lista, falas da história WWE REWIND), dicas de carregamento e começo do Road to WrestleMania (cartão "83 DIAS PARA A", vestiário, correio de voz).
+- 2007: menus, dica avançada e uma luta inteira, com o letreiro PIN no fim.
+
+**Fica em inglês:** imagem única dividida com o idioma inglês, que mudaria o jogo em inglês também: "TONIGHT" e "STILL TO COME" (2007), "None"/"No" do pôster do vestiário, adesivos do Highlight Reel, camisetas, pôsteres, placas e "SECURITY". Nomes próprios, golpes, eventos e logos ficam no original.
+
+**Não visto no jogo:** os outros letreiros novos (DESISTÊNCIA, FORA DO RINGUE, CONTAGEM FORA, TEMPO ESGOTADO, TOQUE NA CORDA, EMPATE), as duas fotos de dicas do 2007, as três imagens das cenas do Road to WrestleMania, o contrato online (XBOX LIVE apagado no menu) e a história CAPTAIN EXTREME.
+
+**Quem já instalou a tradução do r1** precisa Remover e Instalar de novo: o launcher não avisa que ela mudou.
+
+## 0.1.4 r1 (teste local, SvR 2007 e tradução do 2007 e do 2010) — 30/12/2026
+
+**Automatizados** (`out/wwe-svr-collection-0.1.4-r1.zip` (266.356.040 bytes, `233054945F2EF3BCAEBCA4B3CB93412CDE6E92830DC8EAE6BB0BA2FAC5533EE9`))
+- Build do frontend: 0 erros; ctest do backend 3/3; `packaging/test.ps1`, `test-port-update.ps1` e `test-profiles-update.ps1` passam com os cinco ports. O `test.ps1` já falhava na 0.1.3 porque o `CREDITS.md` tinha perdido o crédito da miniz; o crédito voltou.
+- ZIP: 451 arquivos conferidos pelo `SHA256SUMS.csv`, 0 divergências. Sem ISO, XEX, `.pac`, saves ou dados pessoais do usuário (os ports trazem caminhos das máquinas dos autores deles).
+- `ptbr-2007.wpt` (778.343 bytes) e `ptbr-2010.wpt` (2.439.877 bytes): nenhum bloco de imagem, metade de cor ou frase do disco nos dados novos (2007: 20.254 blocos, 17.947 cores, 19.154 frases; 2010: 92.320, 73.086, 20.393).
+- 2007 pela aba Conteúdo: instalar em cerca de 15 s, 7 arquivos iguais aos gerados, idioma 6; remover apaga os 7 e as pastas vazias e volta ao idioma 1; reinstalar funciona. `.wpt` cortado: recusado, nada gravado.
+- 2010: instalar em 38 s, 355 MB; menus e luta em português.
+- Atualização da 0.1.3 para o r1 pelo `Update-Collection.ps1` da 0.1.3 e desfazer: certos; saves e mods de teste (2009, 2010) e `Collection.ini` ficam. Ao abrir o pacote, `port-2007` vira `ports/2007`.
+- BAIXAR CAPAS no 2007: capa e fundo baixados (x360db; o fundo é o genérico do Xbox 360).
+
+**2007 no jogo, em português, cerca de 60 fps:** carregamento, menus, luta e pausa, Season (vestiário, e-mails, notícias, mensagens, cartão da luta, legendas da narração, tutorial) e GM Mode (draft, campeões, mensagem do Vince, agenda, montar luta).
+
+**Limites conhecidos**
+- 2007: a demonstração automática do título (cerca de 30 s parado) fecha o jogo em italiano, também com o italiano original do disco, e em português. As lutas não são afetadas.
+- 2007: ficam em inglês a página do site da WWE no computador do vestiário e os textos dentro das fotos dos tutoriais.
+- 2007, 2009 e 2010: avisos de luta com o botão desenhado na própria imagem mostram botões do Xbox para quem usa controle de PlayStation.
+
+**Não testado:** Season e GM Mode inteiros, online do 2007, Road to WrestleMania do 2010 em português, ícone da janela do 2007 aberto pelo launcher, download real de um port pelo botão vermelho.
+
 ## 0.1.3 (pacote de publicação, refeito do r5) — 30/12/2026
 
 - `out/wwe-svr-collection-0.1.3.zip` (221.669.443 bytes, `F04744D4CB903E3565A33BD5FEE95FF5C8F3337234E96BE072B7D04F7BE51C7C`): os 401 arquivos são idênticos aos do r5, que o usuário testou ("esta funcionando"). ZIP íntegro, sem arquivos do jogo, saves, logs ou dados pessoais do usuário. Substitui o pacote de publicação anterior, descrito abaixo.
+- Publicada: o ZIP baixado do GitHub tem o mesmo SHA-256; uma cópia da 0.1.2 mostra ATUALIZAR PARA 0.1.3; o ZIP baixado, aplicado pelo `Update-Collection.ps1` dela, instala a 0.1.3 e mantém os saves. O clique no botão não foi testado nesta versão.
 
 ## 0.1.3 r5 (teste local, letreiros sem a arte original e ports novos) — 30/12/2026
 

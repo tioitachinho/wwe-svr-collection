@@ -69,8 +69,8 @@ function Assert-SafeRelativePath([string]$Path) {
         throw "Midia ou save no pacote: $Path"
     }
     if ($first -eq 'ports') {
-        # ports/<ano>/<programa do port>: so os quatro titulos e nunca as pastas de dados de cada port.
-        if ($parts.Count -lt 3 -or $parts[1] -notin '2008', '2009', '2010', '2011') { throw "Caminho de port invalido: $Path" }
+        # ports/<ano>/<programa do port>: so os cinco titulos e nunca as pastas de dados de cada port.
+        if ($parts.Count -lt 3 -or $parts[1] -notin '2007', '2008', '2009', '2010', '2011') { throw "Caminho de port invalido: $Path" }
         $inner = $parts[2].ToLowerInvariant()
         $marker = $parts.Count -eq 4 -and $parts[3] -like 'PUT YOUR * HERE.txt' -and $inner -in 'dlc', 'mods', 'music'
         if (-not $marker -and ($inner -in 'userdata', 'userdata-mods', 'save_backups', 'saves', 'savebackups', 'dlc', 'mods',
@@ -91,7 +91,7 @@ function Assert-SafeRelativePath([string]$Path) {
 
 # Arquivos que o port reescreve durante o uso (configuracao e cache de pipelines): instalados so quando faltam.
 function Test-SeedPath([string]$Path) {
-    return $Path -match '^ports/(2008|2009|2010|2011)/(svr\d{4}\.toml|pipelines\.bin)$'
+    return $Path -match '^ports/(2007|2008|2009|2010|2011)/(svr\d{4}\.toml|pipelines\.bin)$'
 }
 
 # Ports que o jogador atualizou pelo botao "Atualizar port" (WWECollection.ini [Ports] <ano> = <versao>): os programas
@@ -104,7 +104,7 @@ function Get-UpdatedPorts {
     foreach ($line in [IO.File]::ReadAllLines($ini)) {
         $t = $line.Trim()
         if ($t -match '^\[(.+)\]$') { $section = $Matches[1]; continue }
-        if ($section -eq 'Ports' -and $t -match '^(2008|2009|2010|2011)\s*=\s*\S') { $years[$Matches[1]] = $true }
+        if ($section -eq 'Ports' -and $t -match '^(2007|2008|2009|2010|2011)\s*=\s*\S') { $years[$Matches[1]] = $true }
     }
     return $years
 }

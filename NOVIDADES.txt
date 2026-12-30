@@ -1,5 +1,31 @@
 WWE SmackDown vs. Raw Collection - o que mudou em cada versão (a primeira seção é a versão instalada)
 
+## 0.1.4
+NOVO JOGO: SMACKDOWN VS. RAW 2007
+- O SvR 2007 agora faz parte da coleção. Funciona igual aos outros jogos: adicione a ISO, configure, jogue, guarde seus saves e baixe a capa.
+
+NOVA TRADUÇÃO: 2007 E 2010 EM PORTUGUÊS
+- Agora o 2007 e o 2010 também podem ser jogados em português, como o 2009.
+- Para instalar: Configurações > Conteúdo > INSTALAR TRADUÇÃO.
+- Traduzidos: menus, avisos de luta, legendas, dicas e telas de carregamento. As vozes continuam em inglês.
+- A tradução é montada no seu PC a partir da sua própria ISO.
+
+MELHORIAS NA TRADUÇÃO DO 2009
+- Os avisos de luta também ficaram em português (PIN, DESISTÊNCIA, CONTAGEM FORA, TEMPO ESGOTADO, TOQUE NA CORDA e outros).
+- Corrigido: o aviso da música no menu aparecia como "MSICA DE ENTRADA". Agora aparece "TEMA DE ENTRADA".
+- Já tinha a tradução do 2009 instalada? Clique em REMOVER TRADUÇÃO e depois em INSTALAR TRADUÇÃO para receber as melhorias. Seus saves não são apagados.
+
+COMO A TRADUÇÃO FUNCIONA
+- O português aparece no lugar do italiano na lista de idiomas do jogo. O inglês continua igual.
+- Para voltar ao original, clique em REMOVER TRADUÇÃO.
+- Viu alguma palavra em inglês ou italiano com o jogo em português? Clique em RELATAR ERRO DA TRADUÇÃO (Configurações > Conteúdo) e mande uma imagem da tela. Nomes de lutadores, golpes, tipos de luta e logos ficam no original de propósito.
+
+PROBLEMA CONHECIDO
+- SvR 2007 em português ou italiano: se o jogo ficar parado na tela de título, ele fecha quando a demonstração começa. Aperte START antes. Isso também acontece com o jogo original em italiano.
+
+VERSÕES DOS PORTS
+- 2007: 3.2 | 2008: 3.2 | 2009: 4.2 | 2010: 3.3 | 2011: 2.2.9
+
 ## 0.1.3
 - SvR 2008, 2009 e 2010: a janela do jogo e a barra de tarefas mostram o símbolo da WWE como ícone (abrindo o jogo pela coleção).
 - Botão vermelho no alto da biblioteca também para os ports: quando o autor publica uma versão nova, ATUALIZAR PORT <ano> PARA <versão> baixa e instala com um clique.

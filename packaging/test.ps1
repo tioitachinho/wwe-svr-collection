@@ -22,7 +22,7 @@ New-Item -ItemType Directory -Path $scratch | Out-Null
 
 try {
     $ports = @{}
-    foreach ($year in '2008', '2009', '2010', '2011') {
+    foreach ($year in '2007', '2008', '2009', '2010', '2011') {
         $source = Join-Path $scratch $year
         New-Item -ItemType Directory -Path $source | Out-Null
         $files = @("svr$year.exe", 'rexruntime.dll', 'rexgpu-xenos.dll')
@@ -42,6 +42,7 @@ try {
     [IO.Compression.ZipFile]::CreateFromDirectory($ports['2008'], $zip)
     $inputs = @{
         LauncherExe = $launcher
+        Port2007 = $ports['2007']
         Port2008 = $zip
         Port2009 = $ports['2009']
         Port2010 = $ports['2010']
@@ -72,7 +73,7 @@ try {
         } finally { $zipFile.Dispose() }
     }
     $inventory = Get-Content -LiteralPath (Join-Path $localResult 'manifest.json') -Raw | ConvertFrom-Json
-    foreach ($year in '2008', '2009', '2010', '2011') {
+    foreach ($year in '2007', '2008', '2009', '2010', '2011') {
         $relative = "ports/$year/rexruntime.dll"
         $entry = $inventory.files | Where-Object path -eq $relative
         $hash = (Get-FileHash -LiteralPath (Join-Path $localResult $relative)).Hash.ToLowerInvariant()

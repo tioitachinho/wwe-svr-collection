@@ -7,7 +7,7 @@ $null = New-Item -ItemType Directory -Path $work
 Copy-Item $exe (Join-Path $work 'Collection.exe')
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 $plan = @{ schema=1; packages=@() }
-foreach ($title in 2008..2011) {
+foreach ($title in 2007..2011) {
     $port = Join-Path $work "ports\$title"
     $source = Join-Path $work "package-$title"
     $null = New-Item -ItemType Directory -Path $port,$source -Force

@@ -23,7 +23,7 @@ function Invoke-Collection([string[]]$Arguments, [int]$Expected = 0) {
 
 try {
     Copy-Item -LiteralPath (Join-Path $out 'launcher\Release\Collection.exe') -Destination $launcher
-    foreach ($year in 2008..2011) {
+    foreach ($year in 2007..2011) {
         $origin = Join-Path $work "origin\$year"
         $inputRelative = if ($year -eq 2011) { 'Saves\.info\fixture' } elseif ($year -eq 2009) {
             'userdata-mods\Mod1\fixture'

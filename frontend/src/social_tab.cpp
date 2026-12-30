@@ -141,9 +141,9 @@ int line_row(App &a, const std::string &tag, const std::string &state, ImVec4 st
 // DLC, read once per game and again when the DLC list changes (an add or remove).
 bool has_map_package(App &a, int g, const std::string &low)
 {
-    static std::set<std::string> known[4];
-    static std::string sig[4];
-    if (g < 0 || g > 3) return false;
+    static std::set<std::string> known[G_COUNT];
+    static std::string sig[G_COUNT];
+    if (g < 0 || g >= G_COUNT) return false;
     std::string now = a.st[g].dataDir + "|" + a.st[g].updateDir;
     for (const DlcItem &d : dlc_list(g)) now += "|" + d.dir;
     if (now != sig[g]) {

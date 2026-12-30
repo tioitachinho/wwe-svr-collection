@@ -12,6 +12,9 @@ param(
     [Parameter(Mandatory, ParameterSetName = 'Local')]
     [Parameter(ParameterSetName = 'FullUi')]
     [string]$Port2010,
+    [Parameter(ParameterSetName = 'Local')]
+    [Parameter(ParameterSetName = 'FullUi')]
+    [string]$Port2007,
     [Parameter(Mandatory, ParameterSetName = 'Local')]
     [Parameter(ParameterSetName = 'FullUi')]
     [string]$Port2011,
@@ -20,7 +23,7 @@ param(
     [switch]$FullUi,
     [Parameter(ParameterSetName = 'FullUi')]
     [string]$ReleaseStaging,
-    # Pacote com os ports embutidos (ports/2008..2011), como o COGBox faz em tools/package_cogbox.ps1.
+    # Pacote com os ports embutidos (ports/2008..2011 e port-2007), como o COGBox faz em tools/package_cogbox.ps1.
     [Parameter(ParameterSetName = 'FullUi')]
     [switch]$WithPorts,
     # SHA-256 esperados dos binarios do staging (padrao: os do r2).
@@ -58,7 +61,8 @@ if ($FullUi) {
     if (-not $ReleaseStaging) {
         $ReleaseStaging = Join-Path $root 'out\publication-full-ui-0.1.0\release-staging'
     }
-    if (-not $Name) { $Name = 'wwe-svr-collection-0.1.3' }
+    . (Join-Path $PSScriptRoot 'release-info.ps1')
+    if (-not $Name) { $Name = 'wwe-svr-collection-' + (Get-CollectionVersion $root) }
 }
 if (-not $LauncherExe) {
     $LauncherExe = Join-Path $root 'out\launcher\Release\Collection.exe'
@@ -211,26 +215,7 @@ if ($outputItem.Attributes -band [IO.FileAttributes]::ReparsePoint) {
     throw "A pasta de saida out deve ficar na raiz do projeto e nao pode ser um link."
 }
 
-# Releases Windows oficiais dos ports (SHA-256 confirmados na API do GitHub; ver BUILD.md) e a fonte correspondente.
-$portReleases = [ordered]@{
-    '2008' = @{ Sha256 = '66121834227c255017b7d2819e4e58d9a3dcc6b2abd5db2629430fd4a95df77f'; Name = 'SVR2008-NATIVE'; Version = 'v3.2'
-                Repo = 'https://github.com/nefariousjosiah/WWE-SVR2008-RECOMP'; Commit = 'aeb3ebd00fd5320c22e43ceddbf9623c997fa59d'
-                License = 'GNU General Public License v3.0 (licenses/this project (GPL-3.0).txt)'; Authors = 'nefariousjosiah'
-                Required = @('svr2008.exe', 'svr2008_vulkan.exe', 'rexruntime.dll', 'rexgpu-xenos.dll') }
-    '2009' = @{ Sha256 = 'f6ec9f3779c2ed5afe2a5b622786790b583ffd0993ac742c145c3ef74978aff5'; Name = 'SVR2009-NATIVE'; Version = 'v4.2'
-                Repo = 'https://github.com/nefariousjosiah/WWE-SVR2009-RECOMP'; Commit = 'ed23ae7171a990a613983a9aa3c6850d78e077c5'
-                License = 'GNU General Public License v3.0 (licenses/this project (GPL-3.0).txt)'; Authors = 'nefariousjosiah'
-                Required = @('svr2009.exe', 'svr2009_vulkan.exe', 'rexruntime.dll', 'rexgpu-xenos.dll') }
-    '2010' = @{ Sha256 = '96379da20a707602ced8e29f93995a5bea72f89d6173619f39576aeb5a663f1f'; Name = 'SVR2010-NATIVE'; Version = 'v3.3'
-                Repo = 'https://github.com/nefariousjosiah/WWE-SVR2010-RECOMP'; Commit = 'e9e8bc622f21cf0232bdbc8b65458a71bea022fc'
-                License = 'GNU General Public License v3.0 (licenses/this project (GPL-3.0).txt)'; Authors = 'nefariousjosiah'
-                Required = @('svr2010.exe', 'svr2010_vulkan.exe', 'rexruntime.dll', 'rexgpu-xenos.dll') }
-    '2011' = @{ Sha256 = '71ca02804841976601283f54e2cf87e37688e94bfc64a6dff5a40f4b0845b50e'; Name = 'SvR2011-PC'; Version = 'v2.2.9'
-                Repo = 'https://github.com/KaikoClanworth1/wwe-svr2011-pc'; Commit = 'f57cdce4f555dae93e02ddb89546913ecd63e36a'
-                License = 'MIT (LICENSE-SvR2011-port.txt); componentes LGPL-2.1 e de terceiros em Third-party notices.txt'
-                Authors = 'KaikoClanworth1 e contribuidores do SvR 2011 PC port'
-                Required = @('svr2011.exe', 'SvR2011 Launcher.exe', 'SvR2011 Updater.exe', 'rexruntime.dll', 'rexgpu-xenos.dll', 'rexffmpeg.dll', 'rexmspack.dll') }
-}
+. (Join-Path $PSScriptRoot 'ports.ps1')
 
 function Write-SourceOffer([string]$Directory, [string]$Year) {
     $r = $portReleases[$Year]
@@ -297,6 +282,9 @@ if ($FullUi) {
         throw "A saida ja existe. Escolha outro -Name: $Name"
     }
 
+    # Numero da versao, novidades, leia-me, versoes dos ports e jogos: refeitos do CHANGELOG e conferidos. Para se algo nao bate.
+    $release = Update-ReleaseInfo -Root $root -Ports $portReleases -Name $Name -Exe (Join-Path $stagingSource.FullName 'WWECollection.exe')
+
     $files = [Collections.Generic.List[object]]::new()
     foreach ($binary in $requiredBinaries.Keys) {
         $source = Join-Path $stagingSource.FullName $binary
@@ -332,10 +320,12 @@ if ($FullUi) {
     }
     if (-not ($files | Where-Object Path -eq 'lang/pt-BR.txt')) { throw 'lang/pt-BR.txt ausente.' }
     # 0.1.3: a traducao do 2009 (textos em portugues e as operacoes sobre a ISO do jogador; nenhum arquivo do jogo)
-    $wpt = Join-Path $root 'traducao\ptbr-2009.wpt'
-    $magic = [Text.Encoding]::ASCII.GetString([IO.File]::ReadAllBytes($wpt), 0, 8)
-    if ($magic -cne 'WWEPTBR2' -or (Get-Item -LiteralPath $wpt).Length -gt 2MB) { throw "Traducao invalida: $wpt" }
-    $files.Add([pscustomobject]@{ Path = 'traducao/ptbr-2009.wpt'; Source = $wpt })
+    foreach ($year in '2007', '2009', '2010') {   # (os ports com mods)
+        $wpt = Join-Path $root "traducao\ptbr-$year.wpt"
+        $magic = [Text.Encoding]::ASCII.GetString([IO.File]::ReadAllBytes($wpt), 0, 8)
+        if ($magic -cne 'WWEPTBR2' -or (Get-Item -LiteralPath $wpt).Length -gt 3MB) { throw "Traducao invalida: $wpt" }
+        $files.Add([pscustomobject]@{ Path = "traducao/ptbr-$year.wpt"; Source = $wpt })
+    }
     if ($PrivateArt) {
         if ($Name -notmatch 'teste') { throw '-PrivateArt so vale para pacotes de teste (nome com "teste").' }
         $artDir = Join-Path $root 'out\stage4.1\preview-definitiva\covers'
@@ -345,7 +335,7 @@ if ($FullUi) {
             $files.Add([pscustomobject]@{ Path = 'covers/' + $art.file; Source = $src })
         }
     }
-    $portInputs = [ordered]@{ '2008' = $Port2008; '2009' = $Port2009; '2010' = $Port2010; '2011' = $Port2011 }
+    $portInputs = [ordered]@{ '2007' = $Port2007; '2008' = $Port2008; '2009' = $Port2009; '2010' = $Port2010; '2011' = $Port2011 }
     if ($WithPorts) {
         foreach ($year in $portInputs.Keys) {
             if (-not $portInputs[$year]) { throw "-WithPorts exige -Port$year (ZIP oficial da release Windows)." }
@@ -406,15 +396,17 @@ if ($FullUi) {
                         '  acusa-los como faltando nem tentar baixa-los. Os demais arquivos sao os da release, sem alteracao.'
                     ) -join "`r`n") + "`r`n", [Text.UTF8Encoding]::new($false))
                 }
+                # 2007: na pasta port-2007; a colecao o poe em ports/2007 ao abrir (page.cpp, port_2007_place). O atualizador
+                # das versoes ate a 0.1.3 recusa um pacote com ports/2007.
                 foreach ($f in Get-ChildItem -LiteralPath $target -File -Recurse) {
                     $relative = $f.FullName.Substring($target.Length + 1).Replace('\', '/')
-                    $files.Add([pscustomobject]@{ Path = "ports/$year/$relative"; Source = $f.FullName })
+                    $files.Add([pscustomobject]@{ Path = "$(if ($year -eq '2007') { 'port-2007' } else { "ports/$year" })/$relative"; Source = $f.FullName })
                 }
             }
         }
         $rows = foreach ($file in $files) {
             Assert-DistributionPath $file.Path
-            if ($file.Path -like 'ports/*') { Assert-DistributionPath ($file.Path -replace '^ports/\d{4}/', '') }
+            if ($file.Path -match '^(ports/\d{4}|port-2007)/') { Assert-DistributionPath ($file.Path -replace '^(ports/\d{4}|port-2007)/', '') }
             $destination = Join-Path $stage $file.Path
             [IO.Directory]::CreateDirectory((Split-Path -Parent $destination)) | Out-Null
             [IO.File]::Copy($file.Source, $destination)
@@ -464,6 +456,7 @@ if ($FullUi) {
             SHA256   = (Get-FileHash -LiteralPath $fullArchive -Algorithm SHA256).Hash
             Files    = $entries.Count
             Bytes    = (Get-Item -LiteralPath $fullArchive).Length
+            Notes    = Write-ReleaseNotes $release $fullArchive
         }
     } finally {
         if (Test-Path -LiteralPath $temporaryZip -PathType Leaf) { Remove-Item -LiteralPath $temporaryZip }
@@ -496,6 +489,7 @@ try {
     New-Item -ItemType Directory -Path $ports | Out-Null
 
     if (-not $LauncherOnly) {
+        if ($Port2007) { Copy-Port $Port2007 (Join-Path $ports '2007') $portReleases['2007'].Required }
         Copy-Port $Port2008 (Join-Path $ports '2008') @('svr2008.exe', 'svr2008_vulkan.exe', 'rexruntime.dll', 'rexgpu-xenos.dll')
         Copy-Port $Port2009 (Join-Path $ports '2009') @('svr2009.exe', 'svr2009_vulkan.exe', 'rexruntime.dll', 'rexgpu-xenos.dll')
         Copy-Port $Port2010 (Join-Path $ports '2010') @('svr2010.exe', 'svr2010_vulkan.exe', 'rexruntime.dll', 'rexgpu-xenos.dll')

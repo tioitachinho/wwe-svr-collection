@@ -78,7 +78,7 @@ Option row(const char *key, const char *label, int tab, int group, std::vector<s
 
 const std::vector<std::string> kOnOff = { "Desligado (nítido)", "Ligado (original)" };
 
-// 2008-2010: as linhas de settings_menu.h (Rows / Apply), na mesma ordem e com os mesmos valores.
+// 2007-2010: as linhas de settings_menu.h (Rows / Apply), na mesma ordem e com os mesmos valores.
 std::vector<Option> legacy(int year)
 {
     std::vector<Option> v;
@@ -101,6 +101,7 @@ std::vector<Option> legacy(int year)
                     { "Automática (recomendada)", "480p (PCs modestos)", "720p (original)", "1080p", "1440p", "4K", "8K" },
                     { "0", "480", "1", "1080", "2", "3", "6" }, "0",
                     "O jogo renderiza nesta resolução e escala para a tela. Vale na próxima vez que o jogo abrir."));
+    if (year != 2007)   // (sem esta linha no menu F1 do 2007)
     v.push_back(row("svr_edge_blur", "Desfoque de bordas", 1, 1, kOnOff, { "false", "true" }, "false",
                     "O antisserrilhamento do próprio jogo desfoca as bordas. Desligado mantém a imagem nítida.", 1));
     v.push_back(row("svr_depth_of_field", "Desfoque de fundo", 1, 1, kOnOff, { "false", "true" }, "false",
@@ -112,7 +113,10 @@ std::vector<Option> legacy(int year)
     v.push_back(row("mnk_mode", "Controles pelo teclado", 2, 1, { "Ligado", "Desligado" }, { "true", "false" }, "true",
                     "O teclado funciona como um controle (redefina as teclas com F4 no jogo). Ainda não testado pelo port.", 0));
     // JOGABILIDADE
-    if (year == 2008)
+    if (year == 2007)   // (language.cpp do port: o texto do disco, misc.pac, so tem ingles e italiano)
+        v.push_back(row("user_language", "Idioma", 3, 0, { "English", "Italiano" },
+                        { "1", "6" }, "1", "O idioma dos textos e menus (a narração continua em inglês). Muda quando o jogo reinicia."));
+    else if (year == 2008)
         v.push_back(row("user_language", "Idioma", 3, 0, { "English", "Español", "Deutsch", "Italiano" },
                         { "1", "5", "3", "6" }, "1", "O idioma dos textos e menus (a narração continua em inglês). Muda quando o jogo reinicia."));
     else
@@ -369,7 +373,7 @@ const std::vector<Group> &groups(int tab)
 
 std::vector<Option> options(int year, int tab)
 {
-    if (year < 2008 || year > 2011) return {};
+    if (year < 2007 || year > 2011) return {};
     std::vector<Option> out;
     for (const Option &o : all(year))
         if (o.tab == tab) out.push_back(o);

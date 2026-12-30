@@ -53,7 +53,7 @@ bool save_root(int year, const std::wstring& name)
 {
     if (year == 2011) return _wcsicmp(name.c_str(), L"Saves") == 0 || _wcsicmp(name.c_str(), L"UserData") == 0;
     return _wcsicmp(name.c_str(), L"userdata") == 0 ||
-           (year == 2009 && _wcsicmp(name.c_str(), L"userdata-mods") == 0);
+           _wcsicmp(name.c_str(), L"userdata-mods") == 0;
 }
 
 std::wstring zip(const std::vector<Entry>& entries, const fs::path& output)
@@ -94,7 +94,7 @@ std::wstring backup_saves(int year, const fs::path& port, const fs::path& output
 {
     std::vector<Entry> entries;
     const std::vector<fs::path> roots = year == 2011 ? std::vector<fs::path>{L"Saves", L"UserData"} :
-        year == 2009 ? std::vector<fs::path>{L"userdata", L"userdata-mods"} : std::vector<fs::path>{L"userdata"};
+        std::vector<fs::path>{L"userdata", L"userdata-mods"};   // (a segunda so existe nos ports com mods)
     for (const auto& folder : roots) {
         const auto base = year == 2011 && profile && folder == L"Saves" ? port / L"UserData" / folder : port / folder;
         if (!plain(base)) continue;

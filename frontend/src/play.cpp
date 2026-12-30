@@ -486,7 +486,7 @@ void play_start(App &a, int g, bool prepare)
 {
     if (!game_is_port(g)) return;
     if (port_updating(g)) { set_message(a, "Aguarde a atualização do port terminar.", true); return; }
-    if (g == G_GEARS3 && ptbr_working()) { set_message(a, "Aguarde a tradução ser montada.", true); return; }
+    if (ptbr_working()) { set_message(a, "Aguarde a tradução ser montada.", true); return; }
     if (prepare) {
         set_message(a, "Preparação de shaders indisponível para este port.", true);
         return;
@@ -746,7 +746,7 @@ void overlay_poll(App &a)
     else if (a.overlay && ours) overlay_close(a, true);
 }
 
-// 0.1.3: os ports 2008-2010 abrem sem icone na janela e na barra de tarefas (os exes deles nao tem nenhum; o 2011 tem o
+// 0.1.3: os ports 2007-2010 abrem sem icone na janela e na barra de tarefas (os exes deles nao tem nenhum; o 2011 tem o
 // seu). Sem mexer nos executaveis: enquanto um deles roda, a colecao poe na janela do jogo (WM_SETICON, grande e pequeno)
 // o simbolo da WWE que ja e o icone do WWECollection.exe (collection.rc). Confere a cada segundo, porque o port pode
 // recriar a janela (tela cheia, troca de modo).

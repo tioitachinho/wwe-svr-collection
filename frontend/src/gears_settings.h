@@ -12,8 +12,8 @@ namespace cogbox {
 namespace gears {
 
 // Gears1 is the last index (added after the others) so saved settings keep their meaning.
-enum class Game { Gears2 = 0, Gears3 = 1, Judgment = 2, Gears1 = 3 };
-constexpr int kGameCount = 4;
+enum class Game { Gears2 = 0, Gears3 = 1, Judgment = 2, Gears1 = 3, Svr2007 = 4 };
+constexpr int kGameCount = 5;
 // 0.6.2 (Shagg 11-14 17:18): the first-person camera ships as a hidden tester option - no launcher option; testers turn it
 // on with --gow3_first_person=true / --gow2_ / --gowj_ in extra-args.txt. true = the Gameplay tab offers it again.
 constexpr bool kOfferFirstPerson = false;

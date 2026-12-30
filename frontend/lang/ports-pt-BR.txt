@@ -1,6 +1,16 @@
 # WWE SmackDown vs. Raw Collection - as novidades dos ports em português (aba Conteúdo), traduzidas do texto dos autores no GitHub.
 # Cada parte começa com "## <ano> <versão>". Sem a versão aqui, a caixa mostra o texto original, em inglês.
 
+## 2007 3.2
+- Mods. Há uma pasta nova, mods, ao lado do svr2007.exe: extraia um mod nela e ele já entra no jogo. F5 (ou Mods, no alto do menu de configurações) lista os seus mods e liga ou desliga cada um.
+- Os seus saves ficam protegidos. Um mod que vem com save próprio joga num save só dele, e o seu nunca é tocado. Ele continua lá quando você desliga o mod.
+- As atualizações mantêm os seus mods e também fazem cópia dos saves deles.
+
+## 2007 3.1
+- Uso de CPU muito menor. O jogo mantinha o processador ocupado mesmo quando só estava esperando. Nos nossos testes, agora ele usa cerca de metade da CPU que usava nas entradas e nas lutas; deve esquentar menos e ser mais leve em notebooks.
+- Configurações mais fáceis de ler. O texto de ajuda no fim do menu de configurações também está na fonte maior e mais nítida.
+- Download menor, e os formatos de tela larga (16:10, 21:9 e 32:9) não estão mais marcados como experimentais.
+
 ## 2008 3.2
 - Uso de CPU muito menor. O jogo mantinha o processador ocupado mesmo quando só estava esperando. Nos nossos testes, agora ele usa cerca de um quarto da CPU que usava nos menus e menos da metade nas lutas; deve esquentar menos e ser mais leve em notebooks.
 - Download menor, e os formatos de tela larga (16:10, 21:9 e 32:9) não estão mais marcados como experimentais.
