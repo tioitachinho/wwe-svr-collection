@@ -303,6 +303,10 @@ void collection_run_action(App &a, int game, const wchar_t *operation, const cha
 // music.cpp (Shagg 1 Nov, the Athelas design): the chosen game's own menu music in the library, read from the player's copy
 void port_updates_poll(App &a);              // page.cpp: versao nova dos ports (aviso e botao)
 bool port_update_available(App &a, int g);
+int port_update_offer(App &a, int front, std::string *latest, int *state, int *percent);   // o port do botao vermelho da biblioteca (-1: nenhum)
+bool port_updating(int g = -1);             // baixando ou instalando um port (-1: qualquer um)
+void port_update_start(int g);
+bool ptbr_working();                        // montando a traducao do 2009
 // a atualizacao da propria colecao (page.cpp): a versao nova publicada (vazio: nenhuma), o estado do download
 // (0 parado, 1 baixando, 2 pronto, 4 falhou), o clique e a aplicacao pelo Apply-CollectionUpdate.ps1
 std::string collection_update_newer();

@@ -1,3 +1,43 @@
+## 0.1.3 (pacote de publicação, refeito do r5) — 30/12/2026
+
+- [x] `out/wwe-svr-collection-0.1.3.zip` (221.669.443 bytes, `F04744D4CB903E3565A33BD5FEE95FF5C8F3337234E96BE072B7D04F7BE51C7C`). O anterior, com o fundo original dos letreiros, está em `out/0.1.3-anterior/20261230-r4-fundo-original` e não deve ser publicado.
+- [x] Notas em `out/publicacao-0.1.3/NOTAS-DA-RELEASE.md`, com os ports 2008 3.2, 2009 4.2, 2010 3.3 e 2011 2.2.9.
+- [ ] Publicar: aguarda a ordem do usuário. Sem commit, push, tag ou release.
+
+## 0.1.3 r5 (teste local) — 30/12/2026
+
+- [x] Usuário escolheu tirar o fundo original dos letreiros: o pacote leva só o texto desenhado e instruções; o fundo é montado da ISO na instalação (`render`/`add_images` em `frontend/src/ptbr_patch.cpp`). Código próprio: o COGBox não tem montagem de texturas DXT5.
+- [x] Ports atualizados a pedido do usuário: 2009 4.2 e 2010 3.3 (2008 3.2 e 2011 2.2.9 já eram os mais novos). A aba Conteúdo do 2010 agora abre a pasta de mods.
+- [x] `out/wwe-svr-collection-0.1.3-r5.zip` (221.669.443 bytes, `639CA5D13963E37459284265FFEDABE0515803DE47EF2F99F2A00DE91184094B`), extraído em `out/teste-0.1.3-r5/Collection`. Sem commit.
+- [x] Teste do usuário (30/12): "esta funcionando".
+- [ ] Backup de saves: incluir `userdata-mods` do 2010 (`launcher/archive.cpp`), se o usuário quiser.
+
+## 0.1.3 (pacote de publicação) — 30/12/2026
+
+- [x] `out/wwe-svr-collection-0.1.3.zip` (221.368.513 bytes, `F14E521FD221C258A8AFF7E0B6C07D2D1920FE9A3A6A5435692D4AD891ACB345`). Notas em `out/publicacao-0.1.3/NOTAS-DA-RELEASE.md`.
+- [ ] Publicar: aguarda a ordem do usuário. Sem commit, push, tag ou release.
+
+## 0.1.3 r4 (teste local, avisos da tradução) — 30/12/2026
+
+- [x] READMEs, NOVIDADES, CHANGELOG, aba Conteúdo e dica do idioma: o português substitui o italiano; palavra em italiano ou inglês deve ser relatada (menos nomes próprios e logos). Botão "Relatar erro da tradução".
+- [x] `out/wwe-svr-collection-0.1.3-r4.zip` (221.368.517 bytes, `5E06449642C53248F226F936B9F06B9748A05FF37C28D2E116184E0DF8F27250`). Sem commit, não publicada.
+
+## 0.1.3 r3 (teste local, tradução do 2009) — 29/12/2026
+
+- [x] Usuário aprovou a tradução do 2009. Ela entra como opção na aba Conteúdo (Instalar/Remover tradução), montada da ISO do jogador; o pacote leva só `traducao/ptbr-2009.wpt`.
+- [x] 2011: aviso falso de "port atualizado" corrigido.
+- [x] Pedido de suporte à tradução no 2008/2010 publicado: https://github.com/nefariousjosiah/WWE-SVR2008-RECOMP/issues/18
+- [x] `out/wwe-svr-collection-0.1.3-r3.zip` (221.366.843 bytes, `D8817FC86BBCE6C0A02695F0907D992D2B6AACFFBC0198208E554F143C41EF99`). Branch local `v0.1.3-botao-port`, sem commit.
+- [ ] Teste do usuário. Não publicada. O pedido ao criador do 2011 é enviado pelo usuário.
+
+## 0.1.3 r2 (teste local, botão vermelho dos ports) — 28/12/2026
+
+Usuário: o botão vermelho da página inicial não aparecia para os ports (só olhava a versão da coleção).
+
+- [x] ATUALIZAR PORT <ano> PARA <versão> no alto da biblioteca (jogo da frente primeiro), com a mesma instalação da aba Conteúdo; JOGAR espera a troca do port terminar.
+- [x] `out/wwe-svr-collection-0.1.3-r2.zip` (220.535.114 bytes, `A0580E9D9FA397480DAB8F4C60BB69E8F67989D5A6F8B2F7036143052740B4E8`). Branch local `v0.1.3-botao-port` (`out/wt-botao-port`), sem commit.
+- [ ] Teste do usuário: atualização real do 2009 (4.2) e do 2010 (3.2) pelo botão. Não publicada.
+
 ## 0.1.3 (teste local, só o ícone nos jogos) — 28/12/2026
 
 - [x] Ícone (símbolo da WWE) na janela e na barra de tarefas do 2008, 2009 e 2010, posto pelo launcher a cada segundo (da `v0.1.3-correcoes`, agora com o ícone do próprio `WWECollection.exe`). Sem a tradução.

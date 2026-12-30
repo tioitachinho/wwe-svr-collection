@@ -5,9 +5,19 @@
 - Uso de CPU muito menor. O jogo mantinha o processador ocupado mesmo quando só estava esperando. Nos nossos testes, agora ele usa cerca de um quarto da CPU que usava nos menus e menos da metade nas lutas; deve esquentar menos e ser mais leve em notebooks.
 - Download menor, e os formatos de tela larga (16:10, 21:9 e 32:9) não estão mais marcados como experimentais.
 
+## 2009 4.2
+- Nova opção de câmera fora do ringue. O 2009 aproxima a câmera quando você sai do ringue, e pode ser difícil ver o que acontece. Aperte F1, mude "Ringside camera" para "Wide (2007 & 2008)" e a câmera fica afastada, como nos jogos anteriores. Dá para trocar no meio da luta. Vem desligada, e a câmera dentro do ringue não muda.
+
 ## 2009 4.1
 - Uso de CPU muito menor. O jogo mantinha o processador ocupado mesmo quando só estava esperando, e os vídeos de entrada deixavam um núcleo inteiro no máximo. Nos nossos testes, agora ele usa menos de um terço da CPU que usava nos menus e nas entradas, e menos também nas lutas; deve esquentar menos e ser mais leve em notebooks.
 - Download menor, e os formatos de tela larga (16:10, 21:9 e 32:9) não estão mais marcados como experimentais.
+
+## 2010 3.3
+- Suporte a mods. Extraia o mod numa pasta própria dentro da pasta mods e abra o jogo. Aperte F5 para ligar ou desligar os mods.
+- Os mods precisam ser da versão de Xbox 360. Mods de PS2, PS3, PSP e Wii não funcionam.
+- Se o mod traz um save próprio, ele fica separado. Os seus saves não são alterados.
+- O save do mod do BrienJ precisa do DLC do Stone Cold Steve Austin (Roster Update 1). Sem ele, aparecem os trajes novos, mas não os lutadores adicionados.
+- Atenção: se um mod já tem defeitos ou fecha o jogo, isso também acontece aqui. A culpa é do mod, não do port; veja antes os problemas conhecidos na página do mod.
 
 ## 2010 3.1
 - Uso de CPU muito menor. O jogo mantinha o processador ocupado mesmo quando só estava esperando. Nos nossos testes, agora ele usa menos da metade da CPU que usava nas entradas e nas lutas; deve esquentar menos e ser mais leve em notebooks.

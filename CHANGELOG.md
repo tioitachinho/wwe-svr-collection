@@ -1,8 +1,12 @@
 # Changelog
 
-## 0.1.3 Early Access
+## 0.1.3 Early Access — 2026-12-30
 
 - SvR 2008, 2009 and 2010: while a game started from the Collection runs, its window and taskbar button show the WWE symbol (the ports' executables have no icon). The Collection sets it on the window from outside; the ports' files are not changed. SvR 2011 keeps its own icon.
+- The red button at the top of the library now also covers the ports: UPDATE <year> PORT TO <version> shows when a port's author publishes a new release (the front game's first) and runs the same installation as the Content tab. PLAY waits while that game's port is being updated.
+- SvR 2009, optional Portuguese (Brazil) translation: Settings > Content > INSTALL TRANSLATION builds the translated files on the player's PC from their own ISO (12 `.pac` files, checked by SHA-256 before and after) into the port's `mods/Colecao-PTBR` folder. It replaces Italian (which leaves the language list while the translation is installed), so English is unchanged; REMOVE TRANSLATION deletes only those files and restores the previous language. The package ships only `traducao/ptbr-2009.wpt` (Portuguese text, the text layers of the redrawn labels, drawn by this project, and operations), no game files; the labels are composed over the images read from the player's ISO. Proper names, logos and voices stay as in the original; any other word left in Italian or English should be reported at https://github.com/tioitachinho/wwe-svr-collection/issues.
+- Bundled ports updated to the latest official releases: SVR2009-NATIVE v4.2 (wide ringside camera option) and SVR2010-NATIVE v3.3 (mod support; the Content tab now opens its mods folder). 2008 v3.2 and 2011 v2.2.9 were already the latest.
+- SvR 2011: when the port's own updater ends without replacing its programs, the Collection now says so instead of reporting and recording the new version.
 
 ## 0.1.2 Early Access — 2026-12-27
 

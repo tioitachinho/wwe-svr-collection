@@ -891,6 +891,10 @@ void front_draw(App &a, ImVec2 size)
     // input: arrows / D-pad / stick / wheel turn it (not while a box or menu has the keyboard)
     bool nav = !ImGui::IsPopupOpen("", ImGuiPopupFlags_AnyPopupId) && !a.modal.open && a.job.state.load() != 1 &&
                a.zoomTo == SCR_FRONT;   // not while zooming into a page
+    std::string portLatest;
+    int portState = 0, portPct = 0;
+    const int portOffer = port_update_offer(a, a.front, &portLatest, &portState, &portPct);
+    float plateRight = 0;
     pad_log(a, nav);   // COGBOX_PADLOG=1 (0.4.6 pad diagnostic)
     if (nav) {
         // Shagg 21:44: the D-pad (and left stick, arrow keys, mouse wheel, a click on a side box) turns the carousel; LB / RB
@@ -903,8 +907,11 @@ void front_draw(App &a, ImVec2 size)
         const bool down = ImGui::IsKeyPressed(ImGuiKey_GamepadDpadDown, false) || ImGui::IsKeyPressed(ImGuiKey_GamepadLStickDown, false);
         // #445 (COGBox 0.6.9): o botao vermelho ATUALIZAR PARA e o frontSel 14, entre JOGADOR e MUSICA (o lugar dele na tela)
         const bool updateItem = !collection_update_newer().empty();
+        // 0.1.3: o botao vermelho dos ports e o frontSel 15, a esquerda do da colecao
+        const bool portItem = portOffer >= 0;
         auto topStep = [&](int dir) {
             std::vector<int> row{ 10 };
+            if (portItem) row.push_back(15);
             if (updateItem) row.push_back(14);
             row.push_back(11); row.push_back(12); row.push_back(13);
             size_t i = 0; while (i < row.size() && row[i] != a.frontSel) ++i;
@@ -914,7 +921,7 @@ void front_draw(App &a, ImVec2 size)
         };
         if (a.frontSel >= 10) {
             // na tela, da esquerda para a direita: JOGADOR (10), ATUALIZAR PARA (14), MUSICA (11), BAIXAR CAPAS (12), SAIR (13)
-            if (!updateItem && a.frontSel == 14) a.frontSel = 10;
+            if ((!updateItem && a.frontSel == 14) || (!portItem && a.frontSel == 15)) a.frontSel = 10;
             if (left || ImGui::IsKeyPressed(ImGuiKey_GamepadL1, false)) topStep(-1);
             if (right || ImGui::IsKeyPressed(ImGuiKey_GamepadR1, false)) topStep(1);
             if (down) a.frontSel = 0;
@@ -963,7 +970,8 @@ void front_draw(App &a, ImVec2 size)
             refreshAt = now + 0.25;
         }
         const float brandWidth = brand_draw(a, dl, ImVec2(S(26), S(18)), T(40), false);
-        player_plate(a, dl, ImVec2(S(26 + 22) + brandWidth, S(18)), nav, profile);
+        const float plateX = S(26 + 22) + brandWidth;
+        plateRight = plateX + player_plate(a, dl, ImVec2(plateX, S(18)), nav, profile);
     }
 
     if (nLib == 0) empty_draw(a, size, nav);
@@ -1090,7 +1098,8 @@ void front_draw(App &a, ImVec2 size)
     // 0.4.6 (Shagg 4 Nov): one toolbar, top right, right to left: EXIT, box art, ADD GAME, MUSIC - the launcher's own
     // actions together (EXIT was alone at the bottom left); the same keys / pad buttons as before
     {
-        const float bh = T(28), gap = S(10), y = S(22);
+        const float bh = T(28), gap = S(10);
+        float y = S(22);
         float right = size.x - S(24);
         auto place = [&](float w) { right -= w; ImGui::SetCursorScreenPos(ImVec2(right, y)); const float x = right; right -= gap; return x; };
         // EXIT (asks first, like Esc / Start; to-do 21)
@@ -1154,7 +1163,7 @@ void front_draw(App &a, ImVec2 size)
                                                 : std::string(tr("ATUALIZAR PARA")) + " " + newer;
                 ImVec2 ub(F_BOLD->CalcTextSizeA(FS(F_BOLD), FLT_MAX, 0, lbl.c_str()).x + S(36), bh);
                 place(ub.x);
-                const bool idle = us != 1 && us != 2;
+                const bool idle = us != 1 && us != 2 && !port_updating();
                 const bool usel = a.padConnected && a.frontSel == 14;
                 const bool padPress = nav && usel && ImGui::IsKeyPressed(ImGuiKey_GamepadFaceDown, false);
                 if ((th_button_red((lbl + "##colupdate").c_str(), ub, idle, F_BOLD, usel) || padPress) && idle) {
@@ -1166,6 +1175,28 @@ void front_draw(App &a, ImVec2 size)
                     ImGui::SetTooltip("%s", trf("A versão {1} da coleção foi lançada. Clique para baixar e instalar: a coleção fecha e "
                                                 "abre de novo sozinha. Saves, perfis, configurações, capas e ISOs ficam.", { newer }).c_str());
             }
+        }
+        // 0.1.3: o mesmo botao para os ports - ATUALIZAR PORT <ano> PARA <versao>. A instalacao e a da aba Conteudo
+        // (port_install_start). Sem espaco ao lado da placa do jogador, ele desce para uma segunda linha.
+        if (portOffer >= 0) {
+            const std::string year = game_def(portOffer).key;
+            const std::string lbl = portState == 1 && portOffer != G_GEARS1 ? trf("BAIXANDO PORT {1}: {2}%", { year, std::to_string(portPct) })
+                                  : portState ? trf("INSTALANDO PORT {1}...", { year })
+                                              : trf("ATUALIZAR PORT {1} PARA {2}", { year, portLatest });
+            ImVec2 pb(F_BOLD->CalcTextSizeA(FS(F_BOLD), FLT_MAX, 0, lbl.c_str()).x + S(36), bh);
+            if (right - pb.x < plateRight + gap) { right = size.x - S(24); y += bh + gap; }
+            place(pb.x);
+            const int cus = collection_update_state(nullptr, nullptr);
+            const bool idle = !portState && cus != 1 && cus != 2;
+            const bool psel = a.padConnected && a.frontSel == 15;
+            const bool padPress = nav && psel && ImGui::IsKeyPressed(ImGuiKey_GamepadFaceDown, false);
+            if ((th_button_red((lbl + "##portupdate").c_str(), pb, idle, F_BOLD, psel) || padPress) && idle) {
+                if (a.run.proc) set_message(a, "Feche o jogo primeiro, depois atualize.", true);
+                else port_update_start(portOffer);
+            }
+            if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled | ImGuiHoveredFlags_DelayNormal))
+                ImGui::SetTooltip("%s", trf("A versão {1} do port do SvR {2} foi lançada pelo autor dele. Clique para baixar e instalar. "
+                                            "ISO, saves, configurações, DLC, mods e músicas ficam.", { portLatest, year }).c_str());
         }
     }
     // L-4: COGBox or a game's files inside a cloud-synced folder (OneDrive, Dropbox, Google Drive, iCloud) - a short

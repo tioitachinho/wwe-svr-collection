@@ -217,12 +217,12 @@ $portReleases = [ordered]@{
                 Repo = 'https://github.com/nefariousjosiah/WWE-SVR2008-RECOMP'; Commit = 'aeb3ebd00fd5320c22e43ceddbf9623c997fa59d'
                 License = 'GNU General Public License v3.0 (licenses/this project (GPL-3.0).txt)'; Authors = 'nefariousjosiah'
                 Required = @('svr2008.exe', 'svr2008_vulkan.exe', 'rexruntime.dll', 'rexgpu-xenos.dll') }
-    '2009' = @{ Sha256 = 'fba82e1fbd20825b74a88370084b6769f370055830f64e4027e99885df97e1b8'; Name = 'SVR2009-NATIVE'; Version = 'v4.1'
-                Repo = 'https://github.com/nefariousjosiah/WWE-SVR2009-RECOMP'; Commit = '6903250323641564ca9c37cc3304408b040e9952'
+    '2009' = @{ Sha256 = 'f6ec9f3779c2ed5afe2a5b622786790b583ffd0993ac742c145c3ef74978aff5'; Name = 'SVR2009-NATIVE'; Version = 'v4.2'
+                Repo = 'https://github.com/nefariousjosiah/WWE-SVR2009-RECOMP'; Commit = 'ed23ae7171a990a613983a9aa3c6850d78e077c5'
                 License = 'GNU General Public License v3.0 (licenses/this project (GPL-3.0).txt)'; Authors = 'nefariousjosiah'
                 Required = @('svr2009.exe', 'svr2009_vulkan.exe', 'rexruntime.dll', 'rexgpu-xenos.dll') }
-    '2010' = @{ Sha256 = '04723c0677c652f46d0f3d3717a5547c230744654cdc00664a788c0aa14a346f'; Name = 'SVR2010-NATIVE'; Version = 'v3.1'
-                Repo = 'https://github.com/nefariousjosiah/WWE-SVR2010-RECOMP'; Commit = '423d92ff16c047e9f1317ee6a9629b83ce02b9f9'
+    '2010' = @{ Sha256 = '96379da20a707602ced8e29f93995a5bea72f89d6173619f39576aeb5a663f1f'; Name = 'SVR2010-NATIVE'; Version = 'v3.3'
+                Repo = 'https://github.com/nefariousjosiah/WWE-SVR2010-RECOMP'; Commit = 'e9e8bc622f21cf0232bdbc8b65458a71bea022fc'
                 License = 'GNU General Public License v3.0 (licenses/this project (GPL-3.0).txt)'; Authors = 'nefariousjosiah'
                 Required = @('svr2010.exe', 'svr2010_vulkan.exe', 'rexruntime.dll', 'rexgpu-xenos.dll') }
     '2011' = @{ Sha256 = '71ca02804841976601283f54e2cf87e37688e94bfc64a6dff5a40f4b0845b50e'; Name = 'SvR2011-PC'; Version = 'v2.2.9'
@@ -331,6 +331,11 @@ if ($FullUi) {
         $files.Add([pscustomobject]@{ Path = 'lang/' + $lang.Name; Source = $lang.FullName })
     }
     if (-not ($files | Where-Object Path -eq 'lang/pt-BR.txt')) { throw 'lang/pt-BR.txt ausente.' }
+    # 0.1.3: a traducao do 2009 (textos em portugues e as operacoes sobre a ISO do jogador; nenhum arquivo do jogo)
+    $wpt = Join-Path $root 'traducao\ptbr-2009.wpt'
+    $magic = [Text.Encoding]::ASCII.GetString([IO.File]::ReadAllBytes($wpt), 0, 8)
+    if ($magic -cne 'WWEPTBR2' -or (Get-Item -LiteralPath $wpt).Length -gt 2MB) { throw "Traducao invalida: $wpt" }
+    $files.Add([pscustomobject]@{ Path = 'traducao/ptbr-2009.wpt'; Source = $wpt })
     if ($PrivateArt) {
         if ($Name -notmatch 'teste') { throw '-PrivateArt so vale para pacotes de teste (nome com "teste").' }
         $artDir = Join-Path $root 'out\stage4.1\preview-definitiva\covers'

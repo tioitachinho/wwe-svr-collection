@@ -34,11 +34,15 @@ The interface follows COGBox's layout: a carousel of the four games, mouse, keyb
 
 **Covers and backgrounds.** The ZIP has no covers or backgrounds, and nothing is downloaded by itself. After adding a game's ISO, choose it in the carousel and click **BAIXAR CAPAS** (GET BOX ART in the English interface): the launcher downloads that game's cover and background, first from the restored artwork published in this project's `artes` GitHub release; failing that, the LaunchBox Games Database and the community x360db database. You can drop your own picture on the window to replace the selected game's cover.
 
+**2009 translation (optional).** **Settings > Content > Install translation** builds the Brazilian Portuguese text of SmackDown vs. Raw 2009 on your PC from your own ISO and puts it in the port's mods folder (about 220 MB). The package has no game files, only the Portuguese text, the drawing of the labels' words and the building instructions (`traducao/ptbr-2009.wpt`); the labels' background comes from your ISO. **Portuguese replaces Italian:** with the translation installed, Italian is no longer in the language list and its place becomes "Português (tradução)". English and the other languages are unchanged, and **Remove translation** brings Italian back.
+
+**Found a word in Italian or English?** With 2009 set to Portuguese, that is a translation bug: report it in **Settings > Content > Report a translation error** or at https://github.com/tioitachinho/wwe-svr-collection/issues, saying which screen it was on, with a picture if you can. No need to report proper names (wrestlers, moves, events, titles, match types), logos and official names, which stay in the original on purpose, or the voices, which stay in English. Report it here, not to the port's author: the translation belongs to this project.
+
 **Music.** The **MÚSICA** button (or the M key) turns the menu music on and off, as in COGBox. The music is read from your own copy of the game: the 2008, 2009 and 2010 soundtrack tracks come from the ISO, decoded by the FFmpeg shipped with the package, and the 19 2011 menu songs come from the 2011 installation, through the vgmstream the port itself ships. Without a registered ISO, nothing plays.
 
 ## Updates
 
-- **Ports:** the Collection tells you when an author publishes a new port version. In **Configurações > Conteúdo** (Settings > Content), **Atualizar port** downloads it from the author's GitHub, checks the file and replaces only the port's programs, rolling back automatically if anything fails.
+- **Ports:** the Collection tells you when an author publishes a new port version. The red **UPDATE ... PORT** button at the top of the library, or **Atualizar port** in **Configurações > Conteúdo** (Settings > Content), downloads it from the author's GitHub, checks the file and replaces only the port's programs, rolling back automatically if anything fails.
 - **Collection:** when a new version is out, the red **ATUALIZAR PARA** (Update to) button shows at the top of the library: one click downloads, checks and installs it, and the Collection closes and opens again by itself. In **Configurações > Sobre** (Settings > About) you can also pick the ZIP of a new version to update, or undo the last update. The same works from the Collection folder with `powershell -NoProfile -ExecutionPolicy Bypass -File .\Update-Collection.ps1 -Package <zip> -Sha256 <hash>` (and `-Rollback` to undo). Updates keep the ISO, the 2011 extraction, saves, DLC, mods, music, each port's settings (`svr<year>.toml`), ports you already updated, `covers/`, `Collection.ini` and `WWECollection.ini`, and keep a copy of everything replaced in `update-backups/`.
 - Close the Collection and the games before updating.
 
@@ -47,8 +51,8 @@ The interface follows COGBox's layout: a carousel of the four games, mouse, keyb
 | Game | Port | License | Source code (exact commit) |
 | --- | --- | --- | --- |
 | 2008 | SVR2008-NATIVE v3.2, by nefariousjosiah | GPL-3.0 | github.com/nefariousjosiah/WWE-SVR2008-RECOMP @ `aeb3ebd00fd5320c22e43ceddbf9623c997fa59d` |
-| 2009 | SVR2009-NATIVE v4.1, by nefariousjosiah | GPL-3.0 | github.com/nefariousjosiah/WWE-SVR2009-RECOMP @ `6903250323641564ca9c37cc3304408b040e9952` |
-| 2010 | SVR2010-NATIVE v3.1, by nefariousjosiah | GPL-3.0 | github.com/nefariousjosiah/WWE-SVR2010-RECOMP @ `423d92ff16c047e9f1317ee6a9629b83ce02b9f9` |
+| 2009 | SVR2009-NATIVE v4.2, by nefariousjosiah | GPL-3.0 | github.com/nefariousjosiah/WWE-SVR2009-RECOMP @ `ed23ae7171a990a613983a9aa3c6850d78e077c5` |
+| 2010 | SVR2010-NATIVE v3.3, by nefariousjosiah | GPL-3.0 | github.com/nefariousjosiah/WWE-SVR2010-RECOMP @ `e9e8bc622f21cf0232bdbc8b65458a71bea022fc` |
 | 2011 | SvR2011-PC v2.2.9, by KaikoClanworth1 and contributors | MIT, with LGPL-2.1 and other third-party components | github.com/KaikoClanworth1/wwe-svr2011-pc @ `f57cdce4f555dae93e02ddb89546913ecd63e36a` |
 
 Each `ports/<year>` folder carries its release's own licenses and notices and a `SOURCE.txt` with the source-code offer. Source-code requests: https://github.com/tioitachinho/wwe-svr-collection/issues. The 2011 Android build, Bundled Mods and NVIDIA DLSS files (`nvngx_dlss.dll` and its licence) are left out of the package, so the 2011 `release_files.txt` comes without their lines and the native launcher doesn't try to download them. If you have a compatible NVIDIA card and want DLSS in 2011, put your own `nvngx_dlss.dll` in `ports/2011`: the port only offers DLSS when the file is there.

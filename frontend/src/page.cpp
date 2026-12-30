@@ -13,7 +13,9 @@
 #include "save_import.h"   // 0.6.1: Import saves
 #include "fabricator_state.h"   // the MODS tab's "More in FABRICATOR" (the LIBRARY opens on this game)
 #include "mod_conflicts.h"   // the MODS tab's note under a mod that shares files with another
-#include "wwe_settings.h"    // Collection: as opcoes reais de cada port WWE
+#include "wwe_settings.h"
+#include "ptbr_patch.h"   // 0.1.3: a traducao do 2009
+#include "x360fs.h"    // Collection: as opcoes reais de cada port WWE
 #include "collection_media.h"   // ETAPA 4.3: identificar as ISOs de uma pasta
 #include "update_logic.h"   // version_newer (verificacao dos ports)
 #include <winhttp.h>
@@ -23,6 +25,7 @@
 #include <mutex>
 #include <thread>
 #include <filesystem>
+#include <fstream>
 #include "imgui_internal.h"
 
 #include <windows.h>
@@ -2135,6 +2138,131 @@ static std::string wwe_port_dir(App &a, int g)
     return game_root(g);
 }
 
+// 0.1.3: TRADUÇÃO PARA PORTUGUÊS do SvR 2009 (aba Conteúdo), opcional. Os arquivos traduzidos são montados aqui, da ISO do
+// próprio jogador, com traducao\ptbr-2009.wpt (ptbr_patch.h; não traz arquivos do jogo), e ficam em mods\Colecao-PTBR do
+// port, que os lê no lugar dos originais. O português ocupa o lugar do italiano: o inglês não muda.
+struct PtbrJob { std::atomic<int> state{0}, percent{0}; std::string error, portDir; };   // 0 parado, 1 montando, 2 pronto, 3 falhou
+static PtbrJob g_ptbr;
+bool ptbr_working() { return g_ptbr.state.load() == 1; }
+static std::string ptbr_mod(const std::string &portDir) { return join(join(portDir, "mods"), "Colecao-PTBR"); }
+static std::string ptbr_wpt() { return join(join(exe_dir(), "traducao"), "ptbr-2009.wpt"); }
+static bool ptbr_installed(const std::string &portDir) { return file_exists(join(join(ptbr_mod(portDir), "pac"), "string.pac")); }
+
+static bool ptbr_files(std::vector<ptbr::File> &files)
+{
+    std::string data;
+    return read_file(ptbr_wpt(), data, 32u << 20) && ptbr::load(ptbr::Bytes(data.begin(), data.end()), files);
+}
+
+static void ptbr_start(const std::string &media, const std::string &portDir)
+{
+    if (ptbr_working()) return;
+    g_ptbr.percent = 0;
+    g_ptbr.portDir = portDir;
+    g_ptbr.error.clear();
+    g_ptbr.state = 1;
+    std::thread([media, portDir] {
+        namespace fs = std::filesystem;
+        const fs::path iso = widen(media), tmp = widen(join(portDir, ".colecao-ptbr-tmp")), mod = widen(ptbr_mod(portDir));
+        std::error_code ec;
+        std::string err;
+        try {
+            std::vector<ptbr::File> files;
+            fs::remove_all(tmp, ec);   // (sobra de uma montagem interrompida; a pasta é só desta função)
+            if (!ptbr_files(files)) err = "O arquivo da tradução não está na pasta da coleção. Extraia o pacote de novo.";
+            else if (ptbr::apply(files, [&](const std::string &p, ptbr::Bytes &out) {
+                         if (fs::is_directory(iso, ec)) {
+                             std::ifstream f(iso / fs::path(p), std::ios::binary);
+                             out.assign(std::istreambuf_iterator<char>(f), {});
+                             return !out.empty();
+                         }
+                         uint64_t size = 0;
+                         return x360fs::image_read_file(iso, p, 0, 0, out, &size) && size && size < (256u << 20) &&
+                                x360fs::image_read_file(iso, p, 0, size_t(size), out);
+                     }, [&](const std::string &p, const ptbr::Bytes &data) {
+                         const fs::path to = tmp / fs::path(p);
+                         fs::create_directories(to.parent_path(), ec);
+                         std::ofstream f(to, std::ios::binary);
+                         f.write(reinterpret_cast<const char *>(data.data()), std::streamsize(data.size()));
+                         f.close();
+                         return f.good();
+                     }, &g_ptbr.percent, err)) {
+                // (tudo montado e conferido: só agora os arquivos vão para a pasta do mod)
+                for (const ptbr::File &f : files) {
+                    fs::create_directories((mod / fs::path(f.path)).parent_path(), ec);
+                    if (!MoveFileExW((tmp / fs::path(f.path)).c_str(), (mod / fs::path(f.path)).c_str(), MOVEFILE_REPLACE_EXISTING)) {
+                        err = "Não foi possível gravar a tradução na pasta de mods do port.";
+                        break;
+                    }
+                }
+            }
+        } catch (const std::exception &) { err = "Não foi possível montar a tradução. Há memória e espaço no disco?"; }
+        fs::remove_all(tmp, ec);
+        g_ptbr.error = err;
+        g_ptbr.state = err.empty() ? 2 : 3;
+    }).detach();
+}
+
+// Ao fim da montagem: o idioma do port passa para o lugar do italiano (6); o anterior fica guardado para o Remover.
+static void ptbr_poll(App &a)
+{
+    const int st = g_ptbr.state.load();
+    if (st != 2 && st != 3) return;
+    g_ptbr.state = 0;
+    if (st == 3) { set_message(a, g_ptbr.error, true); return; }
+    const std::string toml = join(g_ptbr.portDir, "svr2009.toml");
+    std::map<std::string, std::string> kv;
+    std::string err;
+    wwe::toml_read(toml, kv);
+    const std::string before = kv.count("user_language") ? kv["user_language"] : "1";
+    if (before != "6") { a.ini.set("Translation", "2009.language", before); a.ini.save(); }
+    if (!wwe::toml_write(toml, { { "user_language", "6" } }, err)) {
+        set_message(a, "Tradução instalada. Escolha o idioma Português na aba Jogabilidade.", false);
+        return;
+    }
+    set_message(a, "SvR 2009 em português: vale na próxima vez que o jogo abrir.", false);
+}
+
+static void ptbr_remove(App &a, const std::string &portDir)
+{
+    std::vector<ptbr::File> files;
+    if (!ptbr_files(files)) { set_message(a, "O arquivo da tradução não está na pasta da coleção. Extraia o pacote de novo.", true); return; }
+    // Só os arquivos que a tradução criou (podem ser montados de novo); o que mais houver na pasta fica.
+    const std::filesystem::path mod = widen(ptbr_mod(portDir));
+    std::error_code ec;
+    for (const ptbr::File &f : files) std::filesystem::remove(mod / std::filesystem::path(f.path), ec);
+    for (const char *d : { "pac/evt", "pac/menu", "pac", "" }) std::filesystem::remove(*d ? mod / d : mod, ec);   // (só pastas vazias)
+    if (ptbr_installed(portDir)) { set_message(a, "Não foi possível remover a tradução. Feche o jogo e tente de novo.", true); return; }
+    const std::string toml = join(portDir, "svr2009.toml");
+    std::map<std::string, std::string> kv;
+    std::string err, before = a.ini.get("Translation", "2009.language");
+    wwe::toml_read(toml, kv);
+    if (kv["user_language"] == "6") wwe::toml_write(toml, { { "user_language", before.empty() ? "1" : before } }, err);
+    set_message(a, "Tradução removida: o jogo volta aos textos originais.", false);
+}
+
+static const char kCollectionRepo[] = "https://github.com/tioitachinho/wwe-svr-collection";
+static const char *kPtbrItalian = "O português substitui o italiano, que sai da lista de idiomas enquanto a tradução estiver instalada. O inglês continua igual, e Remover tradução traz o italiano de volta.";
+static const char *kPtbrReport = "Encontrou uma palavra em italiano ou inglês? Relate o erro, com um print da tela. Nomes próprios (lutadores, golpes, eventos, títulos, tipos de luta) e logos ficam no original.";
+
+static void ptbr_section(App &a, int g, const std::string &portDir, bool idle)
+{
+    ui_section("TRADUÇÃO PARA PORTUGUÊS");
+    if (ptbr_working()) { ui_note(trf("Montando a tradução a partir da sua ISO... {1}%", { std::to_string(g_ptbr.percent.load()) })); return; }
+    const bool on = ptbr_installed(portDir), has = a.st[g].ready == R_READY && !a.st[g].dataDir.empty();
+    lamp_line(on ? 1 : 0, on ? "Português instalado. O inglês continua disponível em Jogabilidade > Idioma."
+                             : has ? "Menus, avisos e legendas em português. As vozes continuam em inglês."
+                                   : "Adicione a ISO do jogo para instalar a tradução.");
+    if (on) {
+        if (small_button("Remover tradução", "Apaga os arquivos da tradução e volta o idioma anterior. Os saves ficam.") && idle) ptbr_remove(a, portDir);
+        if (small_button("Relatar erro da tradução", "Abre no navegador a página de problemas (Issues) da coleção, no GitHub. Diga em que tela a palavra apareceu e anexe um print.")) shell_open(std::string(kCollectionRepo) + "/issues");
+    } else if (small_button("Instalar tradução", "Monta os textos em português neste PC, a partir da sua ISO, e põe na pasta de mods do port. "
+                            "Ocupa cerca de 220 MB. O português entra no lugar do italiano.") && idle && has)
+        ptbr_start(a.st[g].dataDir, portDir);
+    ui_note(tr(kPtbrItalian));
+    if (on) ui_note(tr(kPtbrReport));
+}
+
 static void wwe_refresh(App &a, int g, const Ini &collection)
 {
     const GameDef &d = game_def(g);
@@ -2185,7 +2313,10 @@ static void wwe_option_row(App &a, int g, const wwe::Option &o, bool enabled)
     const int year = wwe_year(g);
     ImGui::PushID(o.key.c_str());
     // a dica no idioma escolhido: o nome original (ingles, do port) e a explicacao traduzida
-    const std::string tip = (o.en.empty() ? std::string() : std::string(tr("Original")) + ": \"" + o.en + "\"\n") + tr(o.tip);
+    std::string tip = (o.en.empty() ? std::string() : std::string(tr("Original")) + ": \"" + o.en + "\"\n") + tr(o.tip);
+    // 0.1.3: com a tradução do 2009 instalada, o lugar do italiano aparece como português
+    const bool ptLang = year == 2009 && o.key == "user_language" && ptbr_installed(wwe_port_dir(a, G_GEARS3));
+    if (ptLang) tip += std::string("\n") + tr(kPtbrItalian) + "\n" + tr(kPtbrReport);
     row_label(o.label.c_str(), tip, enabled);
     if (!enabled) ImGui::BeginDisabled();
     const int idx = wwe::index(year, o);
@@ -2194,9 +2325,10 @@ static void wwe_option_row(App &a, int g, const wwe::Option &o, bool enabled)
         if (ImGui::Checkbox("##v", &on)) wwe::set(year, o, on ? o.checkOn : 1 - o.checkOn);
     } else {
         ImGui::SetNextItemWidth(g_ctrlW);
-        if (ImGui::BeginCombo("##v", tr(o.choices[(size_t)idx].c_str()))) {
+        auto choice = [&](int i) { return ptLang && o.values[(size_t)i] == "6" ? "Português (tradução)" : tr(o.choices[(size_t)i].c_str()); };
+        if (ImGui::BeginCombo("##v", choice(idx))) {
             for (int i = 0; i < (int)o.choices.size(); i++) {
-                if (ImGui::Selectable(tr(o.choices[(size_t)i].c_str()), i == idx)) wwe::set(year, o, i);
+                if (ImGui::Selectable(choice(i), i == idx)) wwe::set(year, o, i);
                 if (i == idx) ImGui::SetItemDefaultFocus();
             }
             ImGui::EndCombo();
@@ -2345,8 +2477,8 @@ static void wwe_keys_section(App &a, int g, bool enabled)
 struct PortRelease { const char *api, *asset, *defaultVersion; };
 static const PortRelease kPortRelease[G_COUNT] = {   // (as versoes padrao: as que o pacote traz)
     { "/repos/nefariousjosiah/WWE-SVR2008-RECOMP/releases/latest", "SVR2008-NATIVE.zip", "3.2" },
-    { "/repos/nefariousjosiah/WWE-SVR2009-RECOMP/releases/latest", "SVR2009-NATIVE.zip", "4.1" },
-    { "/repos/nefariousjosiah/WWE-SVR2010-RECOMP/releases/latest", "SVR2010-NATIVE.zip", "3.1" },
+    { "/repos/nefariousjosiah/WWE-SVR2009-RECOMP/releases/latest", "SVR2009-NATIVE.zip", "4.2" },
+    { "/repos/nefariousjosiah/WWE-SVR2010-RECOMP/releases/latest", "SVR2010-NATIVE.zip", "3.3" },
     { "/repos/KaikoClanworth1/wwe-svr2011-pc/releases/latest", "SvR2011-PC-v", "2.2.9" },
 };
 struct PortCheck {
@@ -2646,8 +2778,12 @@ static void port_install_start(int g)
         std::string error;
         if (g == G_GEARS1) {
             g_port[g].install = 2;
+            // O atualizador tambem sai com 0 quando nao acha versao nova: so conta como instalado se os programas mudaram.
+            auto programs = [&] { return file_sha256(join(port, "svr2011.exe")) + file_sha256(join(port, "SvR2011 Launcher.exe")); };
+            const std::string before = programs();
             const int code = run_wait(widen(join(port, "SvR2011 Updater.exe")), L"--update \"" + widen(port) + L"\"", widen(port));
             if (code != 0) error = "O atualizador do port 2011 terminou com o código {1}.|" + std::to_string(code);
+            else if (programs() == before) error = "O atualizador do port 2011 terminou sem trocar os programas. O port continua na versão anterior.";
         } else if (url.empty() || sha.empty()) {
             error = "A versão nova não traz o arquivo do port ou o código de conferência.";
         } else {
@@ -2686,7 +2822,6 @@ struct CollectionUpdate {
     std::string latest, zipUrl, sha256, error, notes, published, page;
 };
 static CollectionUpdate g_col;
-static const char kCollectionRepo[] = "https://github.com/tioitachinho/wwe-svr-collection";
 static std::mutex g_colMutex;
 
 static void collection_check_start(bool force = false)
@@ -2839,6 +2974,7 @@ static void collection_update_poll(App &a)
 void port_updates_poll(App &a)
 {
     collection_update_poll(a);
+    ptbr_poll(a);
     static bool started = false, told = false;
     if (!started) { started = true; for (int g = 0; g < G_COUNT; g++) port_check_start(g); }
     for (int g = 0; g < G_COUNT; g++) {
@@ -2870,10 +3006,38 @@ void port_updates_poll(App &a)
             list += (list.empty() ? "" : ", ") + std::string(game_def(g).shortName) + " " + g_port[g].latest;
         }
     if (!list.empty())
-        set_message(a, trf("Atualização de port disponível: {1}. Abra as configurações do jogo, aba Conteúdo.", { list }), false);
+        set_message(a, trf("Atualização de port disponível: {1}. Use o botão vermelho no alto da biblioteca.", { list }), false);
 }
 
 bool port_update_available(App &a, int g) { return g >= 0 && g < G_COUNT && port_newer(a, g); }
+
+bool port_updating(int g)
+{
+    for (int i = 0; i < G_COUNT; i++) {
+        const int st = g_port[i].install.load();
+        if ((g < 0 || g == i) && (st == 1 || st == 2)) return true;
+    }
+    return false;
+}
+
+void port_update_start(int g) { if (g >= 0 && g < G_COUNT && !port_updating()) port_install_start(g); }
+
+// O botao vermelho dos ports na biblioteca (front.cpp): o port que esta sendo atualizado, senao o do jogo da frente, senao
+// o primeiro com versao nova. state: 0 parado, 1 baixando, 2 instalando.
+int port_update_offer(App &a, int front, std::string *latest, int *state, int *percent)
+{
+    int g = -1;
+    for (int i = 0; i < G_COUNT && g < 0; i++) if (port_updating(i)) g = i;
+    if (g < 0 && port_update_available(a, front)) g = front;
+    for (int i = 0; i < G_COUNT && g < 0; i++) if (port_newer(a, i)) g = i;
+    if (g < 0) return -1;
+    const int st = g_port[g].install.load();
+    *state = st == 1 || st == 2 ? st : 0;
+    *percent = g_port[g].percent.load();
+    std::lock_guard<std::mutex> lock(g_portMutex);
+    *latest = g_port[g].latest;
+    return g;
+}
 
 static void port_check_section(App &a, int g)
 {
@@ -2891,7 +3055,7 @@ static void port_check_section(App &a, int g)
     else if (st == 3) ui_note("Não foi possível consultar o GitHub do port agora.");
     else if (st == 2 && port_newer(a, g)) {
         ui_note(trf("Versão {1} disponível (instalada: {2}).", { latest, installed == "desconhecida" ? std::string(tr("desconhecida")) : installed }), col::amber);
-        const bool can = !a.run.proc && !a.overlay;
+        const bool can = !a.run.proc && !a.overlay && !port_updating();
         if (!can) ImGui::BeginDisabled();
         if (small_button(trf("Atualizar port para a {1}", { latest }).c_str())) port_install_start(g);
         if (!can) ImGui::EndDisabled();
@@ -3247,12 +3411,17 @@ void page_draw(App &a, ImVec2 size)
                 }
                 ui_section("MODS");
                 if (g == G_GEARS3) {
+                    // (a tradução é um mod: a seção dela vem logo abaixo)
                     lamp_line(1, "Os mods do 2009 ficam na pasta mods do port.");
                     if (small_button("Abrir pasta de mods", "Abre no Explorador a pasta de mods deste jogo.")) open_folder(a, join(portDir, "mods"));
                 } else if (g == G_GEARS1) {
                     lamp_line(1, "Mod Maker, músicas, filmes de entrada e logos ficam no launcher do port.");
                     if (small_button("Abrir ferramentas nativas", "Abre o launcher do SvR 2011, onde ficam o Mod Maker, as músicas, os filmes de entrada e os logos.") && idle && !a.st[g].portExeDisc.empty()) collection_open_native_2011(a);
+                } else if (g == G_JUDGMENT && dir_exists(join(portDir, "mods"))) {   // (desde a 3.3 do port)
+                    lamp_line(1, "Extraia cada mod numa pasta própria dentro da pasta mods do port. No jogo, F5 liga e desliga os mods.");
+                    if (small_button("Abrir pasta de mods", "Abre no Explorador a pasta de mods deste jogo.")) open_folder(a, join(portDir, "mods"));
                 } else lamp_line(0, "O port deste título não tem suporte a mods.");
+                if (g == G_GEARS3) ptbr_section(a, g, portDir, idle);
                 ui_section("PASTA DO PORT");
                 if (small_button("Abrir pasta do port", "Abre no Explorador a pasta com os programas do port deste jogo.") && a.st[g].ready != R_NO_PORT) open_folder(a, portDir);
                 ImGui::SameLine();

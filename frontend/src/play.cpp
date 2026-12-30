@@ -485,6 +485,8 @@ void collection_register_media(App &a, int game, const std::string &path)
 void play_start(App &a, int g, bool prepare)
 {
     if (!game_is_port(g)) return;
+    if (port_updating(g)) { set_message(a, "Aguarde a atualização do port terminar.", true); return; }
+    if (g == G_GEARS3 && ptbr_working()) { set_message(a, "Aguarde a tradução ser montada.", true); return; }
     if (prepare) {
         set_message(a, "Preparação de shaders indisponível para este port.", true);
         return;

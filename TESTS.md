@@ -1,3 +1,62 @@
+## 0.1.3 (pacote de publicação, refeito do r5) — 30/12/2026
+
+- `out/wwe-svr-collection-0.1.3.zip` (221.669.443 bytes, `F04744D4CB903E3565A33BD5FEE95FF5C8F3337234E96BE072B7D04F7BE51C7C`): os 401 arquivos são idênticos aos do r5, que o usuário testou ("esta funcionando"). ZIP íntegro, sem arquivos do jogo, saves, logs ou dados pessoais do usuário. Substitui o pacote de publicação anterior, descrito abaixo.
+
+## 0.1.3 r5 (teste local, letreiros sem a arte original e ports novos) — 30/12/2026
+
+**Automatizados** (`out/wwe-svr-collection-0.1.3-r5.zip` (221.669.443 bytes, `639CA5D13963E37459284265FFEDABE0515803DE47EF2F99F2A00DE91184094B`))
+- Build do frontend: 0 erros. ZIP: 400 arquivos conferidos pelo `SHA256SUMS.csv`, 0 divergências. Em relação ao r4 entrou só `ports/2010/mods/PUT YOUR MODS HERE.txt`. Sem ISO, XEX, `.pac` ou dados pessoais do usuário.
+- `ptbr-2009.wpt` (870.597 bytes, formato `WWEPTBR2`), comparado com as 54 imagens da ISO usadas como fundo (160.854 blocos DXT5 distintos, fora os triviais): nenhum bloco inteiro e nenhuma metade de cor no arquivo (no r4: 16 blocos inteiros e 457 metades de cor). As camadas de texto foram desenhadas sobre telas vazias, sem abrir imagens do jogo.
+- Letreiros da luta, do carregamento e dos avisos comparados com os aprovados: diferença máxima de 21 em 255, invisível; `signintex` e `loadtex02` do `misc.pac` têm 37 e 5 pontos acima de 40, sem diferença visível lado a lado.
+- Instalar tradução pelo botão: cerca de 24 s, 12 arquivos iguais aos gerados, idioma 6. 2009 **4.2**: menu principal, aviso ATENÇÃO e Road to WrestleMania em português, 60 fps.
+- Remover tradução: só os 12 arquivos saem (um arquivo alheio ficou), idioma 1, menu principal em inglês.
+- Arquivo do jogo alterado, cortado ou ausente e `.wpt` cortado, alterado ou do formato antigo: recusados, nada gravado.
+- 2010 **3.3** aberto uma vez: chega ao aviso de criar save, 60 fps.
+- Atualização da 0.1.2 para o r5 e desfazer: certos; mods, `userdata-mods`, saves e `Collection.ini` ficam. O `pipelines.bin` antigo do 2009 é mantido, como já era.
+
+**Não testado:** letreiros dentro de uma luta com a tradução nova (só comparados fora do jogo), luta no 2010 3.3, mods no 2010, câmera nova do 2009, download real de um port pelo botão vermelho.
+
+**Limite conhecido:** o backup de saves da coleção inclui `userdata-mods` só no 2009. No 2010 3.3, os saves próprios de mods ficam fora do backup.
+
+## 0.1.3 (pacote de publicação) — 30/12/2026
+
+- `out/wwe-svr-collection-0.1.3.zip` (221.368.513 bytes, `F14E521FD221C258A8AFF7E0B6C07D2D1920FE9A3A6A5435692D4AD891ACB345`), feito do r4 aprovado pelo usuário ("está tudo funcionando"): mesmos programas; mudou só a data no CHANGELOG.
+- Dados pessoais: todos os arquivos do ZIP e do código foram varridos (texto, UTF-16, PNG/JPEG, caminhos de PDB). Nada do usuário. Os programas oficiais dos ports trazem caminhos das máquinas dos próprios autores, e as licenças trazem os e-mails públicos dos autores.
+- Sem ISO, XEX, `.pac`, saves, logs ou perfis. Os letreiros refeitos somam cerca de 243 KB de blocos de imagem, com partes do fundo da arte original.
+
+## 0.1.3 r4 (teste local, avisos da tradução) — 30/12/2026
+
+- `out/wwe-svr-collection-0.1.3-r4.zip` (221.368.517 bytes, `5E06449642C53248F226F936B9F06B9748A05FF37C28D2E116184E0DF8F27250`): 399 arquivos, 0 divergências, sem mídia do jogo nem dados pessoais. Em relação ao r3 mudaram só os textos, `lang/en.txt` e `WWECollection.exe`.
+- Capturas da aba Conteúdo do 2009 em português (com e sem a tradução) e em inglês (com a tradução): avisos inteiros, botão "Relatar erro da tradução" no lugar.
+- Usuário (30/12): o r3 "a princípio está funcionando".
+- Não conferido em captura: a dica (mouse em cima) de "Idioma" e o clique que abre a página de Issues.
+
+## 0.1.3 r3 (teste local) — 29/12/2026
+
+**Automatizados** (`out/wwe-svr-collection-0.1.3-r3.zip` (221.366.843 bytes, `D8817FC86BBCE6C0A02695F0907D992D2B6AACFFBC0198208E554F143C41EF99`))
+- Build do frontend: 0 erros. ZIP conferido pelo `SHA256SUMS.csv`: 399 arquivos, 0 divergências; em relação ao r2, só entrou `traducao/ptbr-2009.wpt` e mudaram textos, `lang/en.txt` e `WWECollection.exe`. Sem ISO, XEX, `.pac` ou dados pessoais.
+- Conteúdo do `ptbr-2009.wpt` (816.087 bytes): os bytes novos não têm frases em inglês do jogo; as sequências de 8 letras em comum com o original, olhadas por amostra, são palavras portuguesas parecidas com italiano/espanhol. Blocos de imagem que só tinham sido recomprimidos voltaram a ser copiados da ISO; ficam no patch só os blocos dos letreiros refeitos.
+- Instalar tradução pelo botão, a partir da ISO: cerca de 20 s, 12 arquivos (224 MB) iguais byte a byte aos gerados aqui, `user_language = 6`, "Português (tradução)" na lista de idiomas.
+- Remover tradução: só os 12 arquivos saem (um arquivo meu na pasta ficou) e o idioma volta a 1. Montagem interrompida no meio: nada vai para `mods`; a tentativa seguinte limpa e conclui.
+- Arquivo do jogo com 1 byte diferente, cortado ou ausente: recusado, nada gravado. `.wpt` cortado ou alterado: recusado.
+- 2009 aberto em cópia separada com a tradução montada: menu principal e Road to WrestleMania em português, 60 fps.
+- 2011, versão simulada 9.9: o atualizador do port termina sem trocar nada, a coleção avisa, o botão continua, `[Ports]` não é gravado e o port fica igual.
+- Atualização de uma montagem da 0.1.2 (mesmo atualizador da publicada) para o r3 e desfazer: certos; mods, saves e `Collection.ini` ficam.
+
+**Não testado:** download e instalação reais de um port pelo botão vermelho; tradução em todas as histórias, na Carreira inteira e no online.
+
+## 0.1.3 r2 (teste local) — 28/12/2026
+
+**Automatizados** (`out/wwe-svr-collection-0.1.3-r2.zip` (220.535.114 bytes, `A0580E9D9FA397480DAB8F4C60BB69E8F67989D5A6F8B2F7036143052740B4E8`))
+- Build do frontend: 0 erros. ZIP conferido pelo `SHA256SUMS.csv`: 0 divergências.
+- Biblioteca com os ports 2009 4.1 e 2010 3.1 (capturas): botão com 4.2 no 2009, 3.2 no 2010; com o 2008 na frente, oferece o 2009; junto do botão da coleção ou em janela de 1024 px, desce para a segunda linha.
+- Clique com endereço de download inexistente: "BAIXANDO PORT 2009", aviso de falha, botão de volta e `svr2009.exe` intacto.
+
+- 2008 e 2011 com versão simulada 9.9: botão certo nos dois. No 2011, o clique abre o `SvR2011 Updater.exe --update` do port; ele consultou o GitHub, viu a 2.2.9 em dia, saiu com código 0 sem baixar nada, e os arquivos do port ficaram iguais.
+- Falha achada (corrigida no r3): com código 0 e nada trocado, a coleção avisa "port atualizado para a versão 9.9" e grava essa versão em `[Ports]`.
+
+**Não testado:** download e instalação reais pelo botão novo, seleção pelo controle.
+
 ## 0.1.3 (teste local) — 28/12/2026
 
 **Automatizados** (`out/wwe-svr-collection-0.1.3.zip`, SHA-256 `E457E5E8EDD2A0558F02583270E96AC78FEED3659F0CA20BD4D7BCC83F757B23`)
@@ -630,7 +689,7 @@ O ZIP atualizado para incluir os limites de validação bilíngues foi revalidad
 ## ETAPA 4.3 — instalação, atualização e recuperação (30/11/2026)
 
 - **Migração r7 → versão nova, com dados do jogador (sintéticos).** `out/next-0.2/test-migracao.ps1` sobre `out/next-0.2/migracao-test` (r7 extraído; Collection.ini com mídia, perfil, save em `profiles/teste-player/2008`, save em `ports/2008/userdata` e `ports/2011/Saves`, capa `covers/2008.png`, música `musicas/2008`, linha própria no `svr2008.toml`). 1) `Update-Collection.ps1` do r7 → next-r4: código 0, 0 arquivos divergentes do manifesto, nenhum dado alterado. 2) `-Rollback`: código 0, 0 divergentes do r7, nenhum dado alterado. 3) atualização de novo: idem. 4) port 2008 → 3.0 pelo `Install-PortRelease.ps1` (como o botão) e `[Ports] 2008 = 3.0`. 5) pacote reaplicado: o `svr2008.exe` 3.0 ficou (regra nova do `Update-Collection.ps1`), nenhum dado alterado.
-- **Procurar as ISOs numa pasta.** Cópia `out/next-0.2/scan-test` sem mídia; busca em `D:\Ports\WWE` (somente leitura) pelo gancho de teste `WWE_SHOT_SCAN`: 2008, 2009 e 2010 cadastrados no Collection.ini; o 2011 pediu confirmação para instalar. Captura `out/next-0.2/capturas/scan-conteudo.png`.
+- **Procurar as ISOs numa pasta.** Cópia `out/next-0.2/scan-test` sem mídia; busca na pasta das ISOs (somente leitura) pelo gancho de teste `WWE_SHOT_SCAN`: 2008, 2009 e 2010 cadastrados no Collection.ini; o 2011 pediu confirmação para instalar. Captura `out/next-0.2/capturas/scan-conteudo.png`.
 - **Coleção movida de lugar.** `[2011] PortFolder` apontando para uma pasta antiga inexistente (`E:\ColecaoAntiga\WWE\ports1`): ao abrir, a interface achou `ports1` na pasta atual e regravou o caminho.
 - **Atualizar a coleção pela interface (aba Sobre).** `Apply-CollectionUpdate.ps1` (novo; a interface fecha e ele espera, aplica o `Update-Collection.ps1`, mostra o resultado e reabre). Teste em `out/next-0.2/migracao-test` com `-Quiet`: next-r4 → next-r5 código 0, `WWECollection.exe` igual ao do r5, port 2008 3.0 e save mantidos; "Desfazer" (`-Rollback`) código 0, save mantido. O clique na interface e a caixa de mensagem não foram exercitados (abririam janelas na tela do usuário).
 - **Teste do usuário com `v0_2_0-teste-r12` (01/12/2026).** O usuário testou o launcher e aprovou o que foi feito (música dos jogos pelo botão MÚSICA, idiomas, dicas por botão, painel transparente). Observação dele: sem a cópia do jogo cadastrada o botão MÚSICA não toca nada, em todos os jogos (comportamento esperado: sem cópia e sem arquivos na pasta `musicas`, o botão só abre essa pasta).

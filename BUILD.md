@@ -1,6 +1,10 @@
 # 0.1.3
 
-Igual à 0.1.2 abaixo (mesmos ports e mesmo `Collection.exe`), com `-Name wwe-svr-collection-0.1.3`.
+Igual à 0.1.2 abaixo (mesmo `Collection.exe`), com `-Name wwe-svr-collection-0.1.3` e dois ports novos em `out/ports-0.1.3`: 2009 v4.2 (`f6ec9f3779c2ed5afe2a5b622786790b583ffd0993ac742c145c3ef74978aff5`) e 2010 v3.3 (`96379da20a707602ced8e29f93995a5bea72f89d6173619f39576aeb5a663f1f`), SHA-256 conferidos com os da API do GitHub.
+
+O pacote leva também `traducao/ptbr-2009.wpt` (exigido pelo `package.ps1`). Ele é feito com `frontend/tools/ptbr_patch_build.cpp` (compilado com `frontend/src/ptbr_patch.cpp` e miniz, `/utf-8`, bcrypt): `ptbr_patch_build <pasta com os .pac originais> <pasta com os traduzidos> <saida.wpt> <literais.bin> <pasta dos letreiros>`. Os letreiros são camadas com o texto desenhado sobre telas vazias, mais instruções; o fundo é lido da ISO na instalação. As duas pastas são privadas e nunca entram no Git nem no pacote; o `literais.bin` serve para conferir que o patch não leva texto original.
+
+Por que não um patch binário comum: os `.pac` têm blocos "BPE " recomprimidos, que o xdelta levaria quase inteiros, com texto original dentro.
 
 # 0.1.2
 
