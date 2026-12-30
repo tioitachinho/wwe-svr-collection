@@ -41,7 +41,7 @@ The interface follows COGBox's layout: a carousel of the five games, mouse, keyb
 
 **Known limits of the translation.** In 2007, if you leave the game idle on the title screen, the automatic demo closes the game when the language is Italian or Portuguese; this already happens with the disc's own Italian, without the translation, and does not happen in matches. With a PlayStation controller, some match prompts that have the button drawn in the picture itself show the Xbox buttons, because the port only replaces the disc's original pictures.
 
-**Music.** The **MÚSICA** button (or the M key) turns the menu music on and off, as in COGBox. The music is read from your own copy of the game: the 2008, 2009 and 2010 soundtrack tracks come from the ISO (2007's does not play in the Collection's menu yet), decoded by the FFmpeg shipped with the package, and the 19 2011 menu songs come from the 2011 installation, through the vgmstream the port itself ships. Without a registered ISO, nothing plays.
+**Music.** The **MÚSICA** button (or the M key) turns the menu music on and off, as in COGBox. The music is read from your own copy of the game: the 2007, 2008, 2009 and 2010 soundtrack tracks come from the ISO, decoded by the FFmpeg shipped with the package, and the 19 2011 menu songs come from the 2011 installation, through the vgmstream the port itself ships. Without a registered ISO, nothing plays.
 
 ## Updates
 

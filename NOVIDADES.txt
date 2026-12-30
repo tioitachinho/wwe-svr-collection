@@ -3,6 +3,7 @@ WWE SmackDown vs. Raw Collection - o que mudou em cada versão (a primeira seç�
 ## 0.1.4
 NOVO JOGO: SMACKDOWN VS. RAW 2007
 - O SvR 2007 agora faz parte da coleção. Funciona igual aos outros jogos: adicione a ISO, configure, jogue, guarde seus saves e baixe a capa.
+- Na biblioteca, o 2007 toca as 12 músicas da trilha do jogo, lidas da sua própria ISO.
 
 NOVA TRADUÇÃO: 2007 E 2010 EM PORTUGUÊS
 - Agora o 2007 e o 2010 também podem ser jogados em português, como o 2009.

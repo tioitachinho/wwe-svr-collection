@@ -1,3 +1,13 @@
+## 0.1.4 corrigida (música do 2007) — 30/12/2026
+
+- `out/publicacao-0.1.4-corrigida/wwe-svr-collection-0.1.4.zip` (267.176.462 bytes, `5798B2A6BD3FF9FE2F7B3990C276E7ED8E57174207BD8A57E9B94EF60F6DABF9`): 451 arquivos, 0 divergências; em relação ao ZIP anterior mudam `WWECollection.exe`, CHANGELOG, NOVIDADES, os dois leia-me e SHA256SUMS. Nenhum dado pessoal novo nem arquivo do jogo. Os quatro testes de `packaging/` passam; o 2007 carrega a música e a aba Sobre mostra 0.1.4.
+
+## 0.1.4.1 r1 (música do 2007) — 30/12/2026
+
+- `--wwemusic <ISO do 2007> music/DVD_Music.xwb`: as 12 decodificadas, de 166 a 246 s, com a duração da tabela do banco e volume parecido (rms 4726 a 5604). Não foram ouvidas por uma pessoa.
+- No launcher, a escolha do 2007, 2008, 2009 e 2010 carrega uma música de cada (`COGBOX_MUSIC_DUMP`). 2011 não testado (código dele sem mudança; a pasta de teste não tem a instalação).
+- `out/wwe-svr-collection-0.1.4.1-r1.zip` (267.176.897 bytes, `B96DD512A9679A9FAD03D1327A7AC8FCDC1154FF190C35F816377EA65E9BE6C8`): 451 arquivos, 0 divergências; em relação à 0.1.4 mudam `WWECollection.exe`, CHANGELOG, NOVIDADES, os dois leia-me e SHA256SUMS. Nenhum dado pessoal novo nem áudio do jogo. Os quatro testes de `packaging/` passam.
+
 ## 0.1.4 final — 30/12/2026
 
 - `out/publicacao-0.1.4/wwe-svr-collection-0.1.4.zip` (267.173.625 bytes, `14F0EBC29CE35927333D201F054DEA02EB29C24D2888A11462CAE32F54B89227`): 451 arquivos, 0 divergências; em relação ao r6 mudam só `CHANGELOG.md` e `SHA256SUMS.csv`. Sem a data no CHANGELOG, a montagem parou.

@@ -41,7 +41,7 @@ A interface segue o layout do COGBox: carrossel dos cinco jogos, mouse, teclado 
 
 **Limites conhecidos da tradução.** No 2007, se você deixar o jogo parado na tela de título, a demonstração automática fecha o jogo quando o idioma é o italiano ou o português; isso já acontece com o italiano do disco, sem a tradução, e não acontece nas lutas. Com um controle de PlayStation, alguns avisos de luta que têm o botão desenhado na própria imagem mostram os botões do Xbox, porque o port só troca as imagens originais do disco.
 
-**Música.** O botão **MÚSICA** (ou a tecla M) liga e desliga a música do menu, como no COGBox. A música é lida da sua própria cópia do jogo: as faixas da trilha do 2008, 2009 e 2010 vêm da ISO (a do 2007 ainda não toca no menu da Collection), decodificadas pelo FFmpeg que acompanha o pacote, e as 19 músicas do menu do 2011 vêm da instalação do 2011, pelo vgmstream que o próprio port traz. Sem a ISO cadastrada, nada toca.
+**Música.** O botão **MÚSICA** (ou a tecla M) liga e desliga a música do menu, como no COGBox. A música é lida da sua própria cópia do jogo: as faixas da trilha do 2007, 2008, 2009 e 2010 vêm da ISO, decodificadas pelo FFmpeg que acompanha o pacote, e as 19 músicas do menu do 2011 vêm da instalação do 2011, pelo vgmstream que o próprio port traz. Sem a ISO cadastrada, nada toca.
 
 ## Atualizações
 

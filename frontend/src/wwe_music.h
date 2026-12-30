@@ -17,6 +17,9 @@ bool yaf_table(const std::string &copy, const std::string &rel, std::vector<YafE
 // Uma faixa decodificada para PCM 16 bits estereo a 44,1 kHz (o formato do music.cpp).
 bool decode(const std::string &copy, const std::string &rel, const YafEntry &e, std::vector<int16_t> &pcm, std::string &why,
             bool (*cancel)(void *), void *ctx);
+// 2007: uma onda de um banco XACT (.xwb) da copia, pelo numero dela no banco, decodificada como a de cima.
+bool xwb_decode(const std::string &copy, const std::string &rel, uint32_t index, std::vector<int16_t> &pcm, std::string &why,
+                bool (*cancel)(void *), void *ctx);
 // --wwemusic: o relatorio de todas as faixas (e os WAV, se pedido).
 int scan(const std::string &copy, const std::string &rel, const std::string &report, const std::string &dumpDir);
 

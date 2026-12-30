@@ -1,3 +1,25 @@
+## 0.1.4 corrigida: ZIP da release trocado — 30/12/2026, 19:20
+
+O usuário ouviu a música do 2007 na 0.1.4.1 r1, pediu a versão mostrada como 0.1.4 e escolheu trocar o ZIP da release `v0.1.4`.
+
+- [x] `out/publicacao-0.1.4-corrigida/wwe-svr-collection-0.1.4.zip` (267.176.462 bytes, `5798B2A6BD3FF9FE2F7B3990C276E7ED8E57174207BD8A57E9B94EF60F6DABF9`); o download público tem o mesmo SHA-256. O antigo (3 downloads) está em `out/publicacao-0.1.4`. A tag não mudou.
+- [x] Quem já tinha a 0.1.4 não recebe aviso (o launcher compara só o número); está nas notas da release.
+- [ ] Código da correção no `main`: falta a autorização do usuário.
+
+## 0.1.4.1 r1 (música do 2007 na biblioteca) — 30/12/2026
+
+Relato do usuário: o 2007 não toca música como os outros. Causa: ele guarda as músicas num banco XACT (`music/DVD_Music.xwb`), e a 0.1.4 saiu sem leitor para esse formato.
+
+- [x] `wwe_music::xwb_decode` lê da ISO as ondas 228 a 239 (as 12 músicas inteiras da trilha), com o mesmo decodificador dos outros. Código próprio: o COGBox não lê bancos XACT.
+- [x] `out/wwe-svr-collection-0.1.4.1-r1.zip` (267.176.897 bytes, `B96DD512A9679A9FAD03D1327A7AC8FCDC1154FF190C35F816377EA65E9BE6C8`), extraído em `out/teste-0.1.4.1-r1/Collection`.
+- [ ] Usuário ouvir e aprovar. Nada publicado.
+
+## 0.1.4 PUBLICADA — 30/12/2026
+
+- [x] Aprovada pelo usuário. `main` em `ba3986d`; release `v0.1.4` (https://github.com/tioitachinho/wwe-svr-collection/releases/tag/v0.1.4). ZIP baixado do endereço público com o mesmo SHA-256 (`14F0EBC2…9227`).
+- [x] A 0.1.3 encontra a 0.1.4 e mostra ATUALIZAR PARA 0.1.4. A consulta fica guardada por até 6 horas; "Procurar agora", na aba Sobre, consulta na hora.
+- [ ] Próxima: 0.1.5 (rework gráfico). Refazer sobre o `main`.
+
 ## 0.1.4 — pacote final montado, NÃO publicado — 30/12/2026
 
 - [x] `out/publicacao-0.1.4/wwe-svr-collection-0.1.4.zip` (267.173.625 bytes, `14F0EBC29CE35927333D201F054DEA02EB29C24D2888A11462CAE32F54B89227`) e `NOTAS-DA-RELEASE.md` na mesma pasta. Igual ao r6 aprovado; só o `CHANGELOG.md` ganhou a data.

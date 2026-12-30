@@ -6,6 +6,7 @@
 
 NOVO JOGO: SMACKDOWN VS. RAW 2007
 - O SvR 2007 agora faz parte da coleção. Funciona igual aos outros jogos: adicione a ISO, configure, jogue, guarde seus saves e baixe a capa.
+- Na biblioteca, o 2007 toca as 12 músicas da trilha do jogo, lidas da sua própria ISO.
 
 NOVA TRADUÇÃO: 2007 E 2010 EM PORTUGUÊS
 - Agora o 2007 e o 2010 também podem ser jogados em português, como o 2009.
@@ -30,6 +31,7 @@ PROBLEMA CONHECIDO
 
 NEW GAME: SMACKDOWN VS. RAW 2007
 - SvR 2007 is now part of the Collection. It works like the other games: add the ISO, set it up, play, keep your saves and download the cover.
+- In the library, 2007 plays the 12 songs of the game's soundtrack, read from your own ISO.
 
 NEW TRANSLATION: 2007 AND 2010 IN BRAZILIAN PORTUGUESE
 - 2007 and 2010 can now be played in Portuguese too, like 2009.
@@ -52,6 +54,7 @@ KNOWN PROBLEM
 
 ### Details
 
+- Library music for SvR 2007: waves 228 to 239 of the disc's XACT wave bank (`music/DVD_Music.xwb`, big-endian, XMA1) are read in place from the user's ISO and decoded by the same FFmpeg DLLs as 2008-2010. No game audio ships in the package.
 - SvR 2007 joins the Collection: its port (SVR2007-NATIVE v3.2, by nefariousjosiah, GPL-3.0) ships in the package and works like the others: ISO recognised by dropping it, settings pages, saves and profiles, box art on demand, WWE symbol on the game's window, port updates and its release notes. It ships in `port-2007/` and moves to `ports/2007` on the first start, because the updaters of 0.1.0–0.1.3 only accept the four earlier ports. The menu music has no 2007 tracks yet.
 - Portuguese (Brazil) translation of SvR 2010 and SvR 2007, with the same rules as 2009: menus, messages, subtitles, and the pictures with text, built on the player's PC from their own ISO (`traducao/ptbr-2010.wpt` and `traducao/ptbr-2007.wpt` carry only Portuguese text, the drawn words and operations). It replaces Italian; English is unchanged; REMOVE TRANSLATION undoes it. Proper names, logos and voices stay as in the original; any other word left in Italian or English should be reported at https://github.com/tioitachinho/wwe-svr-collection/issues.
 - Translation review: in 2010, the texts inside the loading screens, the three sample Story Designer stories, the online agreement (unofficial translation) and three Road to WrestleMania scene pictures; in both games, the match banners (pinfall, count out, rope break, time out...), and in 2007 the words inside two tutorial pictures.

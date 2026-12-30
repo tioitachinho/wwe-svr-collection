@@ -285,6 +285,24 @@ bool wwe_load_track(const Request &r, std::vector<int16_t> &pcm, std::string *lo
         }
         return false;
     }
+    // 2007: as 12 musicas licenciadas da trilha sao as ondas 228 a 239 do banco XACT da ISO (as unicas inteiras, de 2:46 a
+    // 4:06; as demais sao entradas dos lutadores e temas curtos). O 2008 tambem tem 12.
+    if (r.copies[0].rfind("game:", 0) == 0 && r.game == G_SVR2007) {
+        const size_t first = 228, n = 12;
+        for (size_t k = 0; k < n; k++) {
+            const size_t i = (g_nextTrack[r.game] + k) % n;
+            std::string why;
+            if (wwe_music::xwb_decode(r.copies[0].substr(5), "music/DVD_Music.xwb", uint32_t(first + i), pcm, why, stale, &gen)) {
+                gamesound::trim_leading_silence(pcm);
+                g_nextTrack[r.game] = i + 1;
+                if (log) *log += "2007 #" + std::to_string(i + 1) + ": " + std::to_string(pcm.size() / 2 / kRate) + " s\r\n";
+                return true;
+            }
+            if (log) *log += "2007 #" + std::to_string(i + 1) + ": " + why + "\r\n";
+            if (stale(&gen)) return false;
+        }
+        return false;
+    }
     // A musica do proprio jogo (como no COGBox): as faixas principais da trilha, lidas da copia do jogador.
     if (r.copies[0].rfind("game:", 0) == 0 && r.game >= 0 && r.game < 3) {
         const std::string copy = r.copies[0].substr(5);
@@ -467,8 +485,7 @@ Request request_for(const App &a, int g)
         r.copies.push_back("game:" + a.st[g].dataDir);
         return r;
     }
-    // (2007: as musicas ficam num banco XACT, music/DVD_Music.xwb, sem nome nem id de tema; sem musica na biblioteca)
-    if (g < 3 && xma && a.st[g].ready == R_READY && !a.st[g].dataDir.empty()) {
+    if ((g < 3 || g == G_SVR2007) && xma && a.st[g].ready == R_READY && !a.st[g].dataDir.empty()) {
         r.copies.push_back("game:" + a.st[g].dataDir);
         return r;
     }

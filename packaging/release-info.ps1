@@ -9,7 +9,7 @@ param([switch]$Run)
 function Read-Text([string]$Path) { return [IO.File]::ReadAllText($Path).Replace("`r`n", "`n") }
 
 function Get-CollectionVersion([string]$Root) {
-    if ((Read-Text (Join-Path $Root 'frontend\src\app.h')) -notmatch '#define COLLECTION_VERSION "(\d+\.\d+\.\d+)"') { throw 'COLLECTION_VERSION ausente em frontend/src/app.h.' }
+    if ((Read-Text (Join-Path $Root 'frontend\src\app.h')) -notmatch '#define COLLECTION_VERSION "(\d+(?:\.\d+){2,3})"') { throw 'COLLECTION_VERSION ausente em frontend/src/app.h.' }
     return $Matches[1]
 }
 

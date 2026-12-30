@@ -151,6 +151,49 @@ bool decode(const std::string &copy, const std::string &rel, const YafEntry &e, 
     return gamesound::xma_decode(rec, w, pcm, why, cancel, ctx);
 }
 
+// 2007: um banco de ondas XACT do Xbox 360 (big-endian, versao 39; lido da ISO em 30/12/2026): "DNBW", versao e cinco
+// trechos (posicao, tamanho): dados do banco (numero de ondas em +4, tamanho de cada entrada em +0x48), entradas, tabelas de
+// busca, nomes e ondas. Cada entrada: duracao, formato (2 bits do tipo, 3 de canais, 18 da taxa), posicao e tamanho dos
+// pacotes XMA1, sem cabecalho RIFF: o XMAWAVEFORMAT que o decodificador espera e montado aqui.
+bool xwb_decode(const std::string &copy, const std::string &rel, uint32_t index, std::vector<int16_t> &pcm, std::string &why,
+                bool (*cancel)(void *), void *ctx)
+{
+    const auto be = [](const uint8_t *p) { return uint32_t(p[0]) << 24 | uint32_t(p[1]) << 16 | uint32_t(p[2]) << 8 | p[3]; };
+    std::vector<uint8_t> h, b;
+    uint64_t size = 0;
+    if (!read_range(copy, rel, 0, 48, h, &size) || h.size() < 48) { why = "arquivo de musica nao encontrado"; return false; }
+    if (std::memcmp(h.data(), "DNBW", 4) != 0 || be(&h[4]) != 39) { why = "nao e um banco XACT conhecido"; return false; }
+    const uint32_t bank = be(&h[8]), table = be(&h[16]), waves = be(&h[40]);
+    if (!read_range(copy, rel, bank, 96, b, nullptr) || b.size() < 96) { why = "banco incompleto"; return false; }
+    const uint32_t count = be(&b[4]), entry = be(&b[72]);
+    if (index >= count || entry < 24 || entry > 64) { why = "onda fora do banco"; return false; }
+    if (!read_range(copy, rel, uint64_t(table) + uint64_t(index) * entry, 24, b, nullptr) || b.size() < 24) { why = "tabela incompleta"; return false; }
+    const uint32_t fmt = be(&b[4]), off = be(&b[8]), bytes = be(&b[12]);
+    const uint32_t channels = fmt >> 2 & 7, rate = fmt >> 5 & 0x3FFFF;
+    if ((fmt & 3) != 1 || channels < 1 || channels > 2 || rate < 8000 || bytes < 2048 || bytes % 2048 || bytes > (96u << 20) ||
+        uint64_t(waves) + off + bytes > size) { why = "onda em formato nao suportado"; return false; }
+    if (!read_range(copy, rel, uint64_t(waves) + off, bytes, b, nullptr) || b.size() != bytes) { why = "faixa ilegivel"; return false; }
+    uint8_t f[32] = { 0x65, 0x01, 16, 0 };               // XMAWAVEFORMAT little-endian, uma stream
+    f[8] = 1;
+    for (int k = 0; k < 4; k++) f[12 + 4 + k] = uint8_t(rate >> (8 * k));
+    f[12 + 17] = uint8_t(channels);
+    f[12 + 18] = channels == 2 ? 3 : 1;
+    std::vector<uint8_t> rec;
+    rec.reserve(12 + sizeof f + bytes);
+    put_be32(rec, sizeof f);
+    put_be32(rec, 0);
+    put_be32(rec, bytes);
+    rec.insert(rec.end(), f, f + sizeof f);
+    rec.insert(rec.end(), b.begin(), b.end());
+    gamesound::Wave w;
+    w.size = rec.size();
+    w.xma = 1;
+    w.le = true;
+    w.channels = int(channels);
+    w.rate = int(rate);
+    return gamesound::xma_decode(rec, w, pcm, why, cancel, ctx);
+}
+
 // --wwemusic <copia> <arquivo .yaf> <relatorio> [pasta para os WAV]: cada faixa decodificada, com a duracao (para
 // cruzar com a trilha da epoca e escolher as faixas principais).
 int scan(const std::string &copy, const std::string &rel, const std::string &report, const std::string &dumpDir)
@@ -158,12 +201,14 @@ int scan(const std::string &copy, const std::string &rel, const std::string &rep
     std::string log, why;
     std::vector<YafEntry> t;
     if (!gamesound::xma_available(&why)) { write_file(report, "sem decodificador XMA: " + why + "\r\n"); return 3; }
-    if (!yaf_table(copy, rel, t, why)) { write_file(report, why + "\r\n"); return 2; }
+    const bool xwb = rel.size() > 4 && rel.compare(rel.size() - 4, 4, ".xwb") == 0;   // 2007: as 12 da trilha
+    if (xwb) for (uint32_t i = 228; i < 240; i++) t.push_back({ i, 0, 0 });
+    else if (!yaf_table(copy, rel, t, why)) { write_file(report, why + "\r\n"); return 2; }
     char b[256];
     for (size_t i = 0; i < t.size(); i++) {
         std::vector<int16_t> pcm;
         std::string err;
-        const bool ok = decode(copy, rel, t[i], pcm, err, nullptr, nullptr);
+        const bool ok = xwb ? xwb_decode(copy, rel, t[i].id, pcm, err, nullptr, nullptr) : decode(copy, rel, t[i], pcm, err, nullptr, nullptr);
         double sum = 0;
         for (size_t k = 0; ok && k < pcm.size(); k += 64) sum += double(pcm[k]) * pcm[k];
         const double rms = ok && pcm.size() ? std::sqrt(sum / double((pcm.size() + 63) / 64)) : 0;
