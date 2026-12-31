@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.1.5 Early Access
+## 0.1.5 Early Access — 2026-12-30
 
 ### Novidades
 
@@ -9,6 +9,7 @@ VISUAL NOVO
 - Na biblioteca, o jogo escolhido aparece grande, com o nome e os botões à esquerda, e os outros ficam em fileira ao lado. Clique em uma capa para escolher o jogo.
 - O fundo de cada jogo fica levemente desfocado, para o texto ficar fácil de ler.
 - As configurações continuam as mesmas, nos mesmos lugares.
+- Na aba Sobre, as novidades das três últimas versões aparecem juntas, com a versão instalada marcada.
 
 SAIR DO JOGO PELO F1
 - O painel que abre com F1 durante o jogo tem o botão SAIR DO JOGO. Ele pergunta antes, fecha o jogo e volta para a biblioteca.
@@ -31,6 +32,7 @@ NEW LOOK
 - In the library, the chosen game is shown large, with its name and buttons on the left, and the others sit in a row beside it. Click a cover to choose that game.
 - Each game's background is slightly blurred, so the text is easy to read.
 - The settings are the same, in the same places.
+- In the About tab, the news of the last three versions is shown together, with the installed version marked.
 
 EXIT THE GAME FROM F1
 - The panel that opens with F1 during the game has an EXIT THE GAME button. It asks first, closes the game and goes back to the library.
@@ -114,6 +116,26 @@ KNOWN PROBLEM
 - Known limits: in 2007 the title screen's automatic demo closes the game in Italian and in Portuguese (it does with the disc's own Italian too); with a PlayStation controller, some translated match prompts keep the Xbox buttons drawn in them.
 
 ## 0.1.3 Early Access — 2026-12-30
+
+### Novidades
+
+- SvR 2008, 2009 e 2010: a janela do jogo e a barra de tarefas mostram o símbolo da WWE como ícone (abrindo o jogo pela coleção).
+- Botão vermelho no alto da biblioteca também para os ports: quando o autor publica uma versão nova, ATUALIZAR PORT <ano> PARA <versão> baixa e instala com um clique.
+- SvR 2009 em português (opcional): Configurações > Conteúdo > INSTALAR TRADUÇÃO. Menus, avisos, legendas e dicas em português, montados no seu PC a partir da sua ISO; as vozes continuam em inglês. O português substitui o italiano na lista de idiomas; o inglês continua igual, e a tradução pode ser removida.
+- Achou alguma palavra em italiano ou inglês com o 2009 em português? Relate em Configurações > Conteúdo > Relatar erro da tradução (https://github.com/tioitachinho/wwe-svr-collection/issues), de preferência com uma imagem da tela. Nomes próprios, logos e nomes oficiais ficam no original de propósito, e as vozes continuam em inglês.
+- Ports atualizados: 2009 4.2 (opção de câmera mais afastada fora do ringue, no F1) e 2010 3.3 (suporte a mods, com F5 no jogo). O 2008 3.2 e o 2011 2.2.9 já eram os mais novos.
+- SvR 2011: se o atualizador do port terminar sem trocar nada, a coleção avisa, em vez de dizer que atualizou.
+
+### What's new
+
+- SvR 2008, 2009 and 2010: the game's window and the taskbar show the WWE symbol as the icon (when the game is started from the Collection).
+- The red button at the top of the library now covers the ports too: when a port's author publishes a new version, UPDATE <year> PORT TO <version> downloads and installs it with one click.
+- SvR 2009 in Brazilian Portuguese (optional): Settings > Content > INSTALL TRANSLATION. Menus, messages, subtitles and tips in Portuguese, built on your PC from your ISO; voices stay in English. Portuguese takes the place of Italian in the language list; English is unchanged, and the translation can be removed.
+- Found a word in Italian or English with 2009 in Portuguese? Report it in Settings > Content > Report a translation error (https://github.com/tioitachinho/wwe-svr-collection/issues), with a picture of the screen if you can. Proper names, logos and official names stay in the original on purpose, and voices stay in English.
+- Ports updated: 2009 4.2 (a wider camera option outside the ring, in F1) and 2010 3.3 (mod support, with F5 in the game). 2008 3.2 and 2011 2.2.9 were already the latest.
+- SvR 2011: if the port's updater ends without changing anything, the Collection says so instead of saying that it updated.
+
+### Details
 
 - SvR 2008, 2009 and 2010: while a game started from the Collection runs, its window and taskbar button show the WWE symbol (the ports' executables have no icon). The Collection sets it on the window from outside; the ports' files are not changed. SvR 2011 keeps its own icon.
 - The red button at the top of the library now also covers the ports: UPDATE <year> PORT TO <version> shows when a port's author publishes a new release (the front game's first) and runs the same installation as the Content tab. PLAY waits while that game's port is being updated.

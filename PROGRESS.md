@@ -1,9 +1,15 @@
+## 0.1.5 (pacote final) — 30/12/2026
+
+- [x] Pedido do usuário: a caixa da aba Sobre mostra juntas as novidades das 3 últimas versões, geradas do CHANGELOG, com a instalada marcada; as notas da release também. A montagem para se faltar texto ou data em uma das três.
+- [x] `out/publicacao-0.1.5/wwe-svr-collection-0.1.5.zip` montado e conferido (TESTS.md).
+- [ ] Publicar: só com a ordem do usuário. Se for em outro dia, trocar a data no título do CHANGELOG e montar de novo.
+
 ## 0.1.5 r3 (sair do jogo pelo F1 e launcher escondido) — 30/12/2026
 
 - [x] Pedido do usuário: botão SAIR DO JOGO no F1 que volta ao launcher, e o launcher fora da tela com o jogo aberto. O launcher não pode encerrar (é ele que ouve o F1): a janela fica escondida e volta quando o jogo fecha.
 - [x] Abrir o launcher de novo com o jogo aberto mostra o painel do F1 do que já está rodando (um por pasta; `second_instance`, em `main.cpp`).
 - [x] `out/wwe-svr-collection-0.1.5-r3.zip`, extraído em `out/teste-0.1.5-r3/Collection`. Resultados em TESTS.md.
-- [ ] Usuário testar a r3. Nada publicado. Antes de publicar: data no título do CHANGELOG, pacote final e nova varredura.
+- [x] Usuário testou a r3: "os 3 itens funcionam" (sair do jogo em luta com o controle, launcher que some e volta, abrir de novo com o jogo aberto).
 
 ## 0.1.5 r2 (antivírus) — 30/12/2026
 

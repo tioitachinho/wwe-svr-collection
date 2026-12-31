@@ -1,6 +1,7 @@
 ﻿# Informacoes da versao. Fontes unicas:
 #   numero da versao ... frontend/src/app.h (COLLECTION_VERSION; o launcher e o atualizador usam esse)
 #   textos ............. CHANGELOG.md, entrada da versao: "### Novidades" (portugues) e "### What's new" (ingles)
+#                          (a caixa da aba Sobre e a release mostram as 3 ultimas versoes juntas; todas precisam dos dois textos)
 #   ports .............. packaging/ports.ps1
 # Daqui saem o NOVIDADES.txt (aba Sobre) e o NOTAS-DA-RELEASE.md. O package.ps1 chama Update-ReleaseInfo e para se algo nao bate.
 # Para so refazer e conferir, sem montar: powershell -File packaging\release-info.ps1 -Run
@@ -19,6 +20,14 @@ function Get-Section([string]$Entry, [string]$Title) {
     return $m.Groups[1].Value.Trim("`n")
 }
 
+# "Versão 0.1.5 (30/12/2026)", o titulo de cada versao na caixa e na release; sem data (pacote de teste), so o numero.
+function Get-VersionTitle($Item, [string]$Word, [bool]$DayFirst) {
+    $d = $Item.Date
+    if (-not $d) { return "$Word $($Item.Version)" }
+    if ($DayFirst) { $d = $d.Substring(8, 2) + '/' + $d.Substring(5, 2) + '/' + $d.Substring(0, 4) }
+    return "$Word $($Item.Version) ($d)"
+}
+
 function Update-ReleaseInfo([string]$Root, $Ports, [string]$Name, [string]$Exe) {
     $v = Get-CollectionVersion $Root
     $errors = [Collections.Generic.List[string]]::new()
@@ -31,18 +40,26 @@ function Update-ReleaseInfo([string]$Root, $Ports, [string]$Name, [string]$Exe) 
     }
     if ($Name -and $Name -notmatch ('^wwe-svr-collection-' + [regex]::Escape($v) + '(-[a-z]+\d*)?$')) { $errors.Add("O nome do pacote ($Name) nao e da versao $v.") }
 
-    # 2. CHANGELOG: a primeira entrada e a desta versao, com as novidades nas duas linguas
-    $m = [regex]::Match((& $read 'CHANGELOG.md'), '(?ms)^## ([^\n]*)\n(.*?)(?=^## |\z)')
-    $title = $m.Groups[1].Value; $entry = $m.Groups[2].Value
-    $pt = ''; $en = ''
+    # 2. CHANGELOG: a primeira entrada e a desta versao; ela e as duas anteriores tem as novidades nas duas linguas
+    $shown = 3
+    $entries = @([regex]::Matches((& $read 'CHANGELOG.md'), '(?ms)^## ([^\n]*)\n(.*?)(?=^## |\z)') | Select-Object -First $shown)
+    $title = $entries[0].Groups[1].Value; $entry = $entries[0].Groups[2].Value
+    $recent = [Collections.Generic.List[object]]::new()
     $count = { param($text) $lines = @($text -split "`n" | Where-Object { $_ }); $items = @($lines | Where-Object { $_ -like '- *' }).Count; "$items itens e $($lines.Count - $items) titulos" }
     if ($title -notmatch ('^' + [regex]::Escape($v) + '(\s|$)')) { $errors.Add("CHANGELOG.md: falta a entrada da $v no alto (a primeira e `"$title`").") }
     else {
-        $pt = Get-Section $entry 'Novidades'; $en = Get-Section $entry "What's new"
-        if (-not $pt) { $errors.Add("CHANGELOG.md: a entrada da $v nao tem `"### Novidades`" (portugues).") }
-        if (-not $en) { $errors.Add("CHANGELOG.md: a entrada da $v nao tem `"### What's new`" (ingles).") }
-        if ($pt -and $en -and (& $count $pt) -ne (& $count $en)) { $errors.Add("CHANGELOG.md: as novidades da $v tem $(& $count $pt) em portugues e $(& $count $en) em ingles.") }
-        if ($Name -ceq "wwe-svr-collection-$v" -and $title -notmatch '\d{4}-\d\d-\d\d$') { $errors.Add("CHANGELOG.md: pacote final sem a data da versao no titulo (`"$title`").") }
+        if ($entries.Count -lt $shown) { $errors.Add("CHANGELOG.md: tem $($entries.Count) versoes; a caixa de novidades mostra $shown.") }
+        for ($i = 0; $i -lt $entries.Count; $i++) {
+            $t = $entries[$i].Groups[1].Value; $e = $entries[$i].Groups[2].Value
+            $x = ($t -split '\s')[0]; $date = [regex]::Match($t, '\d{4}-\d\d-\d\d$').Value
+            $pt = Get-Section $e 'Novidades'; $en = Get-Section $e "What's new"
+            if (-not $pt) { $errors.Add("CHANGELOG.md: a entrada da $x nao tem `"### Novidades`" (portugues).") }
+            if (-not $en) { $errors.Add("CHANGELOG.md: a entrada da $x nao tem `"### What's new`" (ingles).") }
+            if ($pt -and $en -and (& $count $pt) -ne (& $count $en)) { $errors.Add("CHANGELOG.md: as novidades da $x tem $(& $count $pt) em portugues e $(& $count $en) em ingles.") }
+            # (a versao em teste pode estar sem data; as anteriores ja sairam)
+            if (-not $date -and ($i -gt 0 -or $Name -ceq "wwe-svr-collection-$v")) { $errors.Add("CHANGELOG.md: falta a data no titulo da $x (`"$t`").") }
+            $recent.Add([pscustomobject]@{ Version = $x; Date = $date; Pt = $pt; En = $en })
+        }
     }
 
     # 3. Leia-me: versao no titulo
@@ -82,17 +99,21 @@ function Update-ReleaseInfo([string]$Root, $Ports, [string]$Name, [string]$Exe) 
 
     if ($errors.Count) { throw ("Informacoes da versao $v desatualizadas. Nada foi montado:`n - " + ($errors -join "`n - ")) }
 
-    # Tudo certo: refaz o NOVIDADES.txt (a secao desta versao; as anteriores ficam) e as notas da release
+    # Tudo certo: refaz o NOVIDADES.txt (as 3 ultimas versoes, como no CHANGELOG; as mais antigas ficam) e as notas da release
     $list = @($Ports.Keys | ForEach-Object { "${_}: $($Ports[$_].Version.TrimStart('v'))" }) -join ' | '
-    $ptText = "$pt`n`nVERSÕES DOS PORTS`n- $list"
-    $enText = "$en`n`nPORT VERSIONS`n- $list"
+    $recent[0].Pt += "`n`nVERSÕES DOS PORTS`n- $list"
+    $recent[0].En += "`n`nPORT VERSIONS`n- $list"
     $utf8 = [Text.UTF8Encoding]::new($false)
     $file = Join-Path $Root 'NOVIDADES.txt'
     $old = Read-Text $file
-    $rest = [regex]::Replace($old, '(?ms)^## ' + [regex]::Escape($v) + '\n.*?(?=^## |\z)', '')
+    $rest = [regex]::Replace($old, '(?m)^## Versão (\S+).*$', '## $1')   # (a que saiu das 3 ultimas volta ao titulo simples)
+    foreach ($r in $recent) { $rest = [regex]::Replace($rest, '(?ms)^## ' + [regex]::Escape($r.Version) + '\n.*?(?=^## |\z)', '') }
     $at = $rest.IndexOf("`n## ") + 1
-    $new = $rest.Substring(0, $at) + "## $v`n$ptText`n`n" + $rest.Substring($at)
+    $new = $rest.Substring(0, $at) + (@($recent | ForEach-Object { "## $(Get-VersionTitle $_ 'Versão' $true)`n$($_.Pt)`n`n" }) -join '') + $rest.Substring($at)
     if ($new -cne $old) { [IO.File]::WriteAllText($file, $new, $utf8) }
+    # (em negrito, e nao com ###: o launcher tira os asteriscos ao mostrar a release na aba Sobre)
+    $ptText = @($recent | ForEach-Object { "**$(Get-VersionTitle $_ 'Versão' $true)**`n`n$($_.Pt)" }) -join "`n`n"
+    $enText = @($recent | ForEach-Object { "**$(Get-VersionTitle $_ 'Version' $false)**`n`n$($_.En)" }) -join "`n`n"
 
     $notes = @"
 Atualização da WWE SmackDown vs. Raw Collection. Quem já tem uma versão anterior pode usar o botão vermelho ATUALIZAR PARA no alto da biblioteca.

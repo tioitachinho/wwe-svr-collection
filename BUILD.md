@@ -1,6 +1,6 @@
 # Versão nova: onde mudar as informações
 
-Mude o número em `frontend/src/app.h` (`COLLECTION_VERSION`), escreva a entrada no alto do `CHANGELOG.md` com `### Novidades` e `### What's new`, e as versões dos ports em `packaging/ports.ps1`; o `package.ps1` refaz o `NOVIDADES.txt` e as notas da release e para, com a lista do que falta, se versão, leia-me, ports ou jogos não baterem. Só conferir: `powershell -File packaging\release-info.ps1 -Run`. Teste das conferências: `packaging\test-release-info.ps1`.
+Mude o número em `frontend/src/app.h` (`COLLECTION_VERSION`), escreva a entrada no alto do `CHANGELOG.md` com `### Novidades` e `### What's new`, e as versões dos ports em `packaging/ports.ps1`; o `package.ps1` refaz o `NOVIDADES.txt` e as notas da release e para, com a lista do que falta, se versão, leia-me, ports ou jogos não baterem. Só conferir: `powershell -File packaging\release-info.ps1 -Run`. Teste dTeste das conferências: `packaging\test-release-info.ps1`. A aba Sobre e as notas da release mostram sempre as 3 últimas versões juntas (`$shown`): as duas anteriores também precisam dos dois textos e da data no CHANGELOG.
 
 # 0.1.5
 

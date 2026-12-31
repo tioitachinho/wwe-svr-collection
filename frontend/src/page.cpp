@@ -2639,6 +2639,44 @@ static void changes_box(const char *id, const std::string &title, const std::str
     ImGui::PopStyleColor();
 }
 
+// 0.1.5: as novidades das ultimas versoes juntas, da mais nova para a mais antiga. Cada "Versão X (data)" vira um titulo,
+// com a marca na que esta instalada.
+static void versions_box(const char *id, const std::string &title, const std::string &text)
+{
+    if (text.empty()) return;
+    ImGui::TextDisabled("%s", title.c_str());
+    ImGui::PushStyleColor(ImGuiCol_ChildBg, ImVec4(0, 0, 0, 0.35f));
+    ImGui::BeginChild(id, ImVec2(0, S(228)), ImGuiChildFlags_Borders);
+    ImGui::PushTextWrapPos(0);
+    static const std::string word = "Versão ";
+    for (size_t at = 0, block = 0; at <= text.size();) {
+        size_t nl = text.find('\n', at);
+        if (nl == std::string::npos) nl = text.size();
+        std::string line = text.substr(at, nl - at);
+        if (line.rfind("## ", 0) == 0) line.erase(0, 3);
+        const bool head = line.rfind(word, 0) == 0 && line.size() > word.size() && isdigit((unsigned char)line[word.size()]);
+        if ((head || nl == text.size()) && nl > block) {   // o texto ate aqui, de uma vez
+            size_t e = head ? at : nl;
+            while (e > block && text[e - 1] == '\n') e--;
+            if (e > block) ImGui::TextUnformatted(text.c_str() + block, text.c_str() + e);
+        }
+        if (head) {
+            if (block) { ImGui::Dummy(ImVec2(0, S(6))); ImGui::Separator(); ImGui::Dummy(ImVec2(0, S(4))); }
+            const std::string number = line.substr(word.size(), line.find(' ', word.size()) - word.size());
+            ImGui::PushFont(F_BOLD);
+            ImGui::TextColored(col::amber, "%s", line.c_str());
+            if (number == COLLECTION_VERSION) { ImGui::SameLine(0, S(10)); ImGui::TextColored(col::good, "%s", tr("INSTALADA")); }
+            ImGui::PopFont();
+            block = nl;
+            while (block < text.size() && text[block] == '\n') block++;
+        }
+        at = nl + 1;
+    }
+    ImGui::PopTextWrapPos();
+    ImGui::EndChild();
+    ImGui::PopStyleColor();
+}
+
 static bool https_get(const std::wstring &url, std::string *out, const std::string &file, std::atomic<int> *percent,
                       const wchar_t *accept = nullptr)
 {
@@ -3570,22 +3608,26 @@ void page_draw(App &a, ImVec2 size)
                     // 0.1.1: uma release mais antiga que a instalada (a publicada antes desta, ou a resposta guardada por 6 horas logo
                     // depois de atualizar) nao serve: ficam as novidades da versao instalada
                     if (cst == 2 && !clatest.empty() && !cnotes.empty() && !cogbox_update::version_newer(COLLECTION_VERSION, clatest)) {
-                        changes_box("##colnotes", cdate.empty() ? trf("Novidades da versão {1}:", { clatest })
-                                                                : trf("Novidades da versão {1}, de {2}:", { clatest, cdate }), cnotes);
-                    } else {   // NOVIDADES.txt da instalacao: a primeira secao (a versao instalada)
+                        versions_box("##colnotes", tr("O que mudou nas últimas versões:"), cnotes);
+                    } else {   // NOVIDADES.txt da instalacao: as ultimas versoes ("## Versão ..."), a primeira e a instalada
                         static std::string novidades;
                         static bool lido = false;
                         if (!lido) {
                             lido = true;
                             std::string t;
                             if (read_file(join(exe_dir(), "NOVIDADES.txt"), t, 1u << 20)) {
-                                const size_t a0 = t.find("## "), a1 = a0 == std::string::npos ? a0 : t.find("\n## ", a0 + 3);
-                                novidades = a0 == std::string::npos ? t : t.substr(a0 + 3, a1 == std::string::npos ? std::string::npos : a1 - a0 - 3);
-                                const size_t nl = novidades.find('\n');   // (a linha do titulo vira o titulo da caixa)
-                                if (nl != std::string::npos) novidades = novidades.substr(nl + 1);
+                                t.erase(std::remove(t.begin(), t.end(), '\r'), t.end());
+                                const size_t a0 = t.find("## Versão ");
+                                size_t a1 = a0;
+                                while (a1 != std::string::npos && t.compare(a1, 10, std::string("## Versão "), 0, 10) == 0) {
+                                    a1 = t.find("\n## ", a1);
+                                    if (a1 != std::string::npos) a1++;
+                                }
+                                if (a0 != std::string::npos) novidades = t.substr(a0, a1 == std::string::npos ? std::string::npos : a1 - a0);
+                                while (!novidades.empty() && novidades.back() == '\n') novidades.pop_back();
                             }
                         }
-                        changes_box("##colnotes", trf("Novidades da versão {1} (instalada):", { COLLECTION_VERSION }), novidades);
+                        versions_box("##colnotes", tr("O que mudou nas últimas versões:"), novidades);
                     }
                 }
                 auto apply = [&](const std::wstring &args) { collection_apply(a, args); };

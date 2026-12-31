@@ -1,3 +1,10 @@
+## 0.1.5 (pacote final, não publicado) — 30/12/2026
+
+- `out/publicacao-0.1.5/wwe-svr-collection-0.1.5.zip` (267.223.817 bytes, `72107509054EF019C80C7FC55B25BEF5F68BA00F6AB2BDB02A351A132E6A98C6`): 451 arquivos, 0 divergências. Em relação ao r3 mudam `WWECollection.exe` (`D49AD9CC…C928BC`, só a caixa de novidades), `lang/en.txt`, CHANGELOG, NOVIDADES e o manifesto.
+- Caixa da aba Sobre vista na tela no começo, nas passagens para a 0.1.4 e a 0.1.3 e no fim da rolagem. O texto lido das notas da release (como o launcher faz depois da publicação) é igual ao do arquivo local.
+- `test-release-info.ps1`: 18 erros de propósito recusados (novos: versão anterior sem Novidades e sem data). `test.ps1`, `test-port-update.ps1`, `test-profiles-update.ps1` e ctest 3/3 passam; `--check` dos cinco jogos = 0.
+- Defender (1.469.39.0): nada no ZIP nem nos dois programas. Sem arquivos dos jogos nem dados pessoais do usuário.
+
 ## 0.1.5 r3 (sair do jogo pelo F1 e launcher escondido) — 30/12/2026
 
 - `out/wwe-svr-collection-0.1.5-r3.zip` (267.222.465 bytes, `4E84E9E7593BF95B77DE72E165AEAE60BBCBF1BC8B21160ACA642475A49D9261`): 451 arquivos, 0 divergências. Em relação ao r2 mudam só `WWECollection.exe` (`0E02D672…2501B5`), `lang/en.txt`, os leia-me, CHANGELOG, NOVIDADES e o manifesto. Ports e `Collection.exe` iguais.

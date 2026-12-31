@@ -16,6 +16,9 @@ $cases = @(
     @('CHANGELOG.md', '(?m)^### Novidades', '### Outra coisa', '### Novidades'),
     @('CHANGELOG.md', "(?m)^### What's new", '### Outra coisa', "What's new"),
     @('CHANGELOG.md', "(?m)^### Novidades\r?\n", "### Novidades`n- a mais`n", 'em portugues e'),
+    # as duas versoes anteriores tambem aparecem na caixa: sem texto ou sem data, para
+    @('CHANGELOG.md', '(?ms)(^## .*?^## .*?^## .*?)^### Novidades', '$1### Outra coisa', 'nao tem "### Novidades"'),
+    @('CHANGELOG.md', '(?ms)\A(.*?^## .*?^## [^\n]*?) — \d{4}-\d\d-\d\d', '$1', 'falta a data no titulo'),
     @('README.pt-BR.md', "Collection $ev Early", 'Collection 0.0.1 Early', 'README.pt-BR.md: o titulo'),
     @('README.en.md', "Collection $ev Early", 'Collection 0.0.1 Early', 'README.en.md: o titulo'),
     @('README.md', "atual: $ev", 'atual: 0.0.1', 'README.md: '),
@@ -49,7 +52,7 @@ try {
     # NOVIDADES.txt velho: nao e erro, e refeito
     $file = Join-Path $work 'NOVIDADES.txt'
     $good = [IO.File]::ReadAllText($file)
-    [IO.File]::WriteAllText($file, [regex]::Replace($good, "(?ms)^## $ev\r?\n.*?(?=^## )", ''), $utf8)
+    [IO.File]::WriteAllText($file, [regex]::Replace($good, "(?ms)^## Versão $ev[^\n]*\n.*?(?=^## )", ''), $utf8)
     $null = Update-ReleaseInfo -Root $work -Ports $portReleases
     if ([IO.File]::ReadAllText($file).Replace("`r`n", "`n") -cne $good.Replace("`r`n", "`n")) { throw 'NOVIDADES.txt nao foi refeito.' }
     # nome do pacote de outra versao

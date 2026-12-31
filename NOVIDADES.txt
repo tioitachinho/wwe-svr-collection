@@ -1,11 +1,12 @@
 WWE SmackDown vs. Raw Collection - o que mudou em cada versão (a primeira seção é a versão instalada)
 
-## 0.1.5
+## Versão 0.1.5 (30/12/2026)
 VISUAL NOVO
 - O launcher ganhou um visual próprio, nas cores do SmackDown (azul) e do Raw (vermelho): biblioteca, configurações, avisos, perfis e o painel que abre com F1 durante o jogo.
 - Na biblioteca, o jogo escolhido aparece grande, com o nome e os botões à esquerda, e os outros ficam em fileira ao lado. Clique em uma capa para escolher o jogo.
 - O fundo de cada jogo fica levemente desfocado, para o texto ficar fácil de ler.
 - As configurações continuam as mesmas, nos mesmos lugares.
+- Na aba Sobre, as novidades das três últimas versões aparecem juntas, com a versão instalada marcada.
 
 SAIR DO JOGO PELO F1
 - O painel que abre com F1 durante o jogo tem o botão SAIR DO JOGO. Ele pergunta antes, fecha o jogo e volta para a biblioteca.
@@ -24,7 +25,7 @@ CRÉDITOS
 VERSÕES DOS PORTS
 - 2007: 3.2 | 2008: 3.2 | 2009: 4.2 | 2010: 3.3 | 2011: 2.2.9
 
-## 0.1.4
+## Versão 0.1.4 (30/12/2026)
 NOVO JOGO: SMACKDOWN VS. RAW 2007
 - O SvR 2007 agora faz parte da coleção. Funciona igual aos outros jogos: adicione a ISO, configure, jogue, guarde seus saves e baixe a capa.
 - Na biblioteca, o 2007 toca as 12 músicas da trilha do jogo, lidas da sua própria ISO.
@@ -48,10 +49,7 @@ COMO A TRADUÇÃO FUNCIONA
 PROBLEMA CONHECIDO
 - SvR 2007 em português ou italiano: se o jogo ficar parado na tela de título, ele fecha quando a demonstração começa. Aperte START antes. Isso também acontece com o jogo original em italiano.
 
-VERSÕES DOS PORTS
-- 2007: 3.2 | 2008: 3.2 | 2009: 4.2 | 2010: 3.3 | 2011: 2.2.9
-
-## 0.1.3
+## Versão 0.1.3 (30/12/2026)
 - SvR 2008, 2009 e 2010: a janela do jogo e a barra de tarefas mostram o símbolo da WWE como ícone (abrindo o jogo pela coleção).
 - Botão vermelho no alto da biblioteca também para os ports: quando o autor publica uma versão nova, ATUALIZAR PORT <ano> PARA <versão> baixa e instala com um clique.
 - SvR 2009 em português (opcional): Configurações > Conteúdo > INSTALAR TRADUÇÃO. Menus, avisos, legendas e dicas em português, montados no seu PC a partir da sua ISO; as vozes continuam em inglês. O português substitui o italiano na lista de idiomas; o inglês continua igual, e a tradução pode ser removida.
