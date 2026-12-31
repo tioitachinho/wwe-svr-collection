@@ -114,6 +114,7 @@ struct App {
     // cima dele; as mudancas valem quando o port reinicia.
     bool overlay = false;
     HWND overlayGame = nullptr;     // a janela do jogo que estava na frente quando o F1 foi apertado
+    uint64_t exitAt = 0;            // SAIR DO JOGO: quando avisar que o jogo nao fechou (SDL_GetTicks); 0 = nada pedido
     bool restartAfter = false;      // REINICIAR O JOGO: abrir de novo quando o atual fechar
     SDL_Texture *overlayShot = nullptr;   // a imagem do jogo no momento do F1, escurecida atras do painel
     std::vector<std::string> gpus;    // graphics cards (DXGI)
@@ -321,7 +322,10 @@ bool collection_apply(App &a, const std::wstring &args);
 void port_version_refresh();                 // page.cpp: reler a versao instalada dos ports
 void overlay_poll(App &a);                    // play.cpp: F1 durante o jogo
 void overlay_close(App &a, bool toGame);
+bool wwe_save_all(App &a);                  // page.cpp: grava as configuracoes alteradas
 void overlay_restart(App &a);
+void overlay_exit(App &a);                    // 0.1.5: SAIR DO JOGO - fecha o jogo e volta para a biblioteca
+void launcher_show_again(App &a);             // 0.1.5: abriram o launcher de novo com este ainda rodando
 bool music_has_source(const App &a, int g);   // the game has a copy to read its music from
 bool music_any_source(const App &a);          // ... a game in the library has
 bool music_on(const App &a);                  // CogBox.ini [Launcher] Music

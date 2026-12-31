@@ -8,7 +8,12 @@ VISUAL NOVO
 - O launcher ganhou um visual próprio, nas cores do SmackDown (azul) e do Raw (vermelho): biblioteca, configurações, avisos, perfis e o painel que abre com F1 durante o jogo.
 - Na biblioteca, o jogo escolhido aparece grande, com o nome e os botões à esquerda, e os outros ficam em fileira ao lado. Clique em uma capa para escolher o jogo.
 - O fundo de cada jogo fica levemente desfocado, para o texto ficar fácil de ler.
-- As funções continuam as mesmas, nos mesmos lugares das configurações.
+- As configurações continuam as mesmas, nos mesmos lugares.
+
+SAIR DO JOGO PELO F1
+- O painel que abre com F1 durante o jogo tem o botão SAIR DO JOGO. Ele pergunta antes, fecha o jogo e volta para a biblioteca.
+- Com um jogo aberto, o launcher some da tela e da barra de tarefas. Ele volta sozinho quando o jogo fecha.
+- Abrir o launcher de novo com o jogo aberto mostra o painel do F1, em vez de abrir um segundo launcher.
 
 BOTÕES DO CONTROLE NA TELA
 - Com um controle conectado, os ícones L1 e R1 aparecem ao lado de JOGAR e CONFIGURAÇÕES e nas pontas das abas das configurações, onde eles funcionam.
@@ -25,7 +30,12 @@ NEW LOOK
 - The launcher has its own design, in the colours of SmackDown (blue) and Raw (red): library, settings, messages, profiles and the panel that opens with F1 during the game.
 - In the library, the chosen game is shown large, with its name and buttons on the left, and the others sit in a row beside it. Click a cover to choose that game.
 - Each game's background is slightly blurred, so the text is easy to read.
-- Everything still works the same way, in the same places in the settings.
+- The settings are the same, in the same places.
+
+EXIT THE GAME FROM F1
+- The panel that opens with F1 during the game has an EXIT THE GAME button. It asks first, closes the game and goes back to the library.
+- With a game open, the launcher disappears from the screen and the taskbar. It comes back by itself when the game closes.
+- Opening the launcher again with the game open shows the F1 panel, instead of opening a second launcher.
 
 CONTROLLER BUTTONS ON SCREEN
 - With a controller connected, the L1 and R1 icons appear next to PLAY and SETTINGS and at the ends of the settings tabs, where they work.

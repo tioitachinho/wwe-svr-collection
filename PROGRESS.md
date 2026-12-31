@@ -1,8 +1,15 @@
+## 0.1.5 r3 (sair do jogo pelo F1 e launcher escondido) — 30/12/2026
+
+- [x] Pedido do usuário: botão SAIR DO JOGO no F1 que volta ao launcher, e o launcher fora da tela com o jogo aberto. O launcher não pode encerrar (é ele que ouve o F1): a janela fica escondida e volta quando o jogo fecha.
+- [x] Abrir o launcher de novo com o jogo aberto mostra o painel do F1 do que já está rodando (um por pasta; `second_instance`, em `main.cpp`).
+- [x] `out/wwe-svr-collection-0.1.5-r3.zip`, extraído em `out/teste-0.1.5-r3/Collection`. Resultados em TESTS.md.
+- [ ] Usuário testar a r3. Nada publicado. Antes de publicar: data no título do CHANGELOG, pacote final e nova varredura.
+
 ## 0.1.5 r2 (antivírus) — 30/12/2026
 
 - [x] `Collection.exe` recompilado com nome, versão, autor e ícone (`launcher/collection.rc.in`; o número vem de `app.h`). Ver TESTS.md.
 - [x] O usuário decidiu não trocar o ZIP da 0.1.4: a correção sai na 0.1.5.
-- [ ] Usuário testar `out/teste-0.1.5-r2/Collection`. Nada publicado. Antes de publicar, varrer de novo.
+- [x] Usuário testou `out/teste-0.1.5-r2/Collection`: "os 4 itens estao ok" (5 jogos sem aviso do antivírus, L1/R1, troca de jogo, F1 em luta). As opções foram comparadas com a 0.1.4 por análise do código: nenhuma removida.
 
 ## 0.1.5 r1 (visual próprio e L1/R1 na tela) — 30/12/2026
 

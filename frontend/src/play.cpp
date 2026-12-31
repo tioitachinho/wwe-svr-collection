@@ -482,6 +482,19 @@ void collection_register_media(App &a, int game, const std::string &path)
     collection_run_action(a, game, L"--set-media", "Cadastro de mídia", path);
 }
 
+// 0.1.5: com um jogo aberto, o launcher some da tela e da barra de tarefas (continua rodando: e ele que ouve o F1).
+// A janela fica minimizada, como antes, e escondida; ao voltar, reaparece minimizada e segue o caminho de sempre.
+static void launcher_hide(App &a)
+{
+    HWND h = (HWND)SDL_GetPointerProperty(SDL_GetWindowProperties(a.win), SDL_PROP_WINDOW_WIN32_HWND_POINTER, nullptr);
+    if (h) ShowWindow(h, SW_HIDE);
+}
+static void launcher_unhide(App &a)
+{
+    HWND h = (HWND)SDL_GetPointerProperty(SDL_GetWindowProperties(a.win), SDL_PROP_WINDOW_WIN32_HWND_POINTER, nullptr);
+    if (h && !IsWindowVisible(h)) ShowWindow(h, SW_SHOWMINNOACTIVE);
+}
+
 void play_start(App &a, int g, bool prepare)
 {
     if (!game_is_port(g)) return;
@@ -503,6 +516,7 @@ void play_start(App &a, int g, bool prepare)
     if (!collection_start(a, g, operation + widen(game_def(g).key))) return;
     a.playWasMax = (SDL_GetWindowFlags(a.win) & SDL_WINDOW_MAXIMIZED) != 0;
     SDL_MinimizeWindow(a.win);
+    launcher_hide(a);
 }
 
 // job 528 / to-do 20: bring the launcher's window to the front after a game closed. Windows won't let a background
@@ -615,10 +629,42 @@ static void overlay_capture(App &a, const RECT &r, const RECT &game)
     ReleaseDC(nullptr, screen);
 }
 
+// 0.1.5: a janela do jogo em execucao, pelo nome do programa do port (svr2008.exe, svr2008_vulkan.exe) - a maior visivel
+// ou minimizada. Quem recebe o pedido de fechar e sempre ela, e nao a janela que estava na frente na hora do F1.
+static HWND game_window(App &a)
+{
+    if (!a.run.proc || !a.run.collectionAction.empty() || a.run.game < 0) return nullptr;
+    struct Find { std::wstring stem; HWND best; LONGLONG area; } f{ widen(game_def(a.run.game).exeName), nullptr, -1 };
+    if (f.stem.size() > 4) f.stem.resize(f.stem.size() - 4);
+    EnumWindows([](HWND w, LPARAM p) -> BOOL {
+        Find &found = *(Find *)p;
+        if (!IsWindowVisible(w) || GetWindow(w, GW_OWNER)) return TRUE;
+        DWORD pid = 0;
+        GetWindowThreadProcessId(w, &pid);
+        HANDLE proc = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, FALSE, pid);
+        if (!proc) return TRUE;
+        wchar_t path[MAX_PATH * 2];
+        DWORD n = (DWORD)std::size(path);
+        const bool named = QueryFullProcessImageNameW(proc, 0, path, &n) != 0;
+        CloseHandle(proc);
+        if (!named) return TRUE;
+        const wchar_t *base = wcsrchr(path, L'\\');
+        base = base ? base + 1 : path;
+        if (_wcsnicmp(base, found.stem.c_str(), found.stem.size()) != 0) return TRUE;
+        RECT c{};
+        GetClientRect(w, &c);
+        const LONGLONG area = (LONGLONG)c.right * c.bottom;
+        if (area > found.area) { found.area = area; found.best = w; }
+        return TRUE;
+    }, (LPARAM)&f);
+    return f.best;
+}
+
 void overlay_close(App &a, bool toGame)
 {
     if (!a.overlay) return;
     a.overlay = false;
+    if (a.modal.open && a.modal.tag == "exitgame") a.modal.open = false;   // (F1, ou o jogo fechou, com a pergunta aberta)
     if (a.overlayShot) { SDL_DestroyTexture(a.overlayShot); a.overlayShot = nullptr; }
     if (HWND h = launcher_hwnd(a)) {   // a janela volta a ser a do launcher: borda, lugar e tamanho de antes
         mark_fullscreen(h, false);
@@ -628,7 +674,11 @@ void overlay_close(App &a, bool toGame)
     }
     if (!toGame) return;
     SDL_MinimizeWindow(a.win);
-    if (a.overlayGame && IsWindow(a.overlayGame)) SetForegroundWindow(a.overlayGame);
+    if (a.overlayGame && IsWindow(a.overlayGame)) {
+        if (IsIconic(a.overlayGame)) ShowWindowAsync(a.overlayGame, SW_RESTORE);
+        SetForegroundWindow(a.overlayGame);
+    }
+    launcher_hide(a);
 }
 
 static void overlay_open(App &a, HWND game)
@@ -650,6 +700,7 @@ static void overlay_open(App &a, HWND game)
     // inside the frozen picture behind the panel.
     const bool is2011 = a.run.game == G_GEARS1;
     if (is2011) overlay_capture(a, gr, game_area(game));
+    launcher_unhide(a);
     SDL_RestoreWindow(a.win);
     HWND h = launcher_hwnd(a);
     if (!h) return;
@@ -669,10 +720,36 @@ static void overlay_open(App &a, HWND game)
 
 void overlay_restart(App &a)
 {
-    if (!a.overlay || !a.overlayGame || !IsWindow(a.overlayGame)) return;
+    const HWND game = a.overlay ? game_window(a) : nullptr;
+    if (!game) return;
     a.restartAfter = true;
     overlay_close(a, false);
-    PostMessageW(a.overlayGame, WM_CLOSE, 0, 0);   // o port fecha como pelo X da janela
+    PostMessageW(game, WM_CLOSE, 0, 0);   // o port fecha como pelo X da janela
+}
+
+// 0.1.5: SAIR DO JOGO, depois da pergunta - o mesmo pedido de fechar do REINICIAR, sem abrir de novo.
+void overlay_exit(App &a)
+{
+    if (!a.overlay) return;
+    const HWND game = game_window(a);
+    overlay_close(a, false);
+    a.screen = a.zoomTo = SCR_FRONT;
+    a.front = a.run.game >= 0 ? a.run.game : a.front;
+    a.carPos = (float)std::max(0, library_slot(a, a.front));
+    a.barSel = -1;
+    a.exitAt = SDL_GetTicks() + 10000;
+    if (game) PostMessageW(game, WM_CLOSE, 0, 0);
+}
+
+// 0.1.5: o launcher foi aberto de novo (main.cpp, second_instance). Com um jogo aberto, mostra o painel do F1, que tem
+// VOLTAR AO JOGO e SAIR DO JOGO; sem jogo, traz esta janela para a frente.
+void launcher_show_again(App &a)
+{
+    if (!a.overlay)
+        if (HWND game = game_window(a)) { overlay_open(a, game); return; }
+    launcher_unhide(a);
+    if (SDL_GetWindowFlags(a.win) & SDL_WINDOW_MINIMIZED) SDL_RestoreWindow(a.win);
+    launcher_to_front(a);
 }
 
 // Back + Start (Share + Options): o atalho do controle do menu do port (settings_menu.h, ReadPad: BACK 0x20 + START 0x10)
@@ -716,6 +793,11 @@ void overlay_poll(App &a)
     const bool combo = pad_combo_held();   // 0.1.1: tambem no 2011
     const bool comboPressed = combo && !comboWas;
     comboWas = combo;
+    if (a.exitAt && !a.run.proc) a.exitAt = 0;
+    if (a.exitAt && SDL_GetTicks() >= a.exitAt) {
+        a.exitAt = 0;
+        set_message(a, "O jogo ainda não fechou. Se ele travou, feche pelo Gerenciador de Tarefas.", true);
+    }
     if (a.restartAfter && !a.run.proc) {
         a.restartAfter = false;
         play_start(a, a.page);
@@ -848,6 +930,7 @@ void play_poll(App &a)
     } else {
         set_message(a, trf("A sessão não terminou normalmente. Código {1}.", { std::to_string(code) }), true);
     }
+    launcher_unhide(a);
     SDL_RestoreWindow(a.win);
     if (a.fullscreen) SDL_SetWindowFullscreen(a.win, true);
     if (a.playWasMax && !a.fullscreen) SDL_MaximizeWindow(a.win);

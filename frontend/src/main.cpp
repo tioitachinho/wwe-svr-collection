@@ -15,6 +15,7 @@ void covers_reload_after_device_reset(App &a);
 #include "theme.h"
 #include "i18n.h"   // 0.2.0
 #include "wwe_music.h"
+#include "wwe_settings.h"
 #include "update.h"
 #include "report.h"
 #include "legal.h"   // legal050
@@ -237,6 +238,10 @@ static void answered(App &a)
     }
     else if (m.tag == "legaldecline") { a.quit = true; return; }
     else if (m.tag == "crash") play_answer(a, m);
+    else if (m.tag == "exitgame") {   // 0.1.5: SAIR DO JOGO (page.cpp)
+        if (m.answer == 0 && a.overlay && (!wwe::any_dirty() || wwe_save_all(a))) overlay_exit(a);
+        return;
+    }
     else if (m.tag == "quit" && m.answer == 0) {   // job 526
         if (m.checked) { a.ini.seti("Launcher", "AskQuit", 0); a.ini.save(); }   // GitHub #443
         a.quit = true;
@@ -422,6 +427,8 @@ static void draw_modal(App &a, ImVec2 size)
             ImVec2 bs(btn_w(b), S(38));
             bool hit = i == 0 ? th_button_red(b.c_str(), bs, true, F_BOLD) : th_button(b.c_str(), bs, true, F_BOLD);
             if (i == 0 && ImGui::IsWindowAppearing() && m.list.empty()) ImGui::SetKeyboardFocusHere(-1);
+            // 0.1.5: aberta pela barra do painel (mouse ou controle), a marca do teclado esta escondida, e sem ela o Enter e o A nao respondem
+            if (i == 0 && m.tag == "exitgame" && ImGui::IsWindowAppearing()) ImGui::SetNavCursorVisible(true);
             if (hit) m.answer = (int)i;
         }
         if (ImGui::IsKeyPressed(ImGuiKey_Escape, false) || ImGui::IsKeyPressed(ImGuiKey_GamepadFaceRight, false)) m.answer = (int)m.buttons.size() - 1;
@@ -795,6 +802,30 @@ static void pin_render_dlls()
     }
 }
 
+// 0.1.5: com o jogo aberto o launcher fica escondido, entao abri-lo de novo mostra o que ja esta rodando em vez de um
+// segundo. Um por pasta (duas copias da colecao continuam independentes). O segundo so desiste se o primeiro responder:
+// um que esta fechando (a atualizacao abre o novo logo depois) nao segura o proximo.
+static HANDLE g_showAgain = nullptr, g_showAck = nullptr;
+static bool second_instance(bool play)   // play: aberto por um atalho com --play - abre sempre; so avisa que esta rodando
+{
+    std::wstring dir = widen(exe_dir());
+    CharLowerBuffW(dir.data(), (DWORD)dir.size());
+    uint64_t hash = 14695981039346656037ull;
+    for (wchar_t c : dir) hash = (hash ^ (c == L'/' ? L'\\' : c)) * 1099511628211ull;
+    const std::wstring name = L"Local\\WWECollection-" + std::to_wstring(hash);
+    g_showAgain = CreateEventW(nullptr, FALSE, FALSE, (name + L"-show").c_str());
+    const bool running = g_showAgain && GetLastError() == ERROR_ALREADY_EXISTS;
+    if (play && running) { CloseHandle(g_showAgain); g_showAgain = nullptr; return false; }
+    g_showAck = CreateEventW(nullptr, FALSE, FALSE, (name + L"-ack").c_str());
+    if (!running || !g_showAck) return false;
+    ResetEvent(g_showAck);
+    AllowSetForegroundWindow(ASFW_ANY);
+    SetEvent(g_showAgain);
+    if (WaitForSingleObject(g_showAck, 2000) == WAIT_OBJECT_0) return true;
+    ResetEvent(g_showAgain);   // sem resposta: abre normalmente
+    return false;
+}
+
 int WINAPI WinMain(HINSTANCE, HINSTANCE, LPSTR, int)
 {
     {
@@ -818,6 +849,7 @@ int WINAPI WinMain(HINSTANCE, HINSTANCE, LPSTR, int)
             if (argc > 1) return result;
         }
     }
+    if (!getenv("COGBOX_SHOT") && second_instance(!g_playArg.empty())) return 0;
     SDL_SetHint(SDL_HINT_JOYSTICK_ALLOW_BACKGROUND_EVENTS, "1");
     SDL_SetHint(SDL_HINT_WINDOWS_INTRESOURCE_ICON, "1");
     SDL_SetHint(SDL_HINT_WINDOWS_INTRESOURCE_ICON_SMALL, "1");
@@ -1031,9 +1063,10 @@ int WINAPI WinMain(HINSTANCE, HINSTANCE, LPSTR, int)
                 }
             }
         }
+        if (g_showAgain && WaitForSingleObject(g_showAgain, 0) == WAIT_OBJECT_0) { SetEvent(g_showAck); launcher_show_again(a); }
         overlay_poll(a);   // Collection: F1 durante o jogo
         port_updates_poll(a);
-        if (a.run.proc && (SDL_GetWindowFlags(win) & SDL_WINDOW_MINIMIZED)) {
+        if (a.run.proc && (SDL_GetWindowFlags(win) & (SDL_WINDOW_MINIMIZED | SDL_WINDOW_HIDDEN))) {   // (0.1.5: escondido com o jogo aberto)
             // Wake on child exit while keeping the existing event pump interval.
             WaitForSingleObject(a.run.proc, 30);   // (30 ms: o F1 do overlay responde rapido)
             continue;

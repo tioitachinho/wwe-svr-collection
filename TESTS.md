@@ -1,3 +1,12 @@
+## 0.1.5 r3 (sair do jogo pelo F1 e launcher escondido) — 30/12/2026
+
+- `out/wwe-svr-collection-0.1.5-r3.zip` (267.222.465 bytes, `4E84E9E7593BF95B77DE72E165AEAE60BBCBF1BC8B21160ACA642475A49D9261`): 451 arquivos, 0 divergências. Em relação ao r2 mudam só `WWECollection.exe` (`0E02D672…2501B5`), `lang/en.txt`, os leia-me, CHANGELOG, NOVIDADES e o manifesto. Ports e `Collection.exe` iguais.
+- Jogos abertos pelo JOGAR, na pasta `out/teste-0.1.5-r3/Collection`, no menu ou na abertura (não em luta). Nos cinco: launcher invisível com o jogo aberto, F1 abre e fecha o painel, SAIR DO JOGO com a pergunta fecha o jogo em menos de 0,5 s e o launcher volta para a frente. Confirmação com Enter no 2007, 2008 e 2010, com clique no 2009 e 2011.
+- Também: controle virtual do SDL (B, direita três vezes, A, A) no 2010; REINICIAR O JOGO no 2008; abrir o launcher de novo no 2009 (o segundo fecha sozinho e aparece o painel); fechar pela janela do jogo no 2010 e encerrar o processo no 2008, como num travamento (o launcher volta nos dois; medido na compilação anterior à correção abaixo, que não mexe nisso).
+- Defeito achado e corrigido: aberta com o mouse, a pergunta não respondia ao Enter. Na primeira rodada nenhum jogo fechou por isso.
+- Não testado: um controle de verdade, um jogo congelado sem fechar (há um aviso depois de 10 s) e dois monitores.
+- Defender (1.469.39.0): nada no ZIP nem nos dois programas. `test.ps1`, `test-release-info.ps1`, `test-port-update.ps1`, `test-profiles-update.ps1` e ctest 3/3 passam. Sem dados pessoais do usuário; as 8 artes aprovadas conferem.
+
 ## 0.1.5 r2 (Collection.exe novo, por causa do antivírus) — 30/12/2026
 
 - O Windows Defender (1.469.39.0) aponta o `Collection.exe` da 0.1.4 publicada e do 0.1.5 r1 (`e487d14a…c63f3`) como `Trojan:Win32/Wacatac.C!ml`. Recompilado do mesmo código e na mesma pasta, `.text`, `.data`, `.pdata` e `.reloc` são idênticos; só mudam a data, o tamanho dos recursos e o ícone com os dados de versão. Indício forte de falso positivo; só a Microsoft confirma.

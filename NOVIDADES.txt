@@ -5,7 +5,12 @@ VISUAL NOVO
 - O launcher ganhou um visual próprio, nas cores do SmackDown (azul) e do Raw (vermelho): biblioteca, configurações, avisos, perfis e o painel que abre com F1 durante o jogo.
 - Na biblioteca, o jogo escolhido aparece grande, com o nome e os botões à esquerda, e os outros ficam em fileira ao lado. Clique em uma capa para escolher o jogo.
 - O fundo de cada jogo fica levemente desfocado, para o texto ficar fácil de ler.
-- As funções continuam as mesmas, nos mesmos lugares das configurações.
+- As configurações continuam as mesmas, nos mesmos lugares.
+
+SAIR DO JOGO PELO F1
+- O painel que abre com F1 durante o jogo tem o botão SAIR DO JOGO. Ele pergunta antes, fecha o jogo e volta para a biblioteca.
+- Com um jogo aberto, o launcher some da tela e da barra de tarefas. Ele volta sozinho quando o jogo fecha.
+- Abrir o launcher de novo com o jogo aberto mostra o painel do F1, em vez de abrir um segundo launcher.
 
 BOTÕES DO CONTROLE NA TELA
 - Com um controle conectado, os ícones L1 e R1 aparecem ao lado de JOGAR e CONFIGURAÇÕES e nas pontas das abas das configurações, onde eles funcionam.

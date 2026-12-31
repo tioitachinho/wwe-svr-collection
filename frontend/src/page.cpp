@@ -2296,7 +2296,7 @@ static bool collection_sync(const std::wstring &args)
 }
 
 // SAVE: every page with changes (COGBox's settings_save does the same for all games). False on a failed write.
-static bool wwe_save_all(App &a)
+bool wwe_save_all(App &a)
 {
     bool ok = true;
     for (int g = 0; g < G_COUNT; g++) {
@@ -3305,7 +3305,7 @@ void page_draw(App &a, ImVec2 size)
         } else if (padNav) {
             downAt = -1;
             if (ImGui::IsKeyPressed(ImGuiKey_GamepadDpadLeft) || ImGui::IsKeyPressed(ImGuiKey_GamepadLStickLeft) || ImGui::IsKeyPressed(ImGuiKey_GamepadL1)) a.barSel = std::max(0, a.barSel - 1);
-            if (ImGui::IsKeyPressed(ImGuiKey_GamepadDpadRight) || ImGui::IsKeyPressed(ImGuiKey_GamepadLStickRight) || ImGui::IsKeyPressed(ImGuiKey_GamepadR1)) a.barSel = std::min(2, a.barSel + 1);
+            if (ImGui::IsKeyPressed(ImGuiKey_GamepadDpadRight) || ImGui::IsKeyPressed(ImGuiKey_GamepadLStickRight) || ImGui::IsKeyPressed(ImGuiKey_GamepadR1)) a.barSel = std::min(a.overlay ? 3 : 2, a.barSel + 1);
             if (ImGui::IsKeyPressed(ImGuiKey_GamepadDpadUp) || ImGui::IsKeyPressed(ImGuiKey_GamepadLStickUp)) { a.barSel = -1; ImGui::SetNavCursorVisible(true); }
         }
     }
@@ -3691,11 +3691,11 @@ void page_draw(App &a, ImVec2 size)
     {
         const std::string sm = a.st[g].ready == R_NO_PORT ? std::string() : wwe::summary(wwe_year(g));
         const ImVec2 ss = F_SMALL->CalcTextSizeA(FS(F_SMALL), FLT_MAX, 0, sm.c_str());
-        const float midL = p0.x + S(170), midR = p1.x - S(310);
+        const float midL = p0.x + S(170), midR = p1.x - (a.overlay ? S(610) : S(310));
         if (ss.x < midR - midL) dl->AddText(F_SMALL, FS(F_SMALL), ImVec2(midL + (midR - midL - ss.x) * 0.5f, by + S(24)), U(col::dim), sm.c_str());
     }
     const bool anyDirty = wwe::any_dirty();
-    ImGui::SetCursorScreenPos(ImVec2(p1.x - S(24) - (a.overlay ? S(370) : S(280)), by + S(12)));
+    ImGui::SetCursorScreenPos(ImVec2(p1.x - S(24) - (a.overlay ? S(570) : S(280)), by + S(12)));
     const bool canSave = idle || a.overlay;
     if (th_button(anyDirty ? "SALVAR *" : "SALVAR", ImVec2(S(130), S(40)), canSave, F_HEAD, a.barSel == 1) || (barA && a.barSel == 1 && canSave)) {
         if (wwe_save_all(a)) set_message(a, anyDirty ? "Configurações salvas." : "Nada a salvar.", false);
@@ -3707,6 +3707,10 @@ void page_draw(App &a, ImVec2 size)
             if (!wwe::any_dirty() || wwe_save_all(a)) overlay_restart(a);
         }
         ui_tip("Salva as mudanças, fecha o jogo e abre de novo para aplicá-las. O que não foi salvo dentro do jogo se perde.");
+        ImGui::SameLine(0, S(20));   // 0.1.5: fecha o jogo e volta para a biblioteca
+        if (th_button("SAIR DO JOGO", ImVec2(S(180), S(40)), true, F_HEAD, a.barSel == 3) || (barA && a.barSel == 3))
+            ask(a, "exitgame", g, "Sair do jogo?", "O que não foi salvo dentro do jogo se perde.", { "Sair do jogo", "Cancelar" });
+        ui_tip("Salva as mudanças, fecha o jogo e volta para a biblioteca.");
         ImGui::PopItemFlag();
         return;
     }
