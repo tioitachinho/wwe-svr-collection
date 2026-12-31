@@ -1,3 +1,9 @@
+## 0.1.5 r2 (antivírus) — 30/12/2026
+
+- [x] `Collection.exe` recompilado com nome, versão, autor e ícone (`launcher/collection.rc.in`; o número vem de `app.h`). Ver TESTS.md.
+- [x] O usuário decidiu não trocar o ZIP da 0.1.4: a correção sai na 0.1.5.
+- [ ] Usuário testar `out/teste-0.1.5-r2/Collection`. Nada publicado. Antes de publicar, varrer de novo.
+
 ## 0.1.5 r1 (visual próprio e L1/R1 na tela) — 30/12/2026
 
 - [x] Estilo da prévia v3 com desfoque leve, SMACKDOWN em azul e RAW em vermelho, na biblioteca, nas configurações, nos avisos, nos perfis e no painel do F1. Só o desenho e os ícones mudam.

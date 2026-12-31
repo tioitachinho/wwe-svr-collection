@@ -14,6 +14,7 @@ BOTÕES DO CONTROLE NA TELA
 
 CRÉDITOS
 - O texto no canto da biblioteca agora diz que o visual é próprio da WWE Collection e que o código é baseado no COGBox, de Shagg (MIT). A licença e os créditos do COGBox continuam na aba Sobre e na pasta licenses.
+- O Collection.exe, que abre os jogos, agora mostra nome, versão, autor e ícone nas propriedades do arquivo.
 
 VERSÕES DOS PORTS
 - 2007: 3.2 | 2008: 3.2 | 2009: 4.2 | 2010: 3.3 | 2011: 2.2.9

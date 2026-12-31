@@ -1,3 +1,10 @@
+## 0.1.5 r2 (Collection.exe novo, por causa do antivírus) — 30/12/2026
+
+- O Windows Defender (1.469.39.0) aponta o `Collection.exe` da 0.1.4 publicada e do 0.1.5 r1 (`e487d14a…c63f3`) como `Trojan:Win32/Wacatac.C!ml`. Recompilado do mesmo código e na mesma pasta, `.text`, `.data`, `.pdata` e `.reloc` são idênticos; só mudam a data, o tamanho dos recursos e o ícone com os dados de versão. Indício forte de falso positivo; só a Microsoft confirma.
+- `out/wwe-svr-collection-0.1.5-r2.zip` (267.219.342 bytes, `E65EDB2ECBD761ED43CB814A889137C0F09882DD94E49865A9B2908FA9CF85D4`): 451 arquivos, 0 divergências; em relação ao r1 mudam `Collection.exe` (`2b1177f6…95d0fd`), CHANGELOG, NOVIDADES e o manifesto. O Defender não aponta nada no ZIP nem nos dois programas da pasta de teste.
+- `test.ps1` (com o `Collection.exe` novo) e `test-release-info.ps1` passam; `--check` reconhece os cinco jogos. **Os jogos não foram abertos de novo com o r2** (o usuário estava no PC).
+- Varreduras com `MpCmdRun -Scan -ScanType 3 -File <arquivo> -DisableRemediation`: não movem nem apagam nada. Repetir antes de publicar.
+
 ## 0.1.5 r1 (visual próprio e L1/R1 na tela) — 30/12/2026
 
 - `out/wwe-svr-collection-0.1.5-r1.zip` (267.183.230 bytes, `2154D4BBBD2EB98AA085DF11F42C35223C2D4B55932CB6DA1C47450BD9F0AEDC`): 451 arquivos, 0 divergências; em relação à 0.1.4 publicada mudam só `WWECollection.exe`, `lang/en.txt`, CHANGELOG, NOVIDADES, os dois leia-me e o manifesto. Sem arquivos do jogo nem dados do usuário.

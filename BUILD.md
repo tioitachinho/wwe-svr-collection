@@ -4,7 +4,7 @@ Mude o número em `frontend/src/app.h` (`COLLECTION_VERSION`), escreva a entrada
 
 # 0.1.5
 
-Igual à 0.1.4 abaixo, com os mesmos ports e o mesmo `Collection.exe` (só o frontend muda) e `-Name wwe-svr-collection-0.1.5-r1`. O `CMakeLists.txt` do frontend troca o `theme.cpp` do COGBox por `theme_wwe.cpp`; o original fica na pasta, fora do build.
+Igual à 0.1.4 abaixo, com os mesmos ports, o frontend novo, o `Collection.exe` recompilado (`cmake -S launcher`; ganhou dados de versão e ícone) e `-Name wwe-svr-collection-0.1.5-r2`. O `CMakeLists.txt` do frontend troca o `theme.cpp` do COGBox por `theme_wwe.cpp`; o original fica na pasta, fora do build.
 
 Justificativa técnica: `theme.cpp` desenha a identidade do Gears of War (placas de metal, engrenagens, cidade em ruínas), e a coleção usa identidade própria. `theme_wwe.cpp` parte dele e mantém a interface (`theme.h`), as fontes e o estilo do ImGui; só o desenho é novo. A barra de atalhos, as capas, as fontes e a navegação continuam sendo as do COGBox, adaptadas.
 

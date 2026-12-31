@@ -17,6 +17,7 @@ BOTÕES DO CONTROLE NA TELA
 
 CRÉDITOS
 - O texto no canto da biblioteca agora diz que o visual é próprio da WWE Collection e que o código é baseado no COGBox, de Shagg (MIT). A licença e os créditos do COGBox continuam na aba Sobre e na pasta licenses.
+- O Collection.exe, que abre os jogos, agora mostra nome, versão, autor e ícone nas propriedades do arquivo.
 
 ### What's new
 
@@ -33,6 +34,7 @@ CONTROLLER BUTTONS ON SCREEN
 
 CREDITS
 - The text in the corner of the library now says that the design is WWE Collection's own and that the code is based on COGBox, by Shagg (MIT). COGBox's license and credits are still in the About tab and in the licenses folder.
+- Collection.exe, which starts the games, now shows its name, version, author and icon in the file properties.
 
 ### Details
 
