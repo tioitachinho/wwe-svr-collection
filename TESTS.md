@@ -3,7 +3,7 @@
 - `out/wwe-svr-collection-0.1.5-r1.zip` (267.183.230 bytes, `2154D4BBBD2EB98AA085DF11F42C35223C2D4B55932CB6DA1C47450BD9F0AEDC`): 451 arquivos, 0 divergências; em relação à 0.1.4 publicada mudam só `WWECollection.exe`, `lang/en.txt`, CHANGELOG, NOVIDADES, os dois leia-me e o manifesto. Sem arquivos do jogo nem dados do usuário.
 - `test.ps1`, `test-port-update.ps1`, `test-profiles-update.ps1` e `test-release-info.ps1` passam.
 - **Launcher (capturas):** biblioteca em 858×546, 1280×800, 1600×900 e 2560×1080, com e sem capas, em português e inglês, com controle de Xbox (LB/RB), de PlayStation (L1/R1, nomes simulados) e sem controle; troca de jogo pelo clique numa capa; abas Gráficos, Controles, Jogabilidade, Perfis e saves, Conteúdo e Sobre; aviso de saída, mensagem de salvar, nome do jogador e botão vermelho de atualizar (versão simulada).
-- **Jogos:** os cinco abertos pelo JOGAR da biblioteca, um por vez. Em todos, o F1 abriu o painel novo sobre o jogo, o F1 de novo voltou ao jogo, e ao fechar o jogo o launcher voltou à biblioteca. Só a abertura foi vista; nenhuma luta foi jogada.
+- **Jogos:** os cinco abertos pelo JOGAR da biblioteca, um por vez. Em todos, o F1 abriu o painel novo sobre o jogo, o F1 de novo voltou ao jogo, e ao fechar o jogo o launcher voltou a aparecer (na página do jogo, como antes). Só a abertura foi vista; nenhuma luta foi jogada.
 - **Desfoque:** 71 ms por fundo de 1672 px e 105 ms por fundo de 4K, só na memória.
 - **Falta:** controle físico na mão do usuário e a aprovação dele.
 
