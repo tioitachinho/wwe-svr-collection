@@ -27,26 +27,55 @@ static const float kDepth = 0.075f;           // the case's thickness, per heigh
 // ---- covers ----------------------------------------------------------------------------------------------------------
 // 0.1.5: o fundo dos jogos com um desfoque leve (o nivel escolhido pelo usuario: 2 px numa janela de 1280). Tres medias
 // moveis por linha e por coluna, que juntas dao um desfoque suave; so a copia na memoria muda, nunca o arquivo da arte.
-static void soften(unsigned char *px, int w, int h)
+// Uma arte grande e reduzida pela metade antes (o desfoque esconde a diferenca), para a coleção abrir rapido.
+static void soften(unsigned char *px, int &w, int &h)
 {
+    while (w > 2048 && h > 2) {
+        const int w2 = w / 2, h2 = h / 2;
+        for (int y = 0; y < h2; y++) {
+            const unsigned char *a = px + (size_t)y * 2 * w * 4, *b = a + (size_t)w * 4;
+            unsigned char *o = px + (size_t)y * w2 * 4;   // (nunca passa a frente do que ainda sera lido)
+            for (int x = 0; x < w2; x++)
+                for (int c = 0; c < 4; c++) o[x * 4 + c] = (unsigned char)((a[x * 8 + c] + a[x * 8 + 4 + c] + b[x * 8 + c] + b[x * 8 + 4 + c] + 2) / 4);
+        }
+        w = w2; h = h2;
+    }
     const float sigma = 2.0f * w / 1280.0f;
     const int r = std::max(1, (int)(sqrtf(4.0f * sigma * sigma + 1.0f) * 0.5f));   // (3 passagens de largura 2r + 1)
-    std::vector<unsigned char> line((size_t)std::max(w, h) * 4);
-    auto run = [&](unsigned char *p, int n, size_t step) {
+    const unsigned mul = 65536u / (2 * r + 1) + 1;
+    const size_t row = (size_t)w * 4;
+    std::vector<unsigned char> from((size_t)std::max(w, h) * 4);
+    for (int y = 0; y < h; y++) {   // as linhas
+        unsigned char *p = px + y * row;
         for (int pass = 0; pass < 3; pass++) {
-            for (int i = 0; i < n; i++) memcpy(&line[(size_t)i * 4], p + i * step, 4);
+            memcpy(from.data(), p, row);
             for (int c = 0; c < 3; c++) {
-                int sum = 0;
-                for (int k = -r; k <= r; k++) sum += line[(size_t)std::clamp(k, 0, n - 1) * 4 + c];
-                for (int i = 0; i < n; i++) {
-                    p[i * step + c] = (unsigned char)((sum + r) / (2 * r + 1));
-                    sum += line[(size_t)std::min(i + r + 1, n - 1) * 4 + c] - line[(size_t)std::max(i - r, 0) * 4 + c];
+                unsigned sum = 0;
+                for (int k = -r; k <= r; k++) sum += from[(size_t)std::clamp(k, 0, w - 1) * 4 + c];
+                for (int x = 0; x < w; x++) {
+                    p[x * 4 + c] = (unsigned char)((sum * mul) >> 16);
+                    sum += from[(size_t)std::min(x + r + 1, w - 1) * 4 + c];
+                    sum -= from[(size_t)std::max(x - r, 0) * 4 + c];
                 }
             }
         }
-    };
-    for (int y = 0; y < h; y++) run(px + (size_t)y * w * 4, w, 4);
-    for (int x = 0; x < w; x++) run(px + (size_t)x * 4, h, (size_t)w * 4);
+    }
+    std::vector<unsigned char> copy((size_t)h * row);   // as colunas, uma linha inteira por vez
+    std::vector<unsigned> sums(row);
+    for (int pass = 0; pass < 3; pass++) {
+        memcpy(copy.data(), px, copy.size());
+        std::fill(sums.begin(), sums.end(), 0u);
+        for (int k = -r; k <= r; k++) {
+            const unsigned char *q = &copy[std::clamp(k, 0, h - 1) * row];
+            for (size_t x = 0; x < row; x++) sums[x] += q[x];
+        }
+        for (int y = 0; y < h; y++) {
+            unsigned char *o = px + y * row;
+            const unsigned char *in = &copy[std::min(y + r + 1, h - 1) * row], *out = &copy[std::max(y - r, 0) * row];
+            for (size_t x = 0; x < row; x++) { o[x] = (unsigned char)((sums[x] * mul) >> 16); sums[x] += in[x]; sums[x] -= out[x]; }
+        }
+    }
+    for (size_t i = 3; i < (size_t)h * row; i += 4) px[i] = 255;   // (o fundo cobre a janela inteira)
 }
 
 static SDL_Texture *load_texture(SDL_Renderer *ren, const std::string &path, int &w, int &h, bool soft = false)

@@ -1,5 +1,23 @@
 WWE SmackDown vs. Raw Collection - o que mudou em cada versão (a primeira seção é a versão instalada)
 
+## 0.1.5
+VISUAL NOVO
+- O launcher ganhou um visual próprio, nas cores do SmackDown (azul) e do Raw (vermelho): biblioteca, configurações, avisos, perfis e o painel que abre com F1 durante o jogo.
+- Na biblioteca, o jogo escolhido aparece grande, com o nome e os botões à esquerda, e os outros ficam em fileira ao lado. Clique em uma capa para escolher o jogo.
+- O fundo de cada jogo fica levemente desfocado, para o texto ficar fácil de ler.
+- As funções continuam as mesmas, nos mesmos lugares das configurações.
+
+BOTÕES DO CONTROLE NA TELA
+- Com um controle conectado, os ícones L1 e R1 aparecem ao lado de JOGAR e CONFIGURAÇÕES e nas pontas das abas das configurações, onde eles funcionam.
+- No controle de Xbox, aparecem como LB e RB. Sem controle, os ícones somem.
+- As configurações também mostram, embaixo, os botões ou teclas para trocar de aba e voltar.
+
+CRÉDITOS
+- O texto no canto da biblioteca agora diz que o visual é próprio da WWE Collection e que o código é baseado no COGBox, de Shagg (MIT). A licença e os créditos do COGBox continuam na aba Sobre e na pasta licenses.
+
+VERSÕES DOS PORTS
+- 2007: 3.2 | 2008: 3.2 | 2009: 4.2 | 2010: 3.3 | 2011: 2.2.9
+
 ## 0.1.4
 NOVO JOGO: SMACKDOWN VS. RAW 2007
 - O SvR 2007 agora faz parte da coleção. Funciona igual aos outros jogos: adicione a ISO, configure, jogue, guarde seus saves e baixe a capa.
