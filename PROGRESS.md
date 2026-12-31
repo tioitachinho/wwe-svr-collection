@@ -1,3 +1,11 @@
+## 0.1.5 r1 (visual próprio e L1/R1 na tela) — 30/12/2026
+
+- [x] Estilo da prévia v3 com desfoque leve, SMACKDOWN em azul e RAW em vermelho, na biblioteca, nas configurações, nos avisos, nos perfis e no painel do F1. Só o desenho e os ícones mudam.
+- [x] L1/R1 (LB/RB no Xbox) ao lado de JOGAR e CONFIGURAÇÕES e nas pontas das abas; somem sem controle.
+- [x] Crédito do canto: "Visual próprio da WWE Collection · código baseado no COGBox de Shagg (MIT)", pedido pelo usuário.
+- [x] `out/wwe-svr-collection-0.1.5-r1.zip`, extraído em `out/teste-0.1.5-r1/Collection`. Resultados em TESTS.md.
+- [ ] Aprovação do usuário. Ramo local `v0.1.5-visual`; sem push, nada publicado.
+
 ## 0.1.4 corrigida: ZIP da release trocado — 30/12/2026, 19:20
 
 O usuário ouviu a música do 2007 na 0.1.4.1 r1, pediu a versão mostrada como 0.1.4 e escolheu trocar o ZIP da release `v0.1.4`.
