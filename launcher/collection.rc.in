@@ -1,0 +1,31 @@
+// 0.1.5: nome, versao e autor do programa (aba Detalhes das propriedades) e o mesmo icone do WWECollection.exe.
+#include <winver.h>
+#pragma code_page(65001)
+1 ICON "@COLLECTION_ICON@"
+1 VERSIONINFO
+FILEVERSION @V1@,@V2@,@V3@,0
+PRODUCTVERSION @V1@,@V2@,@V3@,0
+FILEFLAGSMASK VS_FFI_FILEFLAGSMASK
+FILEFLAGS 0
+FILEOS VOS_NT_WINDOWS32
+FILETYPE VFT_APP
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "041604B0"
+        BEGIN
+            VALUE "CompanyName", "TioItachinho"
+            VALUE "FileDescription", "WWE SmackDown vs. Raw Collection (abre os jogos)"
+            VALUE "FileVersion", "@V1@.@V2@.@V3@"
+            VALUE "InternalName", "Collection"
+            VALUE "LegalCopyright", "(c) 2026 TioItachinho. MIT."
+            VALUE "OriginalFilename", "Collection.exe"
+            VALUE "ProductName", "WWE SmackDown vs. Raw Collection"
+            VALUE "ProductVersion", "@V1@.@V2@.@V3@"
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x0416, 1200
+    END
+END
