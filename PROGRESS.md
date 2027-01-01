@@ -1,3 +1,11 @@
+## 0.1.5 com os ports novos (pacote final) — 01/01/2027
+
+- [x] Pedido do usuário: verificar a 0.1.5 de novo, com todos os ports atualizados, e fazer as conferências de antes da publicação.
+- [x] Ports: 2007 v3.3, 2008 v3.3, 2009 v4.3, 2010 v3.4 e 2011 v2.3.0. No launcher mudam as versões padrão e a aba Conteúdo do 2008, que agora abre a pasta de mods.
+- [x] `out/publicacao-0.1.5-ports-novos/wwe-svr-collection-0.1.5.zip`. Resultados em TESTS.md.
+- [ ] Publicar: só com a ordem do usuário. Se for em outro dia, trocar a data no título do CHANGELOG e montar de novo.
+- Possibilidade, não pedida: tradução do 2008, que passou a aceitar mods.
+
 ## 0.1.5 (pacote final) — 30/12/2026
 
 - [x] Pedido do usuário: a caixa da aba Sobre mostra juntas as novidades das 3 últimas versões, geradas do CHANGELOG, com a instalada marcada; as notas da release também. A montagem para se faltar texto ou data em uma das três.

@@ -320,7 +320,7 @@ if ($FullUi) {
     }
     if (-not ($files | Where-Object Path -eq 'lang/pt-BR.txt')) { throw 'lang/pt-BR.txt ausente.' }
     # 0.1.3: a traducao do 2009 (textos em portugues e as operacoes sobre a ISO do jogador; nenhum arquivo do jogo)
-    foreach ($year in '2007', '2009', '2010') {   # (os ports com mods)
+    foreach ($year in '2007', '2009', '2010') {   # (os que tem traducao)
         $wpt = Join-Path $root "traducao\ptbr-$year.wpt"
         $magic = [Text.Encoding]::ASCII.GetString([IO.File]::ReadAllBytes($wpt), 0, 8)
         if ($magic -cne 'WWEPTBR2' -or (Get-Item -LiteralPath $wpt).Length -gt 3MB) { throw "Traducao invalida: $wpt" }

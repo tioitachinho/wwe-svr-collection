@@ -2144,7 +2144,7 @@ static std::string wwe_port_dir(App &a, int g)
 struct PtbrJob { std::atomic<int> state{0}, percent{0}; int game = -1; std::string error, portDir; };   // 0 parado, 1 montando, 2 pronto, 3 falhou
 static PtbrJob g_ptbr;
 bool ptbr_working() { return g_ptbr.state.load() == 1; }
-static bool ptbr_game(int g) { return g == G_GEARS3 || g == G_JUDGMENT || g == G_SVR2007; }   // (os ports com mods)
+static bool ptbr_game(int g) { return g == G_GEARS3 || g == G_JUDGMENT || g == G_SVR2007; }   // (o 2008 tem mods desde a 3.3, mas nao tem traducao)
 static std::string ptbr_mod(const std::string &portDir) { return join(join(portDir, "mods"), "Colecao-PTBR"); }
 static std::string ptbr_wpt(int g) { return join(join(exe_dir(), "traducao"), std::string("ptbr-") + game_def(g).key + ".wpt"); }
 // (o arquivo dos textos: string.pac, ou misc.pac no 2007)
@@ -2484,11 +2484,11 @@ static void wwe_keys_section(App &a, int g, bool enabled)
 // arquivos por fora dele.
 struct PortRelease { const char *api, *asset, *defaultVersion; };
 static const PortRelease kPortRelease[G_COUNT] = {   // (as versoes padrao: as que o pacote traz)
-    { "/repos/nefariousjosiah/WWE-SVR2008-RECOMP/releases/latest", "SVR2008-NATIVE.zip", "3.2" },
-    { "/repos/nefariousjosiah/WWE-SVR2009-RECOMP/releases/latest", "SVR2009-NATIVE.zip", "4.2" },
-    { "/repos/nefariousjosiah/WWE-SVR2010-RECOMP/releases/latest", "SVR2010-NATIVE.zip", "3.3" },
-    { "/repos/KaikoClanworth1/wwe-svr2011-pc/releases/latest", "SvR2011-PC-v", "2.2.9" },
-    { "/repos/nefariousjosiah/WWE-SVR2007-RECOMP/releases/latest", "SVR2007-NATIVE.zip", "3.2" },
+    { "/repos/nefariousjosiah/WWE-SVR2008-RECOMP/releases/latest", "SVR2008-NATIVE.zip", "3.3" },
+    { "/repos/nefariousjosiah/WWE-SVR2009-RECOMP/releases/latest", "SVR2009-NATIVE.zip", "4.3" },
+    { "/repos/nefariousjosiah/WWE-SVR2010-RECOMP/releases/latest", "SVR2010-NATIVE.zip", "3.4" },
+    { "/repos/KaikoClanworth1/wwe-svr2011-pc/releases/latest", "SvR2011-PC-v", "2.3.0" },
+    { "/repos/nefariousjosiah/WWE-SVR2007-RECOMP/releases/latest", "SVR2007-NATIVE.zip", "3.3" },
 };
 struct PortCheck {
     std::atomic<int> state{0};     // 0 parado, 1 consultando, 2 respondeu, 3 falhou
@@ -3527,7 +3527,7 @@ void page_draw(App &a, ImVec2 size)
                 } else if (g == G_GEARS1) {
                     lamp_line(1, "Mod Maker, músicas, filmes de entrada e logos ficam no launcher do port.");
                     if (small_button("Abrir ferramentas nativas", "Abre o launcher do SvR 2011, onde ficam o Mod Maker, as músicas, os filmes de entrada e os logos.") && idle && !a.st[g].portExeDisc.empty()) collection_open_native_2011(a);
-                } else if ((g == G_JUDGMENT || g == G_SVR2007) && dir_exists(join(portDir, "mods"))) {   // (2010 desde a 3.3, 2007 desde a 3.2)
+                } else if ((g == G_JUDGMENT || g == G_SVR2007 || g == G_GEARS2) && dir_exists(join(portDir, "mods"))) {   // (2010 e 2008 desde a 3.3, 2007 desde a 3.2)
                     lamp_line(1, "Extraia cada mod numa pasta própria dentro da pasta mods do port. No jogo, F5 liga e desliga os mods.");
                     if (small_button("Abrir pasta de mods", "Abre no Explorador a pasta de mods deste jogo.")) open_folder(a, join(portDir, "mods"));
                 } else lamp_line(0, "O port deste título não tem suporte a mods.");

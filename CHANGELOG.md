@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.1.5 Early Access — 2026-12-30
+## 0.1.5 Early Access — 2027-01-01
 
 ### Novidades
 
@@ -25,6 +25,13 @@ CRÉDITOS
 - O texto no canto da biblioteca agora diz que o visual é próprio da WWE Collection e que o código é baseado no COGBox, de Shagg (MIT). A licença e os créditos do COGBox continuam na aba Sobre e na pasta licenses.
 - O Collection.exe, que abre os jogos, agora mostra nome, versão, autor e ícone nas propriedades do arquivo.
 
+PORTS ATUALIZADOS
+- Os cinco jogos vêm com a versão mais nova dos ports: 2007 3.3, 2008 3.3, 2009 4.3, 2010 3.4 e 2011 2.3.0. Seus saves e configurações continuam.
+- O 2008 agora aceita mods da versão de Xbox 360. Extraia cada mod numa pasta própria dentro da pasta mods do port (Configurações > Conteúdo > Abrir pasta de mods). No jogo, F5 liga e desliga cada um.
+- O 2011 ganhou mais 96 tipos de luta offline, King of the Ring, I Quit, até 100 armas em Extreme Rules e muitas correções.
+- Atenção no 2011: o próprio autor avisa que boa parte das novidades foi pouco testada, e que algumas lutas novas podem fechar o jogo. Faça um backup do seu save antes (Configurações > Perfis e saves).
+- As salas de bastidores de Here Comes the Pain e Shut Your Mouth são um mod à parte do port do 2011 e não vêm na Collection.
+
 ### What's new
 
 NEW LOOK
@@ -48,8 +55,16 @@ CREDITS
 - The text in the corner of the library now says that the design is WWE Collection's own and that the code is based on COGBox, by Shagg (MIT). COGBox's license and credits are still in the About tab and in the licenses folder.
 - Collection.exe, which starts the games, now shows its name, version, author and icon in the file properties.
 
+UPDATED PORTS
+- All five games come with the newest version of their ports: 2007 3.3, 2008 3.3, 2009 4.3, 2010 3.4 and 2011 2.3.0. Your saves and settings are kept.
+- 2008 now supports mods made for the Xbox 360 version. Extract each mod into its own folder inside the port's mods folder (Settings > Content > Open the mods folder). In the game, F5 switches each one on or off.
+- 2011 has 96 more offline match types, King of the Ring, I Quit, up to 100 weapons in Extreme Rules and many fixes.
+- A warning about 2011: its author says that much of what is new was hardly tested, and that some of the new matches may close the game. Back up your save first (Settings > Profiles and saves).
+- The backstage rooms from Here Comes the Pain and Shut Your Mouth are a separate mod of the 2011 port and are not included in the Collection.
+
 ### Details
 
+- Ports: SVR2007-NATIVE v3.3, SVR2008-NATIVE v3.3, SVR2009-NATIVE v4.3, SVR2010-NATIVE v3.4 and SvR2011-PC v2.3.0, from their official releases (SHA-256 in `packaging/ports.ps1`).
 - `frontend/src/theme_wwe.cpp` replaces COGBox's `theme.cpp` in the build (the original stays in the folder); the font, style and API code is COGBox's.
 - The background is softened in memory when it is loaded; the image files are not changed.
 - The library's shortcut bar (`legend_draw`) is now shared with the settings page.

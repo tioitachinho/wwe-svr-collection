@@ -1,6 +1,6 @@
 WWE SmackDown vs. Raw Collection - o que mudou em cada versão (a primeira seção é a versão instalada)
 
-## Versão 0.1.5 (30/12/2026)
+## Versão 0.1.5 (01/01/2027)
 VISUAL NOVO
 - O launcher ganhou um visual próprio, nas cores do SmackDown (azul) e do Raw (vermelho): biblioteca, configurações, avisos, perfis e o painel que abre com F1 durante o jogo.
 - Na biblioteca, o jogo escolhido aparece grande, com o nome e os botões à esquerda, e os outros ficam em fileira ao lado. Clique em uma capa para escolher o jogo.
@@ -22,8 +22,15 @@ CRÉDITOS
 - O texto no canto da biblioteca agora diz que o visual é próprio da WWE Collection e que o código é baseado no COGBox, de Shagg (MIT). A licença e os créditos do COGBox continuam na aba Sobre e na pasta licenses.
 - O Collection.exe, que abre os jogos, agora mostra nome, versão, autor e ícone nas propriedades do arquivo.
 
+PORTS ATUALIZADOS
+- Os cinco jogos vêm com a versão mais nova dos ports: 2007 3.3, 2008 3.3, 2009 4.3, 2010 3.4 e 2011 2.3.0. Seus saves e configurações continuam.
+- O 2008 agora aceita mods da versão de Xbox 360. Extraia cada mod numa pasta própria dentro da pasta mods do port (Configurações > Conteúdo > Abrir pasta de mods). No jogo, F5 liga e desliga cada um.
+- O 2011 ganhou mais 96 tipos de luta offline, King of the Ring, I Quit, até 100 armas em Extreme Rules e muitas correções.
+- Atenção no 2011: o próprio autor avisa que boa parte das novidades foi pouco testada, e que algumas lutas novas podem fechar o jogo. Faça um backup do seu save antes (Configurações > Perfis e saves).
+- As salas de bastidores de Here Comes the Pain e Shut Your Mouth são um mod à parte do port do 2011 e não vêm na Collection.
+
 VERSÕES DOS PORTS
-- 2007: 3.2 | 2008: 3.2 | 2009: 4.2 | 2010: 3.3 | 2011: 2.2.9
+- 2007: 3.3 | 2008: 3.3 | 2009: 4.3 | 2010: 3.4 | 2011: 2.3.0
 
 ## Versão 0.1.4 (30/12/2026)
 NOVO JOGO: SMACKDOWN VS. RAW 2007

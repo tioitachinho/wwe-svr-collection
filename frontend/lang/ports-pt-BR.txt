@@ -1,6 +1,10 @@
 # WWE SmackDown vs. Raw Collection - as novidades dos ports em português (aba Conteúdo), traduzidas do texto dos autores no GitHub.
 # Cada parte começa com "## <ano> <versão>". Sem a versão aqui, a caixa mostra o texto original, em inglês.
 
+## 2007 3.3
+- Botão novo para sair, no fim do menu de configurações do próprio port. Aberto pela Collection, o jogo usa o painel da Collection no F1, que já tem o SAIR DO JOGO.
+- Se o jogo estiver salvando quando você usar esse botão, ele termina de salvar antes.
+
 ## 2007 3.2
 - Mods. Há uma pasta nova, mods, ao lado do svr2007.exe: extraia um mod nela e ele já entra no jogo. F5 (ou Mods, no alto do menu de configurações) lista os seus mods e liga ou desliga cada um.
 - Os seus saves ficam protegidos. Um mod que vem com save próprio joga num save só dele, e o seu nunca é tocado. Ele continua lá quando você desliga o mod.
@@ -11,9 +15,22 @@
 - Configurações mais fáceis de ler. O texto de ajuda no fim do menu de configurações também está na fonte maior e mais nítida.
 - Download menor, e os formatos de tela larga (16:10, 21:9 e 32:9) não estão mais marcados como experimentais.
 
+## 2008 3.3
+- Suporte a mods. Extraia o mod numa pasta própria dentro da pasta mods e abra o jogo. Aperte F5 para ligar ou desligar os mods.
+- Os mods precisam ser da versão de Xbox 360. Mods de PS2, PS3, PSP e Wii não funcionam.
+- Se o mod traz um save próprio, ele fica separado. Os seus saves não são alterados.
+- Atenção: se um mod já tem defeitos ou fecha o jogo, isso também acontece aqui. A culpa é do mod, não do port; veja antes os problemas conhecidos na página do mod.
+- O autor só testou com mods pequenos de teste. Se um mod do 2008 der problema, relate na página do port com o nome do mod e o game.log.
+- Botão novo para sair, no fim do menu de configurações do próprio port. Aberto pela Collection, o jogo usa o painel da Collection no F1, que já tem o SAIR DO JOGO.
+- Se o jogo estiver salvando quando você usar esse botão, ele termina de salvar antes.
+
 ## 2008 3.2
 - Uso de CPU muito menor. O jogo mantinha o processador ocupado mesmo quando só estava esperando. Nos nossos testes, agora ele usa cerca de um quarto da CPU que usava nos menus e menos da metade nas lutas; deve esquentar menos e ser mais leve em notebooks.
 - Download menor, e os formatos de tela larga (16:10, 21:9 e 32:9) não estão mais marcados como experimentais.
+
+## 2009 4.3
+- Botão novo para sair, no fim do menu de configurações do próprio port. Aberto pela Collection, o jogo usa o painel da Collection no F1, que já tem o SAIR DO JOGO.
+- Se o jogo estiver salvando quando você usar esse botão, ele termina de salvar antes.
 
 ## 2009 4.2
 - Nova opção de câmera fora do ringue. O 2009 aproxima a câmera quando você sai do ringue, e pode ser difícil ver o que acontece. Aperte F1, mude "Ringside camera" para "Wide (2007 & 2008)" e a câmera fica afastada, como nos jogos anteriores. Dá para trocar no meio da luta. Vem desligada, e a câmera dentro do ringue não muda.
@@ -21,6 +38,10 @@
 ## 2009 4.1
 - Uso de CPU muito menor. O jogo mantinha o processador ocupado mesmo quando só estava esperando, e os vídeos de entrada deixavam um núcleo inteiro no máximo. Nos nossos testes, agora ele usa menos de um terço da CPU que usava nos menus e nas entradas, e menos também nas lutas; deve esquentar menos e ser mais leve em notebooks.
 - Download menor, e os formatos de tela larga (16:10, 21:9 e 32:9) não estão mais marcados como experimentais.
+
+## 2010 3.4
+- Botão novo para sair, no fim do menu de configurações do próprio port. Aberto pela Collection, o jogo usa o painel da Collection no F1, que já tem o SAIR DO JOGO.
+- Se o jogo estiver salvando quando você usar esse botão, ele termina de salvar antes.
 
 ## 2010 3.3
 - Suporte a mods. Extraia o mod numa pasta própria dentro da pasta mods e abra o jogo. Aperte F5 para ligar ou desligar os mods.
@@ -32,6 +53,19 @@
 ## 2010 3.1
 - Uso de CPU muito menor. O jogo mantinha o processador ocupado mesmo quando só estava esperando. Nos nossos testes, agora ele usa menos da metade da CPU que usava nas entradas e nas lutas; deve esquentar menos e ser mais leve em notebooks.
 - Download menor, e os formatos de tela larga (16:10, 21:9 e 32:9) não estão mais marcados como experimentais.
+
+## 2011 2.3.0
+- É a última versão, segundo o autor. Boa parte das novidades foi pouco testada por ele: guarde uma cópia do seu save.
+- Mais 96 tipos de luta offline, em duplas, handicap, triple threat e lutas maiores, como 6-WAY TLC e 1 ON 5 LADDER. O autor só jogou 36 deles até o fim.
+- Tipos novos de luta offline, testados só em parte: King of the Ring, I Quit, Gauntlet Turmoil, Defeat the Clock e a escolha das três etapas da Three Stages of Hell.
+- Extreme Rules com até 100 armas (eram 9), em até 13 páginas na roda de armas embaixo do ringue. O taco, o halter, o extintor e o pneu agora ficam na mão, e o taco e o pneu passam a causar dano.
+- BACKSTAGE ACCESS na tela da luta (vem desligado): suba a rampa e aperte Y para continuar a luta numa sala dos bastidores. As salas de Here Comes the Pain e Shut Your Mouth são um mod à parte do port e não vêm na Collection.
+- Lutas de bastidores com golpes normais e pin (desligado por padrão), e cenas de história antes ou depois das lutas de exibição (desligado por padrão).
+- VS. UNDERTAKER, no Road to WrestleMania, com um lutador de mod.
+- Mod Maker: criar armas, títulos e salas, trocar arquivos com o Blender e usar conteúdo da sua cópia do WWE 2K24. Muitos lutadores convertidos antes da 2.3.0 precisam ser convertidos de novo.
+- O save fica mais protegido: se o jogo fechar enquanto salva, ele guarda ou recupera o último save bom e avisa.
+- Correções de fechamentos inesperados e travamentos em entradas em grupo, Hell in a Cell com 6 lutadores, Royal Rumble e no WWE Universe. O autor marca várias como possíveis, sem confirmação.
+- Online: avisos mais claros de por que não conecta, e menos travas quando alguém sai da luta.
 
 ## 2011 2.2.9
 - Switch: suas músicas e filmes dos mods - músicas de entrada personalizadas (CREATE AN ENTRANCE > MUSIC > CUSTOM MUSIC), temas dos lutadores de mods, faixas de vitória, JUKEBOX > MY MUSIC e filmes .mp4 / .bik no telão agora tocam no Switch. Antes não tocavam, e o som de um mod podia até trocar o do próprio jogo por silêncio. Músicas: .mp3, .m4a, .aac, .flac, .wav, .ogg (não .wma). Os filmes aparecem em 320 x 320; arquivos .mp4 de 10 bits precisam de um .bik. Não testado num console: conte ao autor como funcionou.

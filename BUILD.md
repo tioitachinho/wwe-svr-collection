@@ -2,6 +2,10 @@
 
 Mude o número em `frontend/src/app.h` (`COLLECTION_VERSION`), escreva a entrada no alto do `CHANGELOG.md` com `### Novidades` e `### What's new`, e as versões dos ports em `packaging/ports.ps1`; o `package.ps1` refaz o `NOVIDADES.txt` e as notas da release e para, com a lista do que falta, se versão, leia-me, ports ou jogos não baterem. Só conferir: `powershell -File packaging\release-info.ps1 -Run`. Teste dTeste das conferências: `packaging\test-release-info.ps1`. A aba Sobre e as notas da release mostram sempre as 3 últimas versões juntas (`$shown`): as duas anteriores também precisam dos dois textos e da data no CHANGELOG.
 
+# 0.1.5 com os ports novos (01/01/2027)
+
+Igual à 0.1.5 abaixo, com o mesmo `Collection.exe`, o frontend recompilado e os cinco ports novos em `out/ports-2027-01-01/<ano>` (versões, commits e SHA-256 em `packaging/ports.ps1`, conferidos com os da API do GitHub). O 2008 passou a trazer `mods/PUT YOUR MODS HERE.txt`. Do 2011 continuam fora `nvngx_dlss.dll` e sua licença, `Android/` e `Bundled Mods/` (700 MB na v2.3.0, com salas portadas de outros jogos).
+
 # 0.1.5
 
 Igual à 0.1.4 abaixo, com os mesmos ports, o frontend novo, o `Collection.exe` recompilado (`cmake -S launcher`; ganhou dados de versão e ícone) e `-Name wwe-svr-collection-0.1.5-r3`. O `CMakeLists.txt` do frontend troca o `theme.cpp` do COGBox por `theme_wwe.cpp`; o original fica na pasta, fora do build.

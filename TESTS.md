@@ -1,3 +1,13 @@
+## 0.1.5 com os ports novos (pacote final, não publicado) — 01/01/2027
+
+- `out/publicacao-0.1.5-ports-novos/wwe-svr-collection-0.1.5.zip` (272.603.747 bytes, `8D7D9810DF5C04E699FB4BAFB7E71F755A8C6C40CB2EAFEA57761D2124EE8108`): 567 arquivos, 0 divergências. Ports 2007 v3.3, 2008 v3.3, 2009 v4.3, 2010 v3.4 e 2011 v2.3.0, byte a byte iguais às releases (no 2011, menos DLSS, Android e Bundled Mods, com `release_files.txt` ajustado).
+- Nenhum argumento ou opção usado pelo launcher sumiu dos ports novos (nomes procurados nos executáveis). `Collection.exe` é o mesmo da 0.1.5 aprovada; o frontend foi recompilado.
+- `ctest` 3/3, `test.ps1`, `test-port-update.ps1`, `test-profiles-update.ps1`, `test-release-info.ps1` (18 recusas) e `--check` dos cinco jogos passam. Backup do 2008 inclui `userdata-mods`.
+- Atualização de uma cópia da 0.1.4 publicada pelo `Update-Collection.ps1` dela, com o 2011 v2.2.9 instalado: 561 arquivos aplicados, 6 preservados; nenhum save, perfil, mod ou configuração perdido ou mudado.
+- Cinco jogos abertos pelo launcher nessa cópia, sem simular entrada, e fechados com código 0; só os tipos de erro que o log já tinha antes. Tradução carregada no 2007, 2009 e 2010 (arquivos do mod abertos, `user_language = 6`); mod de teste reconhecido no 2008.
+- Defender: nada no ZIP, na pasta e nos programas. 11 links citados respondem. Sem saves, logs, ISOs, arte dos jogos nem dados pessoais.
+- **Não testado:** lutas nos ports novos; texto em português visto na tela nesta rodada; instalação do 2011 a partir da ISO com a v2.3.0; DLC; mod real no 2008; imagem do 2007 e do 2011 (outra janela estava na frente).
+
 ## 0.1.5 (pacote final, não publicado) — 30/12/2026
 
 - `out/publicacao-0.1.5/wwe-svr-collection-0.1.5.zip` (267.223.817 bytes, `72107509054EF019C80C7FC55B25BEF5F68BA00F6AB2BDB02A351A132E6A98C6`): 451 arquivos, 0 divergências. Em relação ao r3 mudam `WWECollection.exe` (`D49AD9CC…C928BC`, só a caixa de novidades), `lang/en.txt`, CHANGELOG, NOVIDADES e o manifesto.

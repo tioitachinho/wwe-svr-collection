@@ -8,11 +8,11 @@ Collection-specific integration and UI adaptation by the project creator, with t
 
 The `ports/` folder and the `port-2007/` folder (which the Collection moves to `ports/2007` on its first start) contain the official Windows releases of five independent projects, copied without changes, except that `ports/2011` leaves out the NVIDIA DLSS files, Android build and Bundled Mods and lists only the shipped files in its `release_files.txt`. Each folder keeps its release's own licenses and notices and adds `SOURCE.txt` with the exact source commit.
 
-- `port-2007` — [WWE-SVR2007-RECOMP](https://github.com/nefariousjosiah/WWE-SVR2007-RECOMP) v3.2 by nefariousjosiah, GPL-3.0.
-- `ports/2008` — [WWE-SVR2008-RECOMP](https://github.com/nefariousjosiah/WWE-SVR2008-RECOMP) v3.2 by nefariousjosiah, GPL-3.0.
-- `ports/2009` — [WWE-SVR2009-RECOMP](https://github.com/nefariousjosiah/WWE-SVR2009-RECOMP) v4.2 by nefariousjosiah, GPL-3.0.
-- `ports/2010` — [WWE-SVR2010-RECOMP](https://github.com/nefariousjosiah/WWE-SVR2010-RECOMP) v3.3 by nefariousjosiah, GPL-3.0.
-- `ports/2011` — [wwe-svr2011-pc](https://github.com/KaikoClanworth1/wwe-svr2011-pc) v2.2.9 by KaikoClanworth1 and the SvR 2011 PC port contributors, MIT, with LGPL-2.1 and other third-party components listed in its `Third-party notices.txt`.
+- `port-2007` — [WWE-SVR2007-RECOMP](https://github.com/nefariousjosiah/WWE-SVR2007-RECOMP) v3.3 by nefariousjosiah, GPL-3.0.
+- `ports/2008` — [WWE-SVR2008-RECOMP](https://github.com/nefariousjosiah/WWE-SVR2008-RECOMP) v3.3 by nefariousjosiah, GPL-3.0.
+- `ports/2009` — [WWE-SVR2009-RECOMP](https://github.com/nefariousjosiah/WWE-SVR2009-RECOMP) v4.3 by nefariousjosiah, GPL-3.0.
+- `ports/2010` — [WWE-SVR2010-RECOMP](https://github.com/nefariousjosiah/WWE-SVR2010-RECOMP) v3.4 by nefariousjosiah, GPL-3.0.
+- `ports/2011` — [wwe-svr2011-pc](https://github.com/KaikoClanworth1/wwe-svr2011-pc) v2.3.0 by KaikoClanworth1 and the SvR 2011 PC port contributors, MIT, with LGPL-2.1 and other third-party components listed in its `Third-party notices.txt`.
 
 The ports in turn build on the ReXGlue SDK, re:Blue/Plume, XenosRecomp and the other components credited in their own `licenses/` folders and notices.
 
