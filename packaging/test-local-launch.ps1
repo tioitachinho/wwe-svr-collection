@@ -16,7 +16,7 @@ $config = Join-Path $CollectionRoot 'Collection.ini'
 if (Test-Path -LiteralPath $config -PathType Leaf) {
     foreach ($entry in (Select-String -LiteralPath $config -Pattern '^\s*(?:PortFolder|Media)\s*=\s*(\S.*?)\s*$')) {
         $location = $entry.Matches[0].Groups[1].Value
-        if ($entry.Line -match '^\s*Media\s*=' -and $location -match '^D:\\Ports\\WWE\\WWE SmackDown vs Raw (2009|2010)\\') {
+        if ($entry.Line -match '^\s*Media\s*=' -and $location -match '\\WWE SmackDown vs Raw (2009|2010)\\') {
             $original = & "$PSScriptRoot/Resolve-CollectionIso.ps1" -Title ([int]$Matches[1])
             if ($location -ieq $original.FullName) { continue }
         }
