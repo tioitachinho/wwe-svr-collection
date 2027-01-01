@@ -6,7 +6,8 @@
 - Atualização de uma cópia da 0.1.4 publicada pelo `Update-Collection.ps1` dela, com o 2011 v2.2.9 instalado: 561 arquivos aplicados, 6 preservados; nenhum save, perfil, mod ou configuração perdido ou mudado.
 - Cinco jogos abertos pelo launcher nessa cópia, sem simular entrada, e fechados com código 0; só os tipos de erro que o log já tinha antes. Tradução carregada no 2007, 2009 e 2010 (arquivos do mod abertos, `user_language = 6`); mod de teste reconhecido no 2008.
 - Defender: nada no ZIP, na pasta e nos programas. 11 links citados respondem. Sem saves, logs, ISOs, arte dos jogos nem dados pessoais.
-- **Não testado:** lutas nos ports novos; texto em português visto na tela nesta rodada; instalação do 2011 a partir da ISO com a v2.3.0; DLC; mod real no 2008; imagem do 2007 e do 2011 (outra janela estava na frente).
+- Usuário testou esse pacote em 01/01/2027: "no 2011 esta funcionando tudo". Pelos registros: 2011 v2.3.0 aberto por 14 minutos, 2007 v3.3 por cerca de 12 minutos e 2008 v3.3 por 20 segundos, todos fechados com código 0. O 2011 foi instalado a partir da ISO com a v2.3.0 (código 0) e a tradução do 2007 foi instalada. O 2009 e o 2010 não foram abertos nesse teste.
+- **Não testado antes do usuário:** lutas nos ports novos; texto em português visto na tela nesta rodada; instalação do 2011 a partir da ISO com a v2.3.0; DLC; mod real no 2008; imagem do 2007 e do 2011 (outra janela estava na frente).
 
 ## 0.1.5 (pacote final, não publicado) — 30/12/2026
 
