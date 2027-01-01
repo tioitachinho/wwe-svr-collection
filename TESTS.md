@@ -1,5 +1,6 @@
-## 0.1.5 com os ports novos (pacote final, não publicado) — 01/01/2027
+## 0.1.5 com os ports novos (publicada) — 01/01/2027
 
+- Depois de publicar: ZIP baixado pelo link público com o mesmo SHA-256, Defender sem detecção, notas iguais às geradas, e a interface da 0.1.4 publicada mostra ATUALIZAR PARA 0.1.5 (a instalação pelo botão não foi repetida). Sem dados pessoais do usuário nos commits, no código, nas notas e no ZIP.
 - `out/publicacao-0.1.5-ports-novos/wwe-svr-collection-0.1.5.zip` (272.603.747 bytes, `8D7D9810DF5C04E699FB4BAFB7E71F755A8C6C40CB2EAFEA57761D2124EE8108`): 567 arquivos, 0 divergências. Ports 2007 v3.3, 2008 v3.3, 2009 v4.3, 2010 v3.4 e 2011 v2.3.0, byte a byte iguais às releases (no 2011, menos DLSS, Android e Bundled Mods, com `release_files.txt` ajustado).
 - Nenhum argumento ou opção usado pelo launcher sumiu dos ports novos (nomes procurados nos executáveis). `Collection.exe` é o mesmo da 0.1.5 aprovada; o frontend foi recompilado.
 - `ctest` 3/3, `test.ps1`, `test-port-update.ps1`, `test-profiles-update.ps1`, `test-release-info.ps1` (18 recusas) e `--check` dos cinco jogos passam. Backup do 2008 inclui `userdata-mods`.
@@ -9,7 +10,7 @@
 - Usuário testou esse pacote em 01/01/2027: "no 2011 esta funcionando tudo". Pelos registros: 2011 v2.3.0 aberto por 14 minutos, 2007 v3.3 por cerca de 12 minutos e 2008 v3.3 por 20 segundos, todos fechados com código 0. O 2011 foi instalado a partir da ISO com a v2.3.0 (código 0) e a tradução do 2007 foi instalada. O 2009 e o 2010 não foram abertos nesse teste.
 - **Não testado antes do usuário:** lutas nos ports novos; texto em português visto na tela nesta rodada; instalação do 2011 a partir da ISO com a v2.3.0; DLC; mod real no 2008; imagem do 2007 e do 2011 (outra janela estava na frente).
 
-## 0.1.5 (pacote final, não publicado) — 30/12/2026
+## 0.1.5 (pacote substituído, não publicado) — 30/12/2026
 
 - `out/publicacao-0.1.5/wwe-svr-collection-0.1.5.zip` (267.223.817 bytes, `72107509054EF019C80C7FC55B25BEF5F68BA00F6AB2BDB02A351A132E6A98C6`): 451 arquivos, 0 divergências. Em relação ao r3 mudam `WWECollection.exe` (`D49AD9CC…C928BC`, só a caixa de novidades), `lang/en.txt`, CHANGELOG, NOVIDADES e o manifesto.
 - Caixa da aba Sobre vista na tela no começo, nas passagens para a 0.1.4 e a 0.1.3 e no fim da rolagem. O texto lido das notas da release (como o launcher faz depois da publicação) é igual ao do arquivo local.
